@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Online Radios</string>
+    <string name="status_idle">Nothing playing</string>
+    <string name="channels_heading">Channels</string>
+    <string name="controls_heading">Controls</string>
+    <string name="volume_label">Volume</string>
+    <string name="stop_radio">Stop radio</string>
+    <string name="play_radio">Play radio</string>
+    <string name="reconnect">Reconnect now</string>
+    <string name="play_link">Play link from clipboard</string>
+    <string name="copy_link">Copy current link</string>
+</resources>
