@@ -5,6 +5,15 @@
         app:iconSpaceReserved="false"
         app:title="Playback">
 
+        <ListPreference
+            app:defaultValue="background"
+            app:entries="@array/back_action_entries"
+            app:entryValues="@array/back_action_values"
+            app:iconSpaceReserved="false"
+            app:key="back_action"
+            app:title="When I press Back"
+            app:useSimpleSummaryProvider="true" />
+
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
@@ -75,7 +84,8 @@
         app:title="Channel list">
 
         <EditTextPreference
-            app:dialogMessage="Link of a page that holds your channels. It can be a plain text list with one channel per line (name | link), an M3U playlist, or JSON."
+            app:defaultValue="https://github.com/AbolfazlAbaspoor/OnlineRadios/ https://raw.githubusercontent.com/AbolfazlAbaspoor/OnlineRadios/main/channels-example.txt"
+            app:dialogMessage="Link of a page that holds your channels. You can give several links, separated by a space or a new line; all of them are read and merged. It can be a plain text list with one channel per line (name | link), an M3U playlist, or JSON."
             app:iconSpaceReserved="false"
             app:key="channel_source_url"
             app:title="Web address of the channel list"
@@ -93,7 +103,7 @@
             app:title="Last update" />
 
         <ListPreference
-            app:defaultValue="off"
+            app:defaultValue="start"
             app:entries="@array/sync_mode_entries"
             app:entryValues="@array/sync_mode_values"
             app:iconSpaceReserved="false"

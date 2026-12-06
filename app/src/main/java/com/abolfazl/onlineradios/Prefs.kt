@@ -15,9 +15,15 @@ object Prefs {
     const val BUFFER_MODE = "buffer_mode"
     const val AUDIO_FOCUS = "audio_focus"
     const val PAUSE_ON_NOISY = "pause_on_noisy"
+    const val BACK_ACTION = "back_action"   // background, close, stop, ask
 
     // Channels
     const val SOURCE_URL = "channel_source_url"
+    // Default sources, separated by spaces: the project page (its channels.txt) and the example file.
+    // Both are read and the channels are merged.
+    const val DEFAULT_SOURCE_URL =
+        "https://github.com/AbolfazlAbaspoor/OnlineRadios/"+
+            " https://raw.githubusercontent.com/AbolfazlAbaspoor/OnlineRadios/main/channels-example.txt"
     const val SYNC_MODE = "sync_mode"
     const val SYNC_WIFI_ONLY = "sync_wifi_only"
     const val INCLUDE_BUILTIN = "include_builtin"
@@ -41,6 +47,7 @@ object Prefs {
     const val LAST_CHANNEL_URL = "last_channel_url"
     const val LAST_SYNC_TIME = "last_sync_time"
     const val LAST_SYNC_COUNT = "last_sync_count"
+    const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
     const val HOME_LAYOUT = "home_layout"      // order and visibility of the home screen sections

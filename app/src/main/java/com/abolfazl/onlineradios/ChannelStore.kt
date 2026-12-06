@@ -89,27 +89,42 @@ object ChannelStore {
 
     /** Downloads and saves the list. Blocks, so never call it from the main thread. */
     fun sync(context: Context): SyncResult {
-        val typed = Prefs.of(context).getString(Prefs.SOURCE_URL, "").orEmpty().trim()
+        val typed = Prefs.of(context).getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().trim()
         if (typed.isEmpty()) return SyncResult(false, "No web address is set")
-        if (!typed.startsWith("http://") && !typed.startsWith("https://")) {
-            return SyncResult(false, "The web address must start with http:// or https://")
+        // Several addresses can be given, separated by spaces, new lines, commas or semicolons.
+        val sources = typed.split(Regex("[\\s,;]+")).filter { it.isNotEmpty() }
+        if (sources.any { !it.startsWith("http://") && !it.startsWith("https://") }) {
+            return SyncResult(false, "Every web address must start with http:// or https://")
         }
-        val address = normalizeAddress(typed)
-        return try {
-            val channels = parse(download(address))
-            if (channels.isEmpty()) {
-                SyncResult(false, "No channels were found on that page")
-            } else {
-                saveRemote(context, channels)
-                Prefs.of(context).edit()
-                    .putLong(Prefs.LAST_SYNC_TIME, System.currentTimeMillis())
-                    .putInt(Prefs.LAST_SYNC_COUNT, channels.size)
-                    .apply()
-                SyncResult(true, "Channel list updated: ${channels.size} channels", channels.size)
+
+        val merged = LinkedHashMap<String, Channel>()   // the same link is kept only once
+        var lastError = "No channels were found on that page"
+        var failedSources = 0
+        for (source in sources) {
+            var found = false
+            for (address in candidateAddresses(source)) {
+                try {
+                    val channels = parse(download(address))
+                    if (channels.isEmpty()) continue
+                    for (channel in channels) merged.putIfAbsent(channel.url, channel)
+                    found = true
+                    break
+                } catch (e: Exception) {
+                    lastError = "Could not update the list: ${e.message ?: e.javaClass.simpleName}"
+                }
             }
-        } catch (e: Exception) {
-            SyncResult(false, "Could not update the list: ${e.message ?: e.javaClass.simpleName}")
+            if (!found) failedSources++
         }
+        if (merged.isEmpty()) return SyncResult(false, lastError)
+
+        val channels = merged.values.toList()
+        saveRemote(context, channels)
+        Prefs.of(context).edit()
+            .putLong(Prefs.LAST_SYNC_TIME, System.currentTimeMillis())
+            .putInt(Prefs.LAST_SYNC_COUNT, channels.size)
+            .apply()
+        val note = if (failedSources > 0) " ($failedSources of ${sources.size} addresses failed)" else ""
+        return SyncResult(true, "Channel list updated: ${channels.size} channels$note", channels.size)
     }
 
     /** Runs [sync] on a background thread and calls [onDone] on the main thread. */
@@ -128,6 +143,26 @@ object ChannelStore {
      *  - gist.github.com/user/id                      ->  the raw text of that gist
      * Any other address is used as it is.
      */
+    /**
+     * The addresses to try, in order. The home page of a GitHub project
+     * (github.com/user/repo or .../tree/branch) means the file channels.txt in it,
+     * or channels.json or channels.m3u if there is no channels.txt.
+     */
+    fun candidateAddresses(address: String): List<String> {
+        val clean = address.substringBefore('#').substringBefore('?')
+        val repo = Regex(
+            "^https?://(?:www\\.)?github\\.com/([^/]+)/([^/]+?)(?:\\.git)?(?:/tree/([^/]+))?/?$",
+            RegexOption.IGNORE_CASE
+        ).find(clean)
+        if (repo != null) {
+            val (user, name, branch) = repo.destructured
+            val ref = branch.ifEmpty { "HEAD" }
+            return listOf("channels.txt", "channels.json", "channels.m3u")
+                .map { "https://raw.githubusercontent.com/$user/$name/$ref/$it" }
+        }
+        return listOf(normalizeAddress(address))
+    }
+
     fun normalizeAddress(address: String): String {
         val blob = Regex("^https?://(?:www\\.)?github\\.com/([^/]+)/([^/]+)/blob/(.+)$", RegexOption.IGNORE_CASE)
             .find(address.substringBefore('#').substringBefore('?'))

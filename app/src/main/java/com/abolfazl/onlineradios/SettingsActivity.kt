@@ -52,7 +52,8 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
         findPreference<androidx.preference.EditTextPreference>(Prefs.SOURCE_URL)
             ?.setOnBindEditTextListener { editText ->
-                editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or
+                    InputType.TYPE_TEXT_FLAG_MULTI_LINE
             }
 
         findPreference<Preference>("sync_now")?.setOnPreferenceClickListener {
@@ -79,7 +80,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             true
         }
-        findPreference<Preference>("about")?.summary = "Online Radios 1.0"
+        val version = try {
+            requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
+        } catch (e: Exception) {
+            ""
+        }
+        findPreference<Preference>("about")?.summary = "Online Radios $version"
         updateLastSync()
     }
 

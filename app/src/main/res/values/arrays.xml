@@ -152,4 +152,17 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+
+    <string-array name="back_action_entries">
+        <item>Hide the app, the radio keeps playing</item>
+        <item>Close the app screen, the radio keeps playing</item>
+        <item>Stop the radio and quit</item>
+        <item>Ask me every time</item>
+    </string-array>
+    <string-array name="back_action_values">
+        <item>background</item>
+        <item>close</item>
+        <item>stop</item>
+        <item>ask</item>
+    </string-array>
 </resources>

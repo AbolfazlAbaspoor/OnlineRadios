@@ -25,6 +25,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -102,6 +103,10 @@ class MainActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply { isFillViewport = true }
         scroll.addView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBack()
+        })
 
         buildSections()
         var first = true
@@ -329,6 +334,22 @@ class MainActivity : AppCompatActivity() {
         sectionViews[HomeSection.QUIT] = makeButton(getString(R.string.quit)) { quit() }
     }
 
+    /** What the Back button does is chosen in Settings > Playback > When I press Back. */
+    private fun handleBack() {
+        when (prefs.getString(Prefs.BACK_ACTION, "background")) {
+            "close" -> finish()            // the screen closes, the radio keeps playing
+            "stop" -> quit()               // radio stops and the app closes
+            "ask" -> AlertDialog.Builder(this)
+                .setTitle("Leave the app")
+                .setItems(arrayOf("Keep the radio playing", "Stop the radio and quit")) { _, which ->
+                    if (which == 0) moveTaskToBack(true) else quit()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+            else -> moveTaskToBack(true)   // hide the app, the radio keeps playing
+        }
+    }
+
     private fun openSettings() {
         startActivity(Intent(this, SettingsActivity::class.java))
     }
@@ -435,8 +456,8 @@ class MainActivity : AppCompatActivity() {
 
     /** "Update every time the app opens" in the settings. */
     private fun syncOnStartIfWanted() {
-        if (prefs.getString(Prefs.SYNC_MODE, "off") != "start") return
-        if (prefs.getString(Prefs.SOURCE_URL, "").orEmpty().isBlank()) return
+        if (prefs.getString(Prefs.SYNC_MODE, "start") != "start") return
+        if (prefs.getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().isBlank()) return
         if (prefs.getBoolean(Prefs.SYNC_WIFI_ONLY, false) && ChannelStore.isConnectionMetered(this)) return
 
         val before = ChannelStore.getChannels(this)

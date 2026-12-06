@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -17,8 +17,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # Installs the Android SDK and accepts its licenses, so the build does not depend on what the runner has.
-      - uses: android-actions/setup-android@v3
+      # The GitHub runner already has the Android SDK (ANDROID_HOME) and its own sdkmanager.
+      # We use that one and do not install the command-line tools again.
+      - name: Prepare Android SDK
+        run: |
+          set -eo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          # 1. accept licenses (input from process substitution, so no broken pipe from "yes")
+          "$SDKMANAGER" --licenses < <(yes) > /dev/null
+          # 2. install what the app needs (does nothing if already there)
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -31,3 +41,4 @@ jobs:
         with:
           name: OnlineRadios-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
