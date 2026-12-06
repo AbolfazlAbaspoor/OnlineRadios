@@ -36,4 +36,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
     implementation("com.google.guava:guava:33.2.1-android")
+    implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("androidx.work:work-runtime:2.9.1")
+}
+
+// Guava already contains this class; this avoids a "duplicate class" error with WorkManager.
+configurations.all {
+    exclude(group = "com.google.guava", module = "listenablefuture")
 }

@@ -22,6 +22,13 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/nowPlayingText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:textSize="16sp" />
+
+        <TextView
             android:id="@+id/channelsHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,6 +79,13 @@
             android:text="@string/reconnect" />
 
         <Button
+            android:id="@+id/sleepButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/sleep_timer" />
+
+        <Button
             android:id="@+id/playLinkButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -84,5 +98,19 @@
             android:layout_height="wrap_content"
             android:minHeight="56dp"
             android:text="@string/copy_link" />
+
+        <Button
+            android:id="@+id/settingsButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/settings" />
+
+        <Button
+            android:id="@+id/quitButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/quit" />
     </LinearLayout>
 </ScrollView>

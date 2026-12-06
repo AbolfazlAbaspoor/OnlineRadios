@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="retry_first_delay_entries">
+        <item>1 second</item>
+        <item>3 seconds</item>
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+    </string-array>
+    <string-array name="retry_first_delay_values">
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+
+    <string-array name="retry_max_delay_entries">
+        <item>10 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+    </string-array>
+    <string-array name="retry_max_delay_values">
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+    </string-array>
+
+    <string-array name="connect_timeout_entries">
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+        <item>20 seconds</item>
+        <item>30 seconds</item>
+    </string-array>
+    <string-array name="connect_timeout_values">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+    </string-array>
+
+    <string-array name="buffer_entries">
+        <item>Small: starts faster, may stutter</item>
+        <item>Normal</item>
+        <item>Large: steadier on a poor connection</item>
+    </string-array>
+    <string-array name="buffer_values">
+        <item>low</item>
+        <item>normal</item>
+        <item>large</item>
+    </string-array>
+
+    <string-array name="sync_mode_entries">
+        <item>Off: only when I ask</item>
+        <item>Every time the app opens</item>
+        <item>Every 6 hours</item>
+        <item>Every 12 hours</item>
+        <item>Every day</item>
+        <item>Every week</item>
+    </string-array>
+    <string-array name="sync_mode_values">
+        <item>off</item>
+        <item>start</item>
+        <item>6h</item>
+        <item>12h</item>
+        <item>24h</item>
+        <item>7d</item>
+    </string-array>
+
+    <string-array name="theme_entries">
+        <item>Follow the phone</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+
+    <string-array name="text_size_entries">
+        <item>Small</item>
+        <item>Normal</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
+    <string-array name="text_size_values">
+        <item>small</item>
+        <item>normal</item>
+        <item>large</item>
+        <item>xlarge</item>
+    </string-array>
+</resources>

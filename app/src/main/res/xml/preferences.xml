@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="Playback">
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="autoplay_last"
+            app:summary="Start the channel you listened to last as soon as the app opens."
+            app:title="Play the last channel when the app opens" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="auto_reconnect"
+            app:summary="Try again by itself when the connection drops. If it is off, use the Reconnect button."
+            app:title="Reconnect automatically" />
+
+        <ListPreference
+            app:defaultValue="1"
+            app:entries="@array/retry_first_delay_entries"
+            app:entryValues="@array/retry_first_delay_values"
+            app:iconSpaceReserved="false"
+            app:key="retry_first_delay"
+            app:title="First reconnect delay"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="30"
+            app:entries="@array/retry_max_delay_entries"
+            app:entryValues="@array/retry_max_delay_values"
+            app:iconSpaceReserved="false"
+            app:key="retry_max_delay"
+            app:title="Longest wait between attempts"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="10"
+            app:entries="@array/connect_timeout_entries"
+            app:entryValues="@array/connect_timeout_values"
+            app:iconSpaceReserved="false"
+            app:key="connect_timeout"
+            app:title="Connection timeout"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="normal"
+            app:entries="@array/buffer_entries"
+            app:entryValues="@array/buffer_values"
+            app:iconSpaceReserved="false"
+            app:key="buffer_mode"
+            app:title="Buffer size"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="audio_focus"
+            app:summary="Pause the radio while another app plays sound, and continue afterwards."
+            app:title="Give way to other apps" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="pause_on_noisy"
+            app:summary="Pause the radio when headphones are unplugged or Bluetooth disconnects."
+            app:title="Pause when headphones are disconnected" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="Channel list">
+
+        <EditTextPreference
+            app:dialogMessage="Link of a page that holds your channels. It can be a plain text list with one channel per line (name | link), an M3U playlist, or JSON."
+            app:iconSpaceReserved="false"
+            app:key="channel_source_url"
+            app:title="Web address of the channel list"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="sync_now"
+            app:summary="Download the list from the web address now."
+            app:title="Update the channel list now" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="last_sync"
+            app:title="Last update" />
+
+        <ListPreference
+            app:defaultValue="off"
+            app:entries="@array/sync_mode_entries"
+            app:entryValues="@array/sync_mode_values"
+            app:iconSpaceReserved="false"
+            app:key="sync_mode"
+            app:title="Automatic update"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="sync_wifi_only"
+            app:summary="Do not update the list over mobile data."
+            app:title="Update only on Wi-Fi" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="include_builtin"
+            app:summary="Show the channels that come with the app after the downloaded ones."
+            app:title="Keep the built-in channels" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="reset_channels"
+            app:summary="Delete the downloaded list and use only the built-in channels."
+            app:title="Go back to the built-in channels" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="Display and accessibility">
+
+        <ListPreference
+            app:defaultValue="system"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:iconSpaceReserved="false"
+            app:key="theme"
+            app:title="Theme"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="normal"
+            app:entries="@array/text_size_entries"
+            app:entryValues="@array/text_size_values"
+            app:iconSpaceReserved="false"
+            app:key="text_size"
+            app:title="Text size on the main screen"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="announce_status"
+            app:summary="Let TalkBack read out changes such as connecting, playing and connection lost."
+            app:title="Announce the connection status" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="announce_song"
+            app:summary="Let TalkBack read out the song title when the radio sends it."
+            app:title="Announce song titles" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="Other">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="reset_all"
+            app:summary="Put every setting back to how it was when you installed the app."
+            app:title="Reset all settings" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="about"
+            app:title="About" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -8,6 +8,9 @@
     <string name="stop_radio">Stop radio</string>
     <string name="play_radio">Play radio</string>
     <string name="reconnect">Reconnect now</string>
+    <string name="sleep_timer">Sleep timer</string>
     <string name="play_link">Play link from clipboard</string>
     <string name="copy_link">Copy current link</string>
+    <string name="settings">Settings</string>
+    <string name="quit">Stop and quit</string>
 </resources>
