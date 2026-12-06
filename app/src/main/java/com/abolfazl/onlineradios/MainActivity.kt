@@ -8,13 +8,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Typeface
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
+import android.text.InputType
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
-import android.widget.Button
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -23,34 +30,44 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.common.util.concurrent.ListenableFuture
 
 class MainActivity : AppCompatActivity() {
+
+    private class ChannelButton(val channel: Channel, val button: MaterialButton, val favorite: Boolean)
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
 
     private lateinit var prefs: SharedPreferences
     private lateinit var audioManager: AudioManager
+    private lateinit var ui: UiStyle
+    private lateinit var root: LinearLayout
+    private lateinit var appliedLook: String
+
+    // The parts of the screen. All are built; only the visible ones are added to the screen.
+    private val sectionViews = mutableMapOf<HomeSection, View>()
     private lateinit var statusText: TextView
-    private lateinit var nowPlayingText: TextView
-    private lateinit var channelList: LinearLayout
+    private lateinit var songText: TextView
+    private lateinit var searchBox: EditText
+    private lateinit var channelGrid: GridLayout
     private lateinit var volumeBar: SeekBar
-    private lateinit var stopPlayButton: Button
-    private lateinit var sleepButton: Button
-    private val channelButtons = mutableListOf<Button>()
+    private lateinit var stopPlayButton: MaterialButton
+    private lateinit var sleepButton: MaterialButton
 
-    // Every text on the screen with its normal size in sp, so the "text size" setting can scale it.
-    private val scalableTexts = mutableListOf<Pair<TextView, Float>>()
-
-    private var channels: List<Channel> = emptyList()
-    private var textScale = 1f
+    private val channelButtons = mutableListOf<ChannelButton>()
+    private var allChannels: List<Channel> = emptyList()
+    private var shownChannels: List<Channel> = emptyList()
+    private var searchQuery = ""
     private var currentName = ""
     private var currentUrl = ""
 
@@ -62,51 +79,38 @@ class MainActivity : AppCompatActivity() {
         override fun onIsPlayingChanged(isPlaying: Boolean) = refreshStatus()
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = refreshStatus()
         override fun onPlayerError(error: PlaybackException) = refreshStatus()
-        override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refreshNowPlaying()
+        override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refreshSong()
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     // ------------------------------------------------------------ Lifecycle
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
         prefs = Prefs.of(this)
+        appliedLook = ThemeManager.signature(this)
+        ui = UiStyle(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        statusText = findViewById(R.id.statusText)
-        nowPlayingText = findViewById(R.id.nowPlayingText)
-        channelList = findViewById(R.id.channelList)
-        volumeBar = findViewById(R.id.volumeBar)
-        stopPlayButton = findViewById(R.id.stopPlayButton)
-        sleepButton = findViewById(R.id.sleepButton)
 
-        scalableTexts.add(statusText to 20f)
-        scalableTexts.add(nowPlayingText to 16f)
-        scalableTexts.add(findViewById<TextView>(R.id.channelsHeading) to 18f)
-        scalableTexts.add(findViewById<TextView>(R.id.controlsHeading) to 18f)
-        scalableTexts.add(findViewById<TextView>(R.id.volumeLabel) to 14f)
-        for (id in listOf(
-            R.id.stopPlayButton, R.id.reconnectButton, R.id.sleepButton, R.id.playLinkButton,
-            R.id.copyLinkButton, R.id.settingsButton, R.id.quitButton
-        )) {
-            scalableTexts.add(findViewById<Button>(id) to 14f)
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(24))
         }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        scroll.addView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(scroll)
 
-        // TalkBack can jump between headings quickly.
-        ViewCompat.setAccessibilityHeading(findViewById(R.id.channelsHeading), true)
-        ViewCompat.setAccessibilityHeading(findViewById(R.id.controlsHeading), true)
-
-        setupVolume()
-
-        stopPlayButton.setOnClickListener { toggleStopPlay() }
-        findViewById<Button>(R.id.reconnectButton).setOnClickListener { reconnect() }
-        sleepButton.setOnClickListener { showSleepTimer() }
-        findViewById<Button>(R.id.playLinkButton).setOnClickListener { playLinkFromClipboard() }
-        findViewById<Button>(R.id.copyLinkButton).setOnClickListener { copyCurrentLink() }
-        findViewById<Button>(R.id.settingsButton).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        buildSections()
+        var first = true
+        for (item in HomeLayout.load(this)) {
+            if (!item.visible) continue
+            val view = sectionViews[item.section] ?: continue
+            root.addView(view, blockParams(if (first) 0 else ui.margin * 3))
+            first = false
         }
-        findViewById<Button>(R.id.quitButton).setOnClickListener { quit() }
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -116,6 +120,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) syncOnStartIfWanted()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        // Settings can always be reached here, even if its button is moved down the screen.
+        menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, getString(R.string.settings))
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == MENU_SETTINGS) {
+            openSettings()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onStart() {
@@ -135,19 +153,23 @@ class MainActivity : AppCompatActivity() {
                 currentUrl = c.currentMediaItem?.mediaId ?: ""
             }
             refreshStatus()
-            refreshNowPlaying()
+            refreshSong()
         }, ContextCompat.getMainExecutor(this))
     }
 
     override fun onResume() {
         super.onResume()
-        // Settings or the channel list may have changed.
-        applyDisplaySettings()
+        if (ThemeManager.signature(this) != appliedLook) {
+            // The look was changed in Settings: build the screen again.
+            recreate()
+            return
+        }
+        applyLiveSettings()
         reloadChannels()
         // The volume may have been changed with the phone's volume keys.
         volumeBar.progress = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
         refreshStatus()
-        refreshNowPlaying()
+        refreshSong()
     }
 
     override fun onStop() {
@@ -158,22 +180,8 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    // ------------------------------------------------------------ Settings that change the screen
-
-    private fun applyDisplaySettings() {
-        textScale = when (prefs.getString(Prefs.TEXT_SIZE, "normal")) {
-            "small" -> 0.85f
-            "large" -> 1.3f
-            "xlarge" -> 1.6f
-            else -> 1f
-        }
-        for ((view, baseSp) in scalableTexts) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * textScale)
-        }
-        for (button in channelButtons) {
-            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
-        }
-
+    /** Settings that can change without building the screen again. */
+    private fun applyLiveSettings() {
         val statusMode = if (prefs.getBoolean(Prefs.ANNOUNCE_STATUS, true)) {
             ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE
         } else {
@@ -186,48 +194,242 @@ class MainActivity : AppCompatActivity() {
         } else {
             ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE
         }
-        ViewCompat.setAccessibilityLiveRegion(nowPlayingText, songMode)
+        ViewCompat.setAccessibilityLiveRegion(songText, songMode)
+
+        if (prefs.getBoolean(Prefs.KEEP_SCREEN_ON, false)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    // ------------------------------------------------------------ Building the screen
+
+    private fun blockParams(topMargin: Int): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { this.topMargin = topMargin }
+
+    private fun makeText(sizeSp: Float, bold: Boolean = false): TextView =
+        TextView(this).apply {
+            textSize = sizeSp * ui.textScale
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+        }
+
+    private fun makeButton(label: String, onClick: () -> Unit): MaterialButton {
+        val style = if (ui.outlined) {
+            com.google.android.material.R.attr.materialButtonOutlinedStyle
+        } else {
+            com.google.android.material.R.attr.materialButtonStyle
+        }
+        return MaterialButton(this, null, style).apply {
+            text = label
+            textSize = 14f * ui.textScale
+            cornerRadius = ui.corner
+            minHeight = ui.minHeight
+            minimumHeight = ui.minHeight
+            setOnClickListener { onClick() }
+        }
+    }
+
+    private fun stack(vararg views: View): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            for ((i, view) in views.withIndex()) {
+                addView(view, blockParams(if (i == 0) 0 else ui.margin))
+            }
+        }
+
+    private fun buildSections() {
+        // Status and song title
+        statusText = makeText(20f, true).apply {
+            text = getString(R.string.status_idle)
+            ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+        }
+        songText = makeText(16f).apply { visibility = View.GONE }
+        val statusInner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            addView(statusText)
+            addView(songText)
+        }
+        sectionViews[HomeSection.STATUS] = MaterialCardView(this).apply {
+            radius = ui.corner.toFloat()
+            addView(statusInner)
+        }
+
+        // Search box
+        searchBox = EditText(this).apply {
+            hint = "Search channels"
+            textSize = 16f * ui.textScale
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine()
+            doAfterTextChanged {
+                searchQuery = it?.toString().orEmpty().trim()
+                rebuildChannelButtons()
+            }
+        }
+        sectionViews[HomeSection.SEARCH] = searchBox
+
+        // Channel list
+        val heading = makeText(18f, true).apply {
+            text = getString(R.string.channels_heading)
+            ViewCompat.setAccessibilityHeading(this, true)
+        }
+        channelGrid = GridLayout(this).apply { columnCount = ui.columns }
+        sectionViews[HomeSection.CHANNELS] = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(heading, blockParams(0))
+            addView(channelGrid, blockParams(ui.margin))
+        }
+
+        // Previous, stop or play, next, reconnect
+        stopPlayButton = makeButton(getString(R.string.stop_radio)) { toggleStopPlay() }
+        val previous = makeButton(getString(R.string.previous)) { stepChannel(-1) }
+        val next = makeButton(getString(R.string.next)) { stepChannel(1) }
+        val transport = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            for (button in listOf(previous, stopPlayButton, next)) {
+                addView(
+                    button,
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        setMargins(ui.margin / 2, 0, ui.margin / 2, 0)
+                    }
+                )
+            }
+        }
+        sectionViews[HomeSection.PLAYBACK] = stack(
+            transport,
+            makeButton(getString(R.string.reconnect)) { reconnect() }
+        )
+
+        // Volume
+        val volumeLabel = makeText(14f).apply { text = getString(R.string.volume_label) }
+        volumeBar = SeekBar(this).apply {
+            contentDescription = getString(R.string.volume_label)
+            minimumHeight = dp(48)
+        }
+        setupVolume()
+        sectionViews[HomeSection.VOLUME] = stack(volumeLabel, volumeBar)
+
+        // Sleep timer
+        sleepButton = makeButton(getString(R.string.sleep_timer)) { showSleepTimer() }
+        sectionViews[HomeSection.SLEEP] = sleepButton
+
+        // Links
+        sectionViews[HomeSection.LINKS] = stack(
+            makeButton(getString(R.string.play_link)) { playLinkFromClipboard() },
+            makeButton(getString(R.string.copy_link)) { copyCurrentLink() },
+            makeButton(getString(R.string.share_link)) { shareCurrentLink() }
+        )
+
+        // Settings and quit
+        sectionViews[HomeSection.SETTINGS] = makeButton(getString(R.string.settings)) { openSettings() }
+        sectionViews[HomeSection.QUIT] = makeButton(getString(R.string.quit)) { quit() }
+    }
+
+    private fun openSettings() {
+        startActivity(Intent(this, SettingsActivity::class.java))
     }
 
     // ------------------------------------------------------------ Channels
 
-    /** Loads the channel list again and rebuilds the buttons only if it changed. */
+    private fun favoriteSet(): Set<String> =
+        prefs.getStringSet(Prefs.FAVORITES, emptySet())?.toSet() ?: emptySet()
+
     private fun reloadChannels() {
-        val latest = ChannelStore.getChannels(this)
-        if (latest != channels || channelButtons.isEmpty()) {
-            channels = latest
-            buildChannelButtons()
+        allChannels = ChannelStore.getChannels(this)
+        rebuildChannelButtons()
+    }
+
+    private fun rebuildChannelButtons() {
+        channelGrid.removeAllViews()
+        channelButtons.clear()
+
+        val favorites = favoriteSet()
+        var list = allChannels
+        if (searchQuery.isNotEmpty()) {
+            list = list.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        }
+        if (prefs.getBoolean(Prefs.FAVORITES_ONLY, false) && favorites.isNotEmpty()) {
+            list = list.filter { it.url in favorites }
+        }
+        if (prefs.getBoolean(Prefs.FAVORITES_FIRST, true)) {
+            list = list.sortedBy { if (it.url in favorites) 0 else 1 }
+        }
+        shownChannels = list
+
+        for (channel in list) {
+            val favorite = channel.url in favorites
+            val button = makeButton(channel.name) { chooseChannel(channel) }
+            // Long press, or the "actions" menu of TalkBack, adds or removes a favorite.
+            button.setOnLongClickListener {
+                toggleFavorite(channel)
+                true
+            }
+            ViewCompat.addAccessibilityAction(
+                button,
+                if (favorite) "Remove from favorites" else "Add to favorites"
+            ) { _, _ ->
+                toggleFavorite(channel)
+                true
+            }
+
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            )
+            params.width = 0
+            params.setMargins(ui.margin / 2, ui.margin / 2, ui.margin / 2, ui.margin / 2)
+            channelGrid.addView(button, params)
+            channelButtons.add(ChannelButton(channel, button, favorite))
+        }
+        refreshChannelButtons()
+    }
+
+    private fun refreshChannelButtons() {
+        for (item in channelButtons) {
+            val current = item.channel.url == currentUrl
+            item.button.text =
+                (if (current) "▶ " else "") + (if (item.favorite) "★ " else "") + item.channel.name
+            // The symbols are for the eyes only; TalkBack reads this instead.
+            item.button.contentDescription =
+                item.channel.name + (if (item.favorite) ", favorite" else "")
+            ViewCompat.setStateDescription(item.button, if (current) "selected" else null)
         }
     }
 
-    private fun buildChannelButtons() {
-        channelList.removeAllViews()
-        channelButtons.clear()
-        for (channel in channels) {
-            val button = Button(this).apply {
-                text = channel.name
-                minHeight = (56 * resources.displayMetrics.density).toInt()
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
-                setOnClickListener {
-                    prefs.edit().putString(Prefs.LAST_CHANNEL_URL, channel.url).apply()
-                    playUrl(channel.name, channel.url)
-                }
-            }
-            channelList.addView(
-                button,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
-            channelButtons.add(button)
-        }
+    private fun toggleFavorite(channel: Channel) {
+        val set = favoriteSet().toMutableSet()
+        val added = set.add(channel.url)
+        if (!added) set.remove(channel.url)
+        prefs.edit().putStringSet(Prefs.FAVORITES, set).apply()
+        Toast.makeText(
+            this,
+            if (added) "${channel.name} added to favorites" else "${channel.name} removed from favorites",
+            Toast.LENGTH_SHORT
+        ).show()
+        rebuildChannelButtons()
+    }
+
+    private fun chooseChannel(channel: Channel) {
+        prefs.edit().putString(Prefs.LAST_CHANNEL_URL, channel.url).apply()
+        playUrl(channel.name, channel.url)
+    }
+
+    private fun stepChannel(delta: Int) {
+        val list = if (shownChannels.isNotEmpty()) shownChannels else allChannels
+        if (list.isEmpty()) return
+        val index = list.indexOfFirst { it.url == currentUrl }
+        val target = if (index < 0) 0 else (index + delta + list.size) % list.size
+        chooseChannel(list[target])
     }
 
     private fun playLastChannel() {
-        if (channels.isEmpty()) return
+        if (allChannels.isEmpty()) return
         val lastUrl = prefs.getString(Prefs.LAST_CHANNEL_URL, null)
-        val channel = channels.firstOrNull { it.url == lastUrl } ?: channels[0]
+        val channel = allChannels.firstOrNull { it.url == lastUrl } ?: allChannels[0]
         playUrl(channel.name, channel.url)
     }
 
@@ -277,17 +479,11 @@ class MainActivity : AppCompatActivity() {
         stopPlayButton.text = getString(
             if (c.mediaItemCount > 0 && c.playWhenReady) R.string.stop_radio else R.string.play_radio
         )
-
-        for (i in channels.indices) {
-            if (i >= channelButtons.size) break
-            val selected = channels[i].url == currentUrl
-            channelButtons[i].isSelected = selected
-            ViewCompat.setStateDescription(channelButtons[i], if (selected) "selected" else null)
-        }
+        refreshChannelButtons()
         updateSleepButton()
     }
 
-    private fun refreshNowPlaying() {
+    private fun refreshSong() {
         val c = controller ?: return
         val channelName = c.currentMediaItem?.mediaMetadata?.title?.toString()
         val song = c.mediaMetadata.title?.toString()
@@ -296,8 +492,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             ""
         }
-        if (nowPlayingText.text.toString() != text) nowPlayingText.text = text
-        nowPlayingText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        if (songText.text.toString() != text) songText.text = text
+        songText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------ Volume
@@ -336,6 +532,7 @@ class MainActivity : AppCompatActivity() {
         c.prepare()
         c.play()
         setStatus("$name, connecting")
+        refreshChannelButtons()
     }
 
     private fun toggleStopPlay() {
@@ -357,13 +554,19 @@ class MainActivity : AppCompatActivity() {
         val labels = arrayOf("Off", "15 minutes", "30 minutes", "45 minutes", "1 hour", "1 hour 30 minutes", "2 hours")
         val minutes = intArrayOf(0, 15, 30, 45, 60, 90, 120)
         AlertDialog.Builder(this)
-            .setTitle("Sleep timer")
+            .setTitle(getString(R.string.sleep_timer))
             .setItems(labels) { _, which ->
-                val deadline = if (minutes[which] == 0) 0L
-                else System.currentTimeMillis() + minutes[which] * 60_000L
+                val deadline = if (minutes[which] == 0) {
+                    0L
+                } else {
+                    System.currentTimeMillis() + minutes[which] * 60_000L
+                }
                 prefs.edit().putLong(Prefs.SLEEP_DEADLINE, deadline).apply()
-                val message = if (deadline == 0L) "Sleep timer off"
-                else "The radio will stop in ${labels[which]}"
+                val message = if (deadline == 0L) {
+                    "Sleep timer off"
+                } else {
+                    "The radio will stop in ${labels[which]}"
+                }
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 updateSleepButton()
             }
@@ -401,6 +604,18 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "copied", Toast.LENGTH_SHORT).show()
     }
 
+    private fun shareCurrentLink() {
+        if (currentUrl.isEmpty()) {
+            setStatus("no link to share")
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "$currentName\n$currentUrl")
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_link)))
+    }
+
     // Stops the radio and closes the app. (Back only hides it; the radio keeps playing.)
     private fun quit() {
         controller?.let {
@@ -415,5 +630,9 @@ class MainActivity : AppCompatActivity() {
         // Ends the background service too, so changed buffer settings apply next time.
         stopService(Intent(this, PlaybackService::class.java))
         finishAndRemoveTask()
+    }
+
+    companion object {
+        private const val MENU_SETTINGS = 1
     }
 }

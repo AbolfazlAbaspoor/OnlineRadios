@@ -90,4 +90,66 @@
         <item>large</item>
         <item>xlarge</item>
     </string-array>
+    <string-array name="palette_entries">
+        <item>Ocean (blue)</item>
+        <item>Forest (green)</item>
+        <item>Sunset (orange)</item>
+        <item>Rose (pink)</item>
+        <item>Violet (purple)</item>
+        <item>Teal</item>
+        <item>Mono (black and white)</item>
+        <item>High contrast</item>
+        <item>Wallpaper colors (Android 12 and newer)</item>
+    </string-array>
+    <string-array name="palette_values">
+        <item>ocean</item>
+        <item>forest</item>
+        <item>sunset</item>
+        <item>rose</item>
+        <item>violet</item>
+        <item>teal</item>
+        <item>mono</item>
+        <item>contrast</item>
+        <item>dynamic</item>
+    </string-array>
+
+    <string-array name="corner_entries">
+        <item>Sharp</item>
+        <item>Soft</item>
+        <item>Round</item>
+    </string-array>
+    <string-array name="corner_values">
+        <item>sharp</item>
+        <item>soft</item>
+        <item>round</item>
+    </string-array>
+
+    <string-array name="button_style_entries">
+        <item>Filled</item>
+        <item>Outlined</item>
+    </string-array>
+    <string-array name="button_style_values">
+        <item>filled</item>
+        <item>outlined</item>
+    </string-array>
+
+    <string-array name="density_entries">
+        <item>Compact</item>
+        <item>Comfortable</item>
+        <item>Spacious: large buttons</item>
+    </string-array>
+    <string-array name="density_values">
+        <item>compact</item>
+        <item>comfortable</item>
+        <item>spacious</item>
+    </string-array>
+
+    <string-array name="columns_entries">
+        <item>1 column</item>
+        <item>2 columns</item>
+    </string-array>
+    <string-array name="columns_values">
+        <item>1</item>
+        <item>2</item>
+    </string-array>
 </resources>

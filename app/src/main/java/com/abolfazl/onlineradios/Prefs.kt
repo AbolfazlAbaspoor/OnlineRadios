@@ -21,9 +21,18 @@ object Prefs {
     const val SYNC_MODE = "sync_mode"
     const val SYNC_WIFI_ONLY = "sync_wifi_only"
     const val INCLUDE_BUILTIN = "include_builtin"
+    const val FAVORITES_FIRST = "favorites_first"
+    const val FAVORITES_ONLY = "favorites_only"
 
     // Display and accessibility
     const val THEME = "theme"
+    const val PALETTE = "palette"
+    const val AMOLED = "amoled"
+    const val CORNER = "corner"
+    const val BUTTON_STYLE = "button_style"
+    const val DENSITY = "density"
+    const val COLUMNS = "columns"
+    const val KEEP_SCREEN_ON = "keep_screen_on"
     const val TEXT_SIZE = "text_size"
     const val ANNOUNCE_STATUS = "announce_status"
     const val ANNOUNCE_SONG = "announce_song"
@@ -33,6 +42,8 @@ object Prefs {
     const val LAST_SYNC_TIME = "last_sync_time"
     const val LAST_SYNC_COUNT = "last_sync_count"
     const val SLEEP_DEADLINE = "sleep_deadline"
+    const val FAVORITES = "favorites"          // set of channel links
+    const val HOME_LAYOUT = "home_layout"      // order and visibility of the home screen sections
 
     fun of(context: Context): SharedPreferences =
         PreferenceManager.getDefaultSharedPreferences(context)

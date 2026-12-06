@@ -89,11 +89,12 @@ object ChannelStore {
 
     /** Downloads and saves the list. Blocks, so never call it from the main thread. */
     fun sync(context: Context): SyncResult {
-        val address = Prefs.of(context).getString(Prefs.SOURCE_URL, "").orEmpty().trim()
-        if (address.isEmpty()) return SyncResult(false, "No web address is set")
-        if (!address.startsWith("http://") && !address.startsWith("https://")) {
+        val typed = Prefs.of(context).getString(Prefs.SOURCE_URL, "").orEmpty().trim()
+        if (typed.isEmpty()) return SyncResult(false, "No web address is set")
+        if (!typed.startsWith("http://") && !typed.startsWith("https://")) {
             return SyncResult(false, "The web address must start with http:// or https://")
         }
+        val address = normalizeAddress(typed)
         return try {
             val channels = parse(download(address))
             if (channels.isEmpty()) {
@@ -119,6 +120,28 @@ object ChannelStore {
             val result = sync(app)
             mainHandler.post { onDone(result) }
         }
+    }
+
+    /**
+     * Lets the user paste the normal address of a GitHub page:
+     *  - github.com/user/repo/blob/main/channels.txt  ->  the raw text of that file
+     *  - gist.github.com/user/id                      ->  the raw text of that gist
+     * Any other address is used as it is.
+     */
+    fun normalizeAddress(address: String): String {
+        val blob = Regex("^https?://(?:www\\.)?github\\.com/([^/]+)/([^/]+)/blob/(.+)$", RegexOption.IGNORE_CASE)
+            .find(address.substringBefore('#').substringBefore('?'))
+        if (blob != null) {
+            val (user, repo, rest) = blob.destructured
+            return "https://raw.githubusercontent.com/$user/$repo/$rest"
+        }
+        val gist = Regex("^https?://gist\\.github\\.com/([^/]+)/([0-9a-fA-F]+)/?$", RegexOption.IGNORE_CASE)
+            .find(address.substringBefore('#').substringBefore('?'))
+        if (gist != null) {
+            val (user, id) = gist.destructured
+            return "https://gist.githubusercontent.com/$user/$id/raw"
+        }
+        return address
     }
 
     private fun download(address: String): String {

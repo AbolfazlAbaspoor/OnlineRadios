@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color palettes. Pick one in Settings > Appearance. -->
+    <style name="Palette.Ocean" parent="">
+        <item name="colorPrimary">#9ECAFF</item>
+        <item name="colorOnPrimary">#003258</item>
+        <item name="colorPrimaryContainer">#00497D</item>
+        <item name="colorOnPrimaryContainer">#D1E4FF</item>
+        <item name="colorSecondary">#BBC7DB</item>
+        <item name="colorSecondaryContainer">#3B4858</item>
+        <item name="colorOnSecondaryContainer">#D7E3F8</item>
+    </style>
+    <style name="Palette.Forest" parent="">
+        <item name="colorPrimary">#8DD888</item>
+        <item name="colorOnPrimary">#00390C</item>
+        <item name="colorPrimaryContainer">#0A5314</item>
+        <item name="colorOnPrimaryContainer">#A9F5A3</item>
+        <item name="colorSecondary">#BBCCB3</item>
+        <item name="colorSecondaryContainer">#3B4B38</item>
+        <item name="colorOnSecondaryContainer">#D6E8CE</item>
+    </style>
+    <style name="Palette.Sunset" parent="">
+        <item name="colorPrimary">#FFB68B</item>
+        <item name="colorOnPrimary">#532200</item>
+        <item name="colorPrimaryContainer">#763300</item>
+        <item name="colorOnPrimaryContainer">#FFDBC8</item>
+        <item name="colorSecondary">#E6BEAB</item>
+        <item name="colorSecondaryContainer">#5B4234</item>
+        <item name="colorOnSecondaryContainer">#FFDBCB</item>
+    </style>
+    <style name="Palette.Rose" parent="">
+        <item name="colorPrimary">#FFB1C8</item>
+        <item name="colorOnPrimary">#5E1133</item>
+        <item name="colorPrimaryContainer">#7B2949</item>
+        <item name="colorOnPrimaryContainer">#FFD9E2</item>
+        <item name="colorSecondary">#E3BDC6</item>
+        <item name="colorSecondaryContainer">#5B3F48</item>
+        <item name="colorOnSecondaryContainer">#FFD9E2</item>
+    </style>
+    <style name="Palette.Violet" parent="">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#CCC2DC</item>
+        <item name="colorSecondaryContainer">#4A4458</item>
+        <item name="colorOnSecondaryContainer">#E8DEF8</item>
+    </style>
+    <style name="Palette.Teal" parent="">
+        <item name="colorPrimary">#80D5D4</item>
+        <item name="colorOnPrimary">#003737</item>
+        <item name="colorPrimaryContainer">#004F4F</item>
+        <item name="colorOnPrimaryContainer">#9CF1F0</item>
+        <item name="colorSecondary">#B0CCCB</item>
+        <item name="colorSecondaryContainer">#324B4B</item>
+        <item name="colorOnSecondaryContainer">#CCE8E7</item>
+    </style>
+    <style name="Palette.Mono" parent="">
+        <item name="colorPrimary">#C6C6C6</item>
+        <item name="colorOnPrimary">#303030</item>
+        <item name="colorPrimaryContainer">#474747</item>
+        <item name="colorOnPrimaryContainer">#E3E3E3</item>
+        <item name="colorSecondary">#C6C6C6</item>
+        <item name="colorSecondaryContainer">#474747</item>
+        <item name="colorOnSecondaryContainer">#E3E3E3</item>
+    </style>
+    <style name="Palette.Contrast" parent="">
+        <item name="colorPrimary">#FFE600</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">#FFE600</item>
+        <item name="colorOnPrimaryContainer">#000000</item>
+        <item name="colorSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#333333</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+    </style>
+    <!-- Pure black background for OLED screens (dark mode only). -->
+    <style name="Overlay.Amoled" parent="">
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+    </style>
+</resources>
