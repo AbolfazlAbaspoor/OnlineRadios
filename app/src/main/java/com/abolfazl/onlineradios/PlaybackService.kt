@@ -121,6 +121,7 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         )
         session = MediaSession.Builder(this, player).setSessionActivity(openApp).build()
 
+        applyVolume()
         prefs.registerOnSharedPreferenceChangeListener(this)
         scheduleSleep()
     }
@@ -133,6 +134,16 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
             Prefs.PAUSE_ON_NOISY ->
                 player.setHandleAudioBecomingNoisy(prefs.getBoolean(Prefs.PAUSE_ON_NOISY, true))
             Prefs.SLEEP_DEADLINE -> scheduleSleep()
+            Prefs.VOLUME_MODE, Prefs.APP_VOLUME -> applyVolume()
+        }
+    }
+
+    /** "App volume" mode: the radio has its own volume. Otherwise it follows the phone's media volume. */
+    private fun applyVolume() {
+        player.volume = if (prefs.getString(Prefs.VOLUME_MODE, "system") == "app") {
+            prefs.getInt(Prefs.APP_VOLUME, 100).coerceIn(0, 100) / 100f
+        } else {
+            1f
         }
     }
 

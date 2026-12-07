@@ -165,4 +165,13 @@
         <item>stop</item>
         <item>ask</item>
     </string-array>
+
+    <string-array name="volume_mode_entries">
+        <item>Same as the phone media volume</item>
+        <item>Separate volume inside the app</item>
+    </string-array>
+    <string-array name="volume_mode_values">
+        <item>system</item>
+        <item>app</item>
+    </string-array>
 </resources>

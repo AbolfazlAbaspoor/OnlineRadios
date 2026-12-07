@@ -50,12 +50,6 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
 
-        findPreference<androidx.preference.EditTextPreference>(Prefs.SOURCE_URL)
-            ?.setOnBindEditTextListener { editText ->
-                editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or
-                    InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            }
-
         findPreference<Preference>("sync_now")?.setOnPreferenceClickListener {
             syncNow()
             true
@@ -66,6 +60,14 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         }
         findPreference<Preference>("reset_all")?.setOnPreferenceClickListener {
             confirmResetAll()
+            true
+        }
+        findPreference<Preference>("join_channel")?.setOnPreferenceClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Could not open the link", Toast.LENGTH_LONG).show()
+            }
             true
         }
         findPreference<Preference>("home_layout_open")?.setOnPreferenceClickListener {
@@ -105,7 +107,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             Prefs.THEME -> RadioApp.applyTheme(context)
             // The colors of this screen change too, so build it again.
             Prefs.PALETTE, Prefs.AMOLED -> activity?.recreate()
-            Prefs.SYNC_MODE, Prefs.SYNC_WIFI_ONLY, Prefs.SOURCE_URL -> SyncScheduler.apply(context)
+            Prefs.SYNC_MODE, Prefs.SYNC_WIFI_ONLY -> SyncScheduler.apply(context)
         }
     }
 
@@ -122,7 +124,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         ChannelStore.syncAsync(context) { result ->
             if (!isAdded) return@syncAsync
             preference?.isEnabled = true
-            preference?.summary = "Download the list from the web address now."
+            preference?.summary = "Download the channel list now."
             Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
             updateLastSync()
         }
@@ -170,7 +172,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             val editor = Prefs.of(context).edit()
             var count = 0
             for (key in settings.keys()) {
-                if (key == Prefs.SLEEP_DEADLINE) continue
+                if (key == Prefs.SLEEP_DEADLINE || key == "channel_source_url" || key == "include_builtin") continue
                 val entry = settings.getJSONObject(key)
                 when (entry.getString("type")) {
                     "boolean" -> editor.putBoolean(key, entry.getBoolean("value"))
@@ -199,7 +201,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     private fun confirmResetChannels() {
         AlertDialog.Builder(requireContext())
             .setTitle("Go back to the built-in channels?")
-            .setMessage("The downloaded channel list will be deleted. Your web address stays.")
+            .setMessage("The downloaded channel list will be deleted. Update it again to get the full list.")
             .setPositiveButton("Delete it") { _, _ ->
                 ChannelStore.resetRemote(requireContext())
                 updateLastSync()
@@ -212,7 +214,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     private fun confirmResetAll() {
         AlertDialog.Builder(requireContext())
             .setTitle("Reset all settings?")
-            .setMessage("Every setting, including the web address, goes back to its default.")
+            .setMessage("Every setting goes back to its default.")
             .setPositiveButton("Reset") { _, _ ->
                 val context = requireContext()
                 Prefs.of(context).edit().clear().commit()

@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -18,6 +19,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.LinearLayout
@@ -62,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchBox: EditText
     private lateinit var channelGrid: GridLayout
     private lateinit var volumeBar: SeekBar
+    private lateinit var volumeLabel: TextView
     private lateinit var stopPlayButton: MaterialButton
     private lateinit var sleepButton: MaterialButton
 
@@ -124,7 +127,10 @@ class MainActivity : AppCompatActivity() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        if (savedInstanceState == null) syncOnStartIfWanted()
+        if (savedInstanceState == null) {
+            syncOnStartIfWanted()
+            showWelcomeIfWanted()
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -171,8 +177,8 @@ class MainActivity : AppCompatActivity() {
         }
         applyLiveSettings()
         reloadChannels()
-        // The volume may have been changed with the phone's volume keys.
-        volumeBar.progress = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        // The mode may have changed in Settings, or the phone's volume keys were used.
+        configureVolume()
         refreshStatus()
         refreshSong()
     }
@@ -310,12 +316,9 @@ class MainActivity : AppCompatActivity() {
         )
 
         // Volume
-        val volumeLabel = makeText(14f).apply { text = getString(R.string.volume_label) }
-        volumeBar = SeekBar(this).apply {
-            contentDescription = getString(R.string.volume_label)
-            minimumHeight = dp(48)
-        }
-        setupVolume()
+        volumeLabel = makeText(14f)
+        volumeBar = SeekBar(this).apply { minimumHeight = dp(48) }
+        configureVolume()
         sectionViews[HomeSection.VOLUME] = stack(volumeLabel, volumeBar)
 
         // Sleep timer
@@ -454,10 +457,44 @@ class MainActivity : AppCompatActivity() {
         playUrl(channel.name, channel.url)
     }
 
+    /** Says who made the app, with a button to join the author's Telegram channel. */
+    private fun showWelcomeIfWanted() {
+        if (!prefs.getBoolean(Prefs.SHOW_WELCOME, true)) return
+        val hide = CheckBox(this).apply {
+            text = "Don't show this again"
+            textSize = 16f * ui.textScale
+            minimumHeight = dp(48)
+        }
+        val message = TextView(this).apply {
+            text = "Made by Abolfazl Abaspoor.\n\nJoin my Telegram channel: $CHANNEL_HANDLE"
+            textSize = 16f * ui.textScale
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(16), dp(24), 0)
+            addView(message)
+            addView(hide)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.app_name))
+            .setView(content)
+            .setPositiveButton("Join the channel") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CHANNEL_URL)))
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Could not open the link", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Close", null)
+            .setOnDismissListener {
+                if (hide.isChecked) prefs.edit().putBoolean(Prefs.SHOW_WELCOME, false).apply()
+            }
+            .show()
+    }
+
     /** "Update every time the app opens" in the settings. */
     private fun syncOnStartIfWanted() {
         if (prefs.getString(Prefs.SYNC_MODE, "start") != "start") return
-        if (prefs.getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().isBlank()) return
         if (prefs.getBoolean(Prefs.SYNC_WIFI_ONLY, false) && ChannelStore.isConnectionMetered(this)) return
 
         val before = ChannelStore.getChannels(this)
@@ -519,12 +556,27 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------ Volume
 
-    private fun setupVolume() {
-        volumeBar.max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        volumeBar.progress = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+    private fun appVolumeMode(): Boolean = prefs.getString(Prefs.VOLUME_MODE, "system") == "app"
+
+    /** The slider follows the phone's media volume, or the app's own volume (Settings > Playback). */
+    private fun configureVolume() {
+        val app = appVolumeMode()
+        volumeLabel.text = getString(if (app) R.string.app_volume_label else R.string.volume_label)
+        volumeBar.contentDescription = volumeLabel.text
+        volumeBar.setOnSeekBarChangeListener(null)
+        if (app) {
+            volumeBar.max = 100
+            volumeBar.progress = prefs.getInt(Prefs.APP_VOLUME, 100).coerceIn(0, 100)
+        } else {
+            volumeBar.max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            volumeBar.progress = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        }
         volumeBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
+                if (!fromUser) return
+                if (app) {
+                    prefs.edit().putInt(Prefs.APP_VOLUME, progress).apply()
+                } else {
                     audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0)
                 }
             }
@@ -655,5 +707,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val MENU_SETTINGS = 1
+        const val CHANNEL_HANDLE = "@abolfazl_abaspoor2007"
+        const val CHANNEL_URL = "https://t.me/abolfazl_abaspoor2007"
     }
 }

@@ -18,9 +18,8 @@ import java.util.concurrent.Executors
 data class SyncResult(val ok: Boolean, val message: String, val count: Int = 0)
 
 /**
- * Keeps the channel list: the built-in channels plus the list downloaded from the
- * user's web address. Downloading only happens when the user asks for it, or when
- * automatic sync is switched on in the settings.
+ * Keeps the channel list. The list is downloaded from the fixed addresses in Prefs.SOURCES
+ * (managed by the app owner). The built-in channels are used only until the first download.
  */
 object ChannelStore {
 
@@ -33,9 +32,8 @@ object ChannelStore {
     fun getChannels(context: Context): List<Channel> {
         val remote = loadRemote(context)
         if (remote.isEmpty()) return BUILTIN_CHANNELS
-        val includeBuiltin = Prefs.of(context).getBoolean(Prefs.INCLUDE_BUILTIN, true)
-        val all = if (includeBuiltin) remote + BUILTIN_CHANNELS else remote
-        return all.distinctBy { it.url }
+        // The downloaded list is the whole list: a channel removed there is gone here too.
+        return remote.distinctBy { it.url }
     }
 
     private fun loadRemote(context: Context): List<Channel> {
@@ -89,14 +87,7 @@ object ChannelStore {
 
     /** Downloads and saves the list. Blocks, so never call it from the main thread. */
     fun sync(context: Context): SyncResult {
-        val typed = Prefs.of(context).getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().trim()
-        if (typed.isEmpty()) return SyncResult(false, "No web address is set")
-        // Several addresses can be given, separated by spaces, new lines, commas or semicolons.
-        val sources = typed.split(Regex("[\\s,;]+")).filter { it.isNotEmpty() }
-        if (sources.any { !it.startsWith("http://") && !it.startsWith("https://") }) {
-            return SyncResult(false, "Every web address must start with http:// or https://")
-        }
-
+        val sources = Prefs.SOURCES
         val merged = LinkedHashMap<String, Channel>()   // the same link is kept only once
         var lastError = "No channels were found on that page"
         var failedSources = 0

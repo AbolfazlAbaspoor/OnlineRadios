@@ -14,6 +14,15 @@
             app:title="When I press Back"
             app:useSimpleSummaryProvider="true" />
 
+        <ListPreference
+            app:defaultValue="system"
+            app:entries="@array/volume_mode_entries"
+            app:entryValues="@array/volume_mode_values"
+            app:iconSpaceReserved="false"
+            app:key="volume_mode"
+            app:title="What the volume slider controls"
+            app:useSimpleSummaryProvider="true" />
+
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
@@ -83,18 +92,10 @@
         app:iconSpaceReserved="false"
         app:title="Channel list">
 
-        <EditTextPreference
-            app:defaultValue="https://github.com/AbolfazlAbaspoor/OnlineRadios/ https://raw.githubusercontent.com/AbolfazlAbaspoor/OnlineRadios/main/channels-example.txt"
-            app:dialogMessage="Link of a page that holds your channels. You can give several links, separated by a space or a new line; all of them are read and merged. It can be a plain text list with one channel per line (name | link), an M3U playlist, or JSON."
-            app:iconSpaceReserved="false"
-            app:key="channel_source_url"
-            app:title="Web address of the channel list"
-            app:useSimpleSummaryProvider="true" />
-
         <Preference
             app:iconSpaceReserved="false"
             app:key="sync_now"
-            app:summary="Download the list from the web address now."
+            app:summary="Download the channel list now."
             app:title="Update the channel list now" />
 
         <Preference
@@ -121,13 +122,6 @@
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
-            app:key="include_builtin"
-            app:summary="Show the channels that come with the app after the downloaded ones."
-            app:title="Keep the built-in channels" />
-
-        <SwitchPreferenceCompat
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"
             app:key="favorites_first"
             app:summary="Long-press a channel, or use the TalkBack actions menu, to make it a favorite."
             app:title="Show favorite channels first" />
@@ -142,7 +136,7 @@
         <Preference
             app:iconSpaceReserved="false"
             app:key="reset_channels"
-            app:summary="Delete the downloaded list and use only the built-in channels."
+            app:summary="Delete the downloaded list. It comes back with the next update."
             app:title="Go back to the built-in channels" />
     </PreferenceCategory>
 
@@ -279,6 +273,19 @@
             app:key="reset_all"
             app:summary="Put every setting back to how it was when you installed the app."
             app:title="Reset all settings" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="show_welcome"
+            app:summary="Show the message about the author, with the channel link, when the app opens."
+            app:title="Show the welcome message" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="join_channel"
+            app:summary="@abolfazl_abaspoor2007 on Telegram"
+            app:title="Join the author channel" />
 
         <Preference
             app:iconSpaceReserved="false"

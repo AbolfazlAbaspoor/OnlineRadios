@@ -18,7 +18,6 @@ object SyncScheduler {
     fun apply(context: Context) {
         val prefs = Prefs.of(context)
         val mode = prefs.getString(Prefs.SYNC_MODE, "start") ?: "start"
-        val address = prefs.getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().trim()
         val hours = when (mode) {
             "6h" -> 6L
             "12h" -> 12L
@@ -28,7 +27,7 @@ object SyncScheduler {
         }
 
         val manager = WorkManager.getInstance(context)
-        if (hours == 0L || address.isEmpty()) {
+        if (hours == 0L) {
             manager.cancelUniqueWork(WORK_NAME)
             return
         }
@@ -47,8 +46,6 @@ object SyncScheduler {
 
 class ChannelSyncWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
-        val address = Prefs.of(applicationContext).getString(Prefs.SOURCE_URL, Prefs.DEFAULT_SOURCE_URL).orEmpty().trim()
-        if (address.isEmpty()) return Result.success()
         return if (ChannelStore.sync(applicationContext).ok) Result.success() else Result.retry()
     }
 }

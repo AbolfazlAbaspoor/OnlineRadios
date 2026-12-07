@@ -19,15 +19,14 @@ class RadioApp : Application() {
     /** Version 1.2: automatic update is on by default. Done once, so a later choice by the user stays. */
     private fun migrateDefaults() {
         val prefs = Prefs.of(this)
-        if (prefs.getInt(Prefs.DEFAULTS_VERSION, 0) < 2) {
+        if (prefs.getInt(Prefs.DEFAULTS_VERSION, 0) < 3) {
+            // Version 1.3: the channel list address is fixed, so the old settings for it are removed.
             val editor = prefs.edit()
-            // Version 1.1 stored only the project page; now both default addresses are used.
-            if (prefs.getString(Prefs.SOURCE_URL, null) == "https://github.com/AbolfazlAbaspoor/OnlineRadios/") {
-                editor.remove(Prefs.SOURCE_URL)
-            }
+                .remove("channel_source_url")
+                .remove("include_builtin")
+            if (prefs.getInt(Prefs.DEFAULTS_VERSION, 0) < 2) editor.putString(Prefs.SYNC_MODE, "start")
             editor
-                .putString(Prefs.SYNC_MODE, "start")
-                .putInt(Prefs.DEFAULTS_VERSION, 2)
+                .putInt(Prefs.DEFAULTS_VERSION, 3)
                 .apply()
         }
     }

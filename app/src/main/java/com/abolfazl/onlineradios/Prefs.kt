@@ -15,18 +15,17 @@ object Prefs {
     const val BUFFER_MODE = "buffer_mode"
     const val AUDIO_FOCUS = "audio_focus"
     const val PAUSE_ON_NOISY = "pause_on_noisy"
+    const val VOLUME_MODE = "volume_mode"   // system (phone media volume) or app (own volume)
     const val BACK_ACTION = "back_action"   // background, close, stop, ask
 
     // Channels
-    const val SOURCE_URL = "channel_source_url"
-    // Default sources, separated by spaces: the project page (its channels.txt) and the example file.
-    // Both are read and the channels are merged.
-    const val DEFAULT_SOURCE_URL =
-        "https://github.com/AbolfazlAbaspoor/OnlineRadios/"+
-            " https://raw.githubusercontent.com/AbolfazlAbaspoor/OnlineRadios/main/channels-example.txt"
+    // The only place the channel list is read from. Only the owner of this file manages the list.
+    // To remove a channel for everybody, delete its line in channels.txt.
+    val SOURCES = listOf(
+        "https://raw.githubusercontent.com/AbolfazlAbaspoor/OnlineRadios/main/channels.txt"
+    )
     const val SYNC_MODE = "sync_mode"
     const val SYNC_WIFI_ONLY = "sync_wifi_only"
-    const val INCLUDE_BUILTIN = "include_builtin"
     const val FAVORITES_FIRST = "favorites_first"
     const val FAVORITES_ONLY = "favorites_only"
 
@@ -47,6 +46,8 @@ object Prefs {
     const val LAST_CHANNEL_URL = "last_channel_url"
     const val LAST_SYNC_TIME = "last_sync_time"
     const val LAST_SYNC_COUNT = "last_sync_count"
+    const val APP_VOLUME = "app_volume"     // 0..100, used when VOLUME_MODE is app
+    const val SHOW_WELCOME = "show_welcome"
     const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
