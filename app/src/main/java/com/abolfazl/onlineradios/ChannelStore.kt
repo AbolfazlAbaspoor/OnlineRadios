@@ -36,6 +36,25 @@ object ChannelStore {
         return remote.distinctBy { it.url }
     }
 
+    /** Languages the user can pick from: those found in the list, plus a few common ones. */
+    fun knownLanguages(context: Context): List<String> {
+        val found = getChannels(context).map { it.language }.filter { it.isNotBlank() }
+        val all = LinkedHashMap<String, String>()
+        for (name in found + listOf("Persian", "English", "Arabic", "Turkish", "Kurdish")) {
+            all.putIfAbsent(name.lowercase(), name)
+        }
+        return all.values.sorted()
+    }
+
+    /** Applies the language choice from the settings. Channels without a language are always shown. */
+    fun filterByLanguage(context: Context, list: List<Channel>): List<Channel> {
+        val prefs = Prefs.of(context)
+        if (prefs.getBoolean(Prefs.ALL_LANGUAGES, false)) return list
+        val wanted = prefs.getStringSet(Prefs.LANGUAGES, emptySet()).orEmpty().map { it.lowercase() }
+        if (wanted.isEmpty()) return list
+        return list.filter { it.language.isBlank() || it.language.lowercase() in wanted }
+    }
+
     private fun loadRemote(context: Context): List<Channel> {
         val file = File(context.filesDir, FILE_NAME)
         if (!file.exists()) return emptyList()
@@ -45,7 +64,14 @@ object ChannelStore {
             for (i in 0 until array.length()) {
                 val item = array.optJSONObject(i) ?: continue
                 val url = item.optString("url")
-                if (url.startsWith("http")) list.add(Channel(item.optString("name", url), url))
+                if (url.startsWith("http")) {
+                    list.add(
+                        Channel(
+                            item.optString("name", url), url,
+                            item.optString("language"), item.optString("category")
+                        )
+                    )
+                }
             }
             list
         } catch (e: Exception) {
@@ -56,7 +82,10 @@ object ChannelStore {
     private fun saveRemote(context: Context, channels: List<Channel>) {
         val array = JSONArray()
         for (channel in channels) {
-            array.put(JSONObject().put("name", channel.name).put("url", channel.url))
+            array.put(
+                JSONObject().put("name", channel.name).put("url", channel.url)
+                    .put("language", channel.language).put("category", channel.category)
+            )
         }
         File(context.filesDir, FILE_NAME).writeText(array.toString())
     }
@@ -213,9 +242,9 @@ object ChannelStore {
 
     /**
      * Understands three formats:
-     *  - JSON: [{"name": "...", "url": "..."}]  or  {"channels": [ ... ]}
+     *  - JSON: [{"name": "...", "url": "...", "language": "...", "category": "..."}]  or  {"channels": [ ... ]}
      *  - M3U playlists (#EXTINF lines)
-     *  - plain text, one channel per line: "name | link", "name, link" or just "link"
+     *  - plain text, one channel per line: "name | link | language | category", "name, link" or just "link"
      */
     fun parse(text: String): List<Channel> {
         val clean = text.trim().removePrefix("﻿")
@@ -236,7 +265,12 @@ object ChannelStore {
                 val url = item.optString("url").trim()
                 if (url.startsWith("http://") || url.startsWith("https://")) {
                     val name = item.optString("name").trim().ifEmpty { nameFromUrl(url) }
-                    list.add(Channel(name, url))
+                    list.add(
+                        Channel(
+                            name, url,
+                            item.optString("language").trim(), item.optString("category").trim()
+                        )
+                    )
                 }
             }
             list
@@ -249,11 +283,17 @@ object ChannelStore {
         val list = mutableListOf<Channel>()
         val linkStart = Regex("https?://", RegexOption.IGNORE_CASE)
         var pendingName: String? = null
+        var pendingLanguage = ""
+        var pendingCategory = ""
         for (raw in text.lines()) {
             val line = raw.trim()
             if (line.isEmpty()) continue
             if (line.startsWith("#EXTINF", ignoreCase = true)) {
                 pendingName = line.substringAfterLast(',', "").trim().ifEmpty { null }
+                pendingLanguage = Regex("tvg-language=\"([^\"]*)\"", RegexOption.IGNORE_CASE)
+                    .find(line)?.groupValues?.get(1)?.trim().orEmpty()
+                pendingCategory = Regex("group-title=\"([^\"]*)\"", RegexOption.IGNORE_CASE)
+                    .find(line)?.groupValues?.get(1)?.trim().orEmpty()
                 continue
             }
             if (line.startsWith("#") || line.startsWith("//")) continue
@@ -262,8 +302,14 @@ object ChannelStore {
             val url = line.substring(start).split(Regex("\\s+"))[0].trimEnd('|', ',', ';')
             val nameInLine = line.substring(0, start).trim().trimEnd('|', ',', ';', ':', '-').trim()
             val name = nameInLine.ifEmpty { pendingName ?: nameFromUrl(url) }
+            // Text format:  name | link | language | category   (language and category are optional)
+            val tail = line.substring(start + url.length).split('|').drop(1).map { it.trim() }
+            val language = tail.getOrNull(0).orEmpty().ifEmpty { pendingLanguage }
+            val category = tail.getOrNull(1).orEmpty().ifEmpty { pendingCategory }
             pendingName = null
-            list.add(Channel(name, url))
+            pendingLanguage = ""
+            pendingCategory = ""
+            list.add(Channel(name, url, language, category))
         }
         return list
     }

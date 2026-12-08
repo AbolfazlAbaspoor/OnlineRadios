@@ -1,0 +1,53 @@
+name: Add approved radio
+
+# When the owner puts the label "approved" on a suggestion, the radio is added to channels.txt.
+# Nobody else can trigger this: the label must be set by the owner of the repository.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: add-radio
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: github.event.label.name == 'approved' && github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Add the radio to channels.txt
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/result"
+          RESULT_DIR="$RUNNER_TEMP/result" python3 tools/add_radio.py
+
+      - name: Save the change and answer the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -eo pipefail
+          status="$(cat "$RUNNER_TEMP/result/status")"
+          message="$(cat "$RUNNER_TEMP/result/message")"
+          if [ "$status" = "added" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add channels.txt
+            git commit -m "Add radio from suggestion #$ISSUE_NUMBER [skip ci]"
+            git push origin HEAD:main
+            gh issue comment "$ISSUE_NUMBER" --body "$message"
+            gh issue close "$ISSUE_NUMBER"
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "$message"
+          fi

@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var songText: TextView
     private lateinit var searchBox: EditText
     private lateinit var channelGrid: GridLayout
+    private lateinit var categoryButton: MaterialButton
     private lateinit var volumeBar: SeekBar
     private lateinit var volumeLabel: TextView
     private lateinit var stopPlayButton: MaterialButton
@@ -129,7 +130,15 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             syncOnStartIfWanted()
-            showWelcomeIfWanted()
+            if (prefs.getBoolean(Prefs.LANGUAGES_ASKED, false)) {
+                showWelcomeIfWanted()
+            } else {
+                // First run: ask for languages, then show the welcome message.
+                LanguageDialog.show(this, true) {
+                    reloadChannels()
+                    showWelcomeIfWanted()
+                }
+            }
         }
     }
 
@@ -289,9 +298,11 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityHeading(this, true)
         }
         channelGrid = GridLayout(this).apply { columnCount = ui.columns }
+        categoryButton = makeButton("Category: All") { chooseCategory() }
         sectionViews[HomeSection.CHANNELS] = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading, blockParams(0))
+            addView(categoryButton, blockParams(ui.margin))
             addView(channelGrid, blockParams(ui.margin))
         }
 
@@ -372,7 +383,13 @@ class MainActivity : AppCompatActivity() {
         channelButtons.clear()
 
         val favorites = favoriteSet()
-        var list = allChannels
+        val byLanguage = ChannelStore.filterByLanguage(this, allChannels)
+        var list = byLanguage
+        var categoryChoice = prefs.getString(Prefs.CATEGORY_FILTER, "").orEmpty()
+        // A category that no longer exists (the list changed) means "all".
+        if (categoryChoice !in categoriesIn(byLanguage)) categoryChoice = ""
+        if (categoryChoice.isNotEmpty()) list = list.filter { categoryOf(it) == categoryChoice }
+        updateCategoryButton(byLanguage, categoryChoice)
         if (searchQuery.isNotEmpty()) {
             list = list.filter { it.name.contains(searchQuery, ignoreCase = true) }
         }
@@ -412,6 +429,35 @@ class MainActivity : AppCompatActivity() {
         refreshChannelButtons()
     }
 
+    private fun categoryOf(channel: Channel): String = channel.category.ifBlank { "Other" }
+
+    private fun categoriesIn(list: List<Channel>): List<String> {
+        val names = list.map { categoryOf(it) }.distinct().sorted()
+        // "Other" (no category) goes last.
+        return names.filter { it != "Other" } + names.filter { it == "Other" }
+    }
+
+    private fun updateCategoryButton(list: List<Channel>, choice: String) {
+        val categories = categoriesIn(list)
+        // With no categories at all in the list, the button would be useless.
+        val useful = categories.any { it != "Other" }
+        categoryButton.visibility = if (useful) View.VISIBLE else View.GONE
+        categoryButton.text = "Category: " + (if (choice.isEmpty() || choice !in categories) "All" else choice)
+    }
+
+    private fun chooseCategory() {
+        val categories = categoriesIn(ChannelStore.filterByLanguage(this, allChannels))
+        val labels = (listOf("All categories") + categories).toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Category")
+            .setItems(labels) { _, which ->
+                prefs.edit().putString(Prefs.CATEGORY_FILTER, if (which == 0) "" else labels[which]).apply()
+                rebuildChannelButtons()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun refreshChannelButtons() {
         for (item in channelButtons) {
             val current = item.channel.url == currentUrl
@@ -419,7 +465,8 @@ class MainActivity : AppCompatActivity() {
                 (if (current) "▶ " else "") + (if (item.favorite) "★ " else "") + item.channel.name
             // The symbols are for the eyes only; TalkBack reads this instead.
             item.button.contentDescription =
-                item.channel.name + (if (item.favorite) ", favorite" else "")
+                item.channel.name + (if (item.favorite) ", favorite" else "") +
+                    (if (item.channel.category.isNotBlank()) ", ${item.channel.category}" else "")
             ViewCompat.setStateDescription(item.button, if (current) "selected" else null)
         }
     }

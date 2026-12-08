@@ -1,7 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+// The key that signs the APK. Every build must use the SAME key, otherwise the phone refuses to
+// install it over the older version ("App not installed"). The key is never stored in the project:
+// GitHub gets it from Secrets (environment variables), and a PC build reads keystore.properties.
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(env: String, key: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(key)
 
 android {
     namespace = "com.abolfazl.onlineradios"
@@ -11,13 +24,36 @@ android {
         applicationId = "com.abolfazl.onlineradios"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
+        // The app is in English only; this drops the translations that libraries bring along.
+        resourceConfigurations += listOf("en")
+    }
+
+    signingConfigs {
+        val storePath = signingValue("KEYSTORE_FILE", "storeFile")
+        if (storePath != null) {
+            create("fixed") {
+                storeFile = rootProject.file(storePath)
+                storePassword = signingValue("KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("KEY_PASSWORD", "keyPassword")
+                    ?: signingValue("KEYSTORE_PASSWORD", "storePassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Shrinks the code and resources: a much smaller APK than the debug one.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Without the key (a quick local test) the debug key is used, so the APK still installs.
+            signingConfig = signingConfigs.findByName("fixed") ?: signingConfigs.getByName("debug")
+        }
+        debug {
+            signingConfigs.findByName("fixed")?.let { signingConfig = it }
         }
     }
     compileOptions {

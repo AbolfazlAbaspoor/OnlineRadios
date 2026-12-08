@@ -119,6 +119,19 @@
             app:summary="Do not update the list over mobile data."
             app:title="Update only on Wi-Fi" />
 
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="languages_open"
+            app:summary="Choose which languages of radios appear in the list."
+            app:title="Radio languages" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="show_all_languages"
+            app:summary="Ignore the language choice and show every radio."
+            app:title="Show radios of all languages" />
+
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
@@ -273,6 +286,12 @@
             app:key="reset_all"
             app:summary="Put every setting back to how it was when you installed the app."
             app:title="Reset all settings" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="suggest_radio"
+            app:summary="Send a radio to the author. If it is approved, it is added for everybody."
+            app:title="Suggest a radio" />
 
         <SwitchPreferenceCompat
             app:defaultValue="true"

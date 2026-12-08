@@ -4,3 +4,8 @@ local.properties
 build/
 app/build/
 *.apk
+keystore.properties
+*.jks
+*.keystore
+keystore-base64.txt
+secrets.txt

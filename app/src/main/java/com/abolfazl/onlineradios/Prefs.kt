@@ -26,6 +26,10 @@ object Prefs {
     )
     const val SYNC_MODE = "sync_mode"
     const val SYNC_WIFI_ONLY = "sync_wifi_only"
+    const val LANGUAGES = "preferred_languages"      // set of languages the user wants to see
+    const val ALL_LANGUAGES = "show_all_languages"   // ignore the language choice
+    const val LANGUAGES_ASKED = "languages_asked"    // the first-run question was shown
+    const val CATEGORY_FILTER = "category_filter"    // "" = all categories
     const val FAVORITES_FIRST = "favorites_first"
     const val FAVORITES_ONLY = "favorites_only"
 

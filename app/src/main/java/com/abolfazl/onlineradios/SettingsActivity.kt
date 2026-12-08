@@ -62,6 +62,14 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             confirmResetAll()
             true
         }
+        findPreference<Preference>("languages_open")?.setOnPreferenceClickListener {
+            LanguageDialog.show(requireContext(), false)
+            true
+        }
+        findPreference<Preference>("suggest_radio")?.setOnPreferenceClickListener {
+            SuggestDialog.show(requireContext())
+            true
+        }
         findPreference<Preference>("join_channel")?.setOnPreferenceClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))

@@ -1,9 +1,22 @@
 name: Build APK
 
+# One build per change to the app. Editing the channel list, the docs or the suggestion forms
+# does NOT start a build, and a newer push cancels a build that is still running.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
+    paths-ignore:
+      - "channels.txt"
+      - "docs/**"
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/add-radio.yml"
+      - "tools/**"
   workflow_dispatch:
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -17,28 +30,47 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # The APK must always be signed with the same key, or phones refuse to update the app.
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::The signing key is missing. Add the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+
       # The GitHub runner already has the Android SDK (ANDROID_HOME) and its own sdkmanager.
-      # We use that one and do not install the command-line tools again.
       - name: Prepare Android SDK
         run: |
           set -eo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          # 1. accept licenses (input from process substitution, so no broken pipe from "yes")
           "$SDKMANAGER" --licenses < <(yes) > /dev/null
-          # 2. install what the app needs (does nothing if already there)
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build the release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Show the APK size
+        run: ls -l app/build/outputs/apk/release/
 
       - uses: actions/upload-artifact@v4
         with:
           name: OnlineRadios-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
