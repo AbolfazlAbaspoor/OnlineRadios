@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ListPreference app:defaultValue="background" app:entries="@array/back_action_entries" app:entryValues="@array/back_action_values" app:iconSpaceReserved="false" app:key="back_action" app:title="When I press Back" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="autoplay_last" app:summary="Start the channel you listened to last as soon as the app opens." app:title="Play the last channel when the app opens" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="auto_reconnect" app:summary="Try again by itself when the connection drops. If it is off, use the Reconnect button." app:title="Reconnect automatically" />
+    <ListPreference app:defaultValue="1" app:entries="@array/retry_first_delay_entries" app:entryValues="@array/retry_first_delay_values" app:iconSpaceReserved="false" app:key="retry_first_delay" app:title="First reconnect delay" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="30" app:entries="@array/retry_max_delay_entries" app:entryValues="@array/retry_max_delay_values" app:iconSpaceReserved="false" app:key="retry_max_delay" app:title="Longest wait between attempts" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="10" app:entries="@array/connect_timeout_entries" app:entryValues="@array/connect_timeout_values" app:iconSpaceReserved="false" app:key="connect_timeout" app:title="Connection timeout" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="normal" app:entries="@array/buffer_entries" app:entryValues="@array/buffer_values" app:iconSpaceReserved="false" app:key="buffer_mode" app:title="Buffer size" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="audio_focus" app:summary="Pause the radio while another app plays sound, and continue afterwards." app:title="Give way to other apps" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:summary="Pause the radio when headphones are unplugged or Bluetooth disconnects." app:title="Pause when headphones are disconnected" />
+    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="Fade out before the sleep timer stops the radio" app:summary="Lower the volume slowly for about ten seconds instead of cutting the radio off." app:defaultValue="true" />
+</PreferenceScreen>

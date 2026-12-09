@@ -75,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     private var searchQuery = ""
     private var currentName = ""
     private var currentUrl = ""
+    private var pendingPlay: Pair<String, String>? = null
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -96,6 +97,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         prefs = Prefs.of(this)
+        // A channel chosen in the history screen while the app was closed.
+        intent?.getStringExtra(EXTRA_PLAY_URL)?.let { url ->
+            pendingPlay = Pair(intent.getStringExtra(EXTRA_PLAY_NAME) ?: url, url)
+            intent.removeExtra(EXTRA_PLAY_URL)
+        }
         appliedLook = ThemeManager.signature(this)
         ui = UiStyle(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -130,6 +136,7 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             syncOnStartIfWanted()
+            checkCloudBackup()
             if (prefs.getBoolean(Prefs.LANGUAGES_ASKED, false)) {
                 showWelcomeIfWanted()
             } else {
@@ -144,6 +151,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         // Settings can always be reached here, even if its button is moved down the screen.
+        menu.add(Menu.NONE, MENU_MORE, Menu.NONE, "More options")
         menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, getString(R.string.settings))
         return true
     }
@@ -151,6 +159,10 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == MENU_SETTINGS) {
             openSettings()
+            return true
+        }
+        if (item.itemId == MENU_MORE) {
+            openMore()
             return true
         }
         return super.onOptionsItemSelected(item)
@@ -166,7 +178,11 @@ class MainActivity : AppCompatActivity() {
             controller = c
             c.addListener(playerListener)
             reloadChannels()
-            if (c.mediaItemCount == 0) {
+            val pending = pendingPlay
+            if (pending != null) {
+                pendingPlay = null
+                playUrl(pending.first, pending.second)
+            } else if (c.mediaItemCount == 0) {
                 if (prefs.getBoolean(Prefs.AUTOPLAY_LAST, true)) playLastChannel()
             } else {
                 currentName = c.currentMediaItem?.mediaMetadata?.title?.toString() ?: ""
@@ -175,6 +191,16 @@ class MainActivity : AppCompatActivity() {
             refreshStatus()
             refreshSong()
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    // The history screen asks for a channel to be played.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val url = intent.getStringExtra(EXTRA_PLAY_URL) ?: return
+        val name = intent.getStringExtra(EXTRA_PLAY_NAME) ?: url
+        intent.removeExtra(EXTRA_PLAY_URL)
+        if (controller != null) playUrl(name, url) else pendingPlay = Pair(name, url)
     }
 
     override fun onResume() {
@@ -193,6 +219,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        CloudSync.scheduleAutoPush(this)
         controller?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
@@ -323,7 +350,8 @@ class MainActivity : AppCompatActivity() {
         }
         sectionViews[HomeSection.PLAYBACK] = stack(
             transport,
-            makeButton(getString(R.string.reconnect)) { reconnect() }
+            makeButton(getString(R.string.reconnect)) { reconnect() },
+            makeButton("Random channel") { playRandom() }
         )
 
         // Volume
@@ -344,7 +372,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         // Settings and quit
-        sectionViews[HomeSection.SETTINGS] = makeButton(getString(R.string.settings)) { openSettings() }
+        sectionViews[HomeSection.MORE] = makeButton("More options") { openMore() }
         sectionViews[HomeSection.QUIT] = makeButton(getString(R.string.quit)) { quit() }
     }
 
@@ -362,6 +390,10 @@ class MainActivity : AppCompatActivity() {
                 .show()
             else -> moveTaskToBack(true)   // hide the app, the radio keeps playing
         }
+    }
+
+    private fun openMore() {
+        startActivity(Intent(this, MoreActivity::class.java))
     }
 
     private fun openSettings() {
@@ -497,11 +529,43 @@ class MainActivity : AppCompatActivity() {
         chooseChannel(list[target])
     }
 
+    private fun playRandom() {
+        val list = (if (shownChannels.isNotEmpty()) shownChannels else allChannels).filter { it.url != currentUrl }
+        if (list.isEmpty()) {
+            setStatus("no other channel to choose from")
+            return
+        }
+        chooseChannel(list.random())
+    }
+
     private fun playLastChannel() {
         if (allChannels.isEmpty()) return
         val lastUrl = prefs.getString(Prefs.LAST_CHANNEL_URL, null)
         val channel = allChannels.firstOrNull { it.url == lastUrl } ?: allChannels[0]
         playUrl(channel.name, channel.url)
+    }
+
+    /** With an account and automatic sync: offers a newer backup that another phone made. */
+    private fun checkCloudBackup() {
+        if (!CloudSync.isSignedIn(this) || !prefs.getBoolean(Prefs.CLOUD_AUTO_SYNC, false)) return
+        CloudSync.checkNewerAsync(this) { remote ->
+            if (remote == null || isDestroyed || isFinishing) return@checkNewerAsync
+            val date = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(remote.updatedAt))
+            val device = remote.deviceName.ifBlank { "another phone" }
+            AlertDialog.Builder(this)
+                .setTitle("Newer backup in your cloud")
+                .setMessage("A backup from $device ($date) is newer than this phone. " +
+                    "Restore it? The settings on this phone will be replaced.")
+                .setPositiveButton("Restore") { _, _ ->
+                    CloudSync.restoreAsync(this, remote) { result ->
+                        Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                        if (result.ok) recreate()
+                    }
+                }
+                .setNegativeButton("Keep this phone") { _, _ -> CloudSync.keepLocal(this, remote) }
+                .setNeutralButton("Decide later", null)
+                .show()
+        }
     }
 
     /** Says who made the app, with a button to join the author's Telegram channel. */
@@ -651,6 +715,7 @@ class MainActivity : AppCompatActivity() {
         c.setMediaItem(item)
         c.prepare()
         c.play()
+        if (prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) HistoryStore.record(this, name, url)
         setStatus("$name, connecting")
         refreshChannelButtons()
     }
@@ -754,6 +819,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val MENU_SETTINGS = 1
+        private const val MENU_MORE = 2
+        const val EXTRA_PLAY_NAME = "play_name"
+        const val EXTRA_PLAY_URL = "play_url"
         const val CHANNEL_HANDLE = "@abolfazl_abaspoor2007"
         const val CHANNEL_URL = "https://t.me/abolfazl_abaspoor2007"
     }

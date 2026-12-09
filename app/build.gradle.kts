@@ -24,8 +24,8 @@ android {
         applicationId = "com.abolfazl.onlineradios"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
         // The app is in English only; this drops the translations that libraries bring along.
         resourceConfigurations += listOf("en")
     }
@@ -74,6 +74,8 @@ dependencies {
     implementation("com.google.guava:guava:33.2.1-android")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.work:work-runtime:2.9.1")
+    // For the cloud backup: GitHub needs the PATCH request, which Android's built-in HTTP class cannot send.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
 
 // Guava already contains this class; this avoids a "duplicate class" error with WorkManager.

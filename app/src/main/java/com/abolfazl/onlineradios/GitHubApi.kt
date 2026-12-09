@@ -1,0 +1,229 @@
+package com.abolfazl.onlineradios
+
+import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+/**
+ * The few GitHub requests the app needs: sign in (device flow), renew the token, and read and write
+ * ONE private gist that holds the encrypted backup. Nothing here prints or logs a token.
+ */
+object GitHubApi {
+
+    class ApiException(val code: Int, message: String) : Exception(message)
+
+    class DeviceCode(
+        val deviceCode: String,
+        val userCode: String,
+        val verificationUri: String,
+        val expiresIn: Int,
+        val interval: Int
+    )
+
+    class Tokens(
+        val access: String,
+        val refresh: String?,
+        val accessExpiresAt: Long,
+        val refreshExpiresAt: Long
+    )
+
+    sealed class Poll {
+        class Done(val tokens: Tokens) : Poll()
+        object Pending : Poll()
+        class SlowDown(val interval: Int) : Poll()
+        class Failed(val message: String) : Poll()
+    }
+
+    class User(val id: Long, val login: String)
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .build()
+
+    private val json = "application/json; charset=utf-8".toMediaType()
+
+    private fun send(request: Request): Pair<Int, String> {
+        val response = client.newCall(request).execute()
+        return response.use { Pair(it.code, it.body?.string().orEmpty()) }
+    }
+
+    private fun errorText(body: String, code: Int): String =
+        try {
+            val o = JSONObject(body)
+            o.optString("error_description").ifEmpty { o.optString("message") }
+                .ifEmpty { o.optString("error") }
+                .ifEmpty { "GitHub answered with code $code" }
+        } catch (e: Exception) {
+            "GitHub answered with code $code"
+        }
+
+    private fun postForm(url: String, fields: Map<String, String>): Pair<Int, String> {
+        val form = FormBody.Builder()
+        for ((k, v) in fields) form.add(k, v)
+        return send(
+            Request.Builder().url(url)
+                .header("Accept", "application/json")
+                .header("User-Agent", "OnlineRadios")
+                .post(form.build())
+                .build()
+        )
+    }
+
+    private fun api(token: String, path: String): Request.Builder =
+        Request.Builder().url("https://api.github.com$path")
+            .header("Authorization", "Bearer $token")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "OnlineRadios")
+
+    // ------------------------------------------------------------ Sign in
+
+    fun requestDeviceCode(clientId: String): DeviceCode {
+        val (code, body) = postForm("https://github.com/login/device/code", mapOf("client_id" to clientId))
+        val o = JSONObject(body)
+        if (code != 200 || !o.has("device_code")) throw ApiException(code, errorText(body, code))
+        return DeviceCode(
+            o.getString("device_code"),
+            o.getString("user_code"),
+            o.optString("verification_uri", "https://github.com/login/device"),
+            o.optInt("expires_in", 900),
+            o.optInt("interval", 5)
+        )
+    }
+
+    private fun tokensFrom(o: JSONObject): Tokens {
+        val now = System.currentTimeMillis()
+        val expiresIn = o.optLong("expires_in", 0L)
+        val refreshIn = o.optLong("refresh_token_expires_in", 0L)
+        return Tokens(
+            o.getString("access_token"),
+            o.optString("refresh_token", "").ifEmpty { null },
+            if (expiresIn > 0) now + expiresIn * 1000 else Long.MAX_VALUE,
+            if (refreshIn > 0) now + refreshIn * 1000 else Long.MAX_VALUE
+        )
+    }
+
+    fun pollToken(clientId: String, deviceCode: String): Poll {
+        val (code, body) = postForm(
+            "https://github.com/login/oauth/access_token",
+            mapOf(
+                "client_id" to clientId,
+                "device_code" to deviceCode,
+                "grant_type" to "urn:ietf:params:oauth:grant-type:device_code"
+            )
+        )
+        val o = try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            return Poll.Failed("GitHub answered with code $code")
+        }
+        if (o.has("access_token")) return Poll.Done(tokensFrom(o))
+        return when (o.optString("error")) {
+            "authorization_pending" -> Poll.Pending
+            "slow_down" -> Poll.SlowDown(o.optInt("interval", 10))
+            "expired_token" -> Poll.Failed("The code expired. Start the sign-in again.")
+            "access_denied" -> Poll.Failed("The sign-in was cancelled on GitHub.")
+            "device_flow_disabled" ->
+                Poll.Failed("Device sign-in is not switched on for this app's GitHub App. The owner must enable it.")
+            else -> Poll.Failed(errorText(body, code))
+        }
+    }
+
+    /**
+     * Swaps the refresh token for a new access token AND a new refresh token (GitHub rotates it:
+     * the old pair stops working). A token made by the device flow needs no client secret.
+     */
+    fun refresh(clientId: String, refreshToken: String): Tokens {
+        val (code, body) = postForm(
+            "https://github.com/login/oauth/access_token",
+            mapOf("client_id" to clientId, "grant_type" to "refresh_token", "refresh_token" to refreshToken)
+        )
+        val o = try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw ApiException(code, "GitHub answered with code $code")
+        }
+        if (!o.has("access_token")) throw ApiException(401, errorText(body, code))
+        return tokensFrom(o)
+    }
+
+    fun user(token: String): User {
+        val (code, body) = send(api(token, "/user").get().build())
+        if (code != 200) throw ApiException(code, errorText(body, code))
+        val o = JSONObject(body)
+        return User(o.getLong("id"), o.optString("login"))
+    }
+
+    // ------------------------------------------------------------ The backup gist
+
+    /** Looks for the backup among the signed-in user's own gists. Returns its id, or null. */
+    fun findBackupGist(token: String): String? {
+        for (page in 1..3) {
+            val (code, body) = send(api(token, "/gists?per_page=100&page=$page").get().build())
+            if (code != 200) throw ApiException(code, errorText(body, code))
+            val array = JSONArray(body)
+            if (array.length() == 0) return null
+            for (i in 0 until array.length()) {
+                val gist = array.getJSONObject(i)
+                val files = gist.optJSONObject("files") ?: continue
+                if (gist.optString("description") == CloudConfig.GIST_DESCRIPTION && files.has(CloudConfig.FILE_NAME)) {
+                    return gist.getString("id")
+                }
+            }
+        }
+        return null
+    }
+
+    /** The encrypted text of the backup, or null when that gist does not exist (any more). */
+    fun readBackup(token: String, gistId: String): String? {
+        val (code, body) = send(api(token, "/gists/$gistId").get().build())
+        if (code == 404) return null
+        if (code != 200) throw ApiException(code, errorText(body, code))
+        val file = JSONObject(body).optJSONObject("files")?.optJSONObject(CloudConfig.FILE_NAME) ?: return null
+        if (file.optBoolean("truncated", false)) {
+            val (c2, raw) = send(
+                Request.Builder().url(file.getString("raw_url")).header("User-Agent", "OnlineRadios").get().build()
+            )
+            if (c2 != 200) throw ApiException(c2, "GitHub answered with code $c2")
+            return raw
+        }
+        return file.optString("content")
+    }
+
+    private fun backupBody(content: String, create: Boolean): String {
+        val files = JSONObject().put(CloudConfig.FILE_NAME, JSONObject().put("content", content))
+        val o = JSONObject().put("description", CloudConfig.GIST_DESCRIPTION).put("files", files)
+        if (create) o.put("public", false)
+        return o.toString()
+    }
+
+    /** Makes a new SECRET gist and returns its id. */
+    fun createBackup(token: String, content: String): String {
+        val (code, body) = send(
+            api(token, "/gists").post(backupBody(content, true).toRequestBody(json)).build()
+        )
+        if (code != 201) throw ApiException(code, errorText(body, code))
+        return JSONObject(body).getString("id")
+    }
+
+    /** Returns false when the gist is gone (404), so the caller can make a new one. */
+    fun updateBackup(token: String, gistId: String, content: String): Boolean {
+        val (code, body) = send(
+            api(token, "/gists/$gistId").patch(backupBody(content, false).toRequestBody(json)).build()
+        )
+        if (code == 404) return false
+        if (code != 200) throw ApiException(code, errorText(body, code))
+        return true
+    }
+
+    fun deleteBackup(token: String, gistId: String) {
+        val (code, body) = send(api(token, "/gists/$gistId").delete().build())
+        if (code != 204 && code != 404) throw ApiException(code, errorText(body, code))
+    }
+}

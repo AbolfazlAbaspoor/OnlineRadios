@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference app:iconSpaceReserved="false" app:key="languages_open" app:summary="Choose which languages of radios appear in the list." app:title="Radio languages" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="show_all_languages" app:summary="Ignore the language choice and show every radio." app:title="Show radios of all languages" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="favorites_first" app:summary="Long-press a channel, or use the TalkBack actions menu, to make it a favorite." app:title="Show favorite channels first" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="favorites_only" app:summary="Hide the other channels. Ignored while you have no favorites." app:title="Show only favorites" />
+    <Preference app:iconSpaceReserved="false" app:key="sync_now" app:summary="Download the channel list now." app:title="Update the channel list now" />
+    <Preference app:iconSpaceReserved="false" app:key="last_sync" app:title="Last update" />
+    <ListPreference app:defaultValue="start" app:entries="@array/sync_mode_entries" app:entryValues="@array/sync_mode_values" app:iconSpaceReserved="false" app:key="sync_mode" app:title="Automatic update" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="sync_wifi_only" app:summary="Do not update the list over mobile data." app:title="Update only on Wi-Fi" />
+    <Preference app:iconSpaceReserved="false" app:key="reset_channels" app:summary="Delete the downloaded list. It comes back with the next update." app:title="Go back to the built-in channels" />
+    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="history_enabled" app:title="Save my listening history" app:summary="Keeps the last 100 channels you played, on this phone. Included in the cloud backup only while this is on." app:defaultValue="false" />
+    <Preference app:iconSpaceReserved="false" app:key="history_open" app:title="Listening history" app:summary="Open the list and play a channel again." />
+</PreferenceScreen>

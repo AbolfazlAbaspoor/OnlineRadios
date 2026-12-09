@@ -16,7 +16,7 @@ enum class HomeSection(
     VOLUME("volume", "Volume", true, true),
     SLEEP("sleep", "Sleep timer", true, true),
     LINKS("links", "Play, copy and share links", true, true),
-    SETTINGS("settings", "Settings button", false, true),
+    MORE("more", "More options button (Settings is inside)", false, true),
     QUIT("quit", "Stop and quit", true, true)
 }
 
@@ -26,7 +26,8 @@ class HomeItem(val section: HomeSection, var visible: Boolean)
 object HomeLayout {
 
     fun load(context: Context): MutableList<HomeItem> {
-        val saved = Prefs.of(context).getString(Prefs.HOME_LAYOUT, "").orEmpty()
+        // Older versions had a Settings button here. Settings now lives in More options.
+        val saved = Prefs.of(context).getString(Prefs.HOME_LAYOUT, "").orEmpty().replace("settings:", "more:")
         val items = mutableListOf<HomeItem>()
         for (part in saved.split(",")) {
             val bits = part.split(":")

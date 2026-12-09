@@ -10,10 +10,12 @@ class RadioApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // true = also give the settings added by newer versions their default value.
-        PreferenceManager.setDefaultValues(this, R.xml.preferences, true)
+        Prefs.setDefaults(this)
         migrateDefaults()
         applyTheme(this)
         SyncScheduler.apply(this)
+        // Notices when a setting that goes into the backup changes (for automatic cloud sync).
+        Prefs.of(this).registerOnSharedPreferenceChangeListener(CloudSync.dirtyListener)
     }
 
     /** Version 1.2: automatic update is on by default. Done once, so a later choice by the user stays. */

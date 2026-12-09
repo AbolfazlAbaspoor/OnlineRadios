@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ListPreference app:defaultValue="ocean" app:entries="@array/palette_entries" app:entryValues="@array/palette_values" app:iconSpaceReserved="false" app:key="palette" app:title="Color palette" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="system" app:entries="@array/theme_entries" app:entryValues="@array/theme_values" app:iconSpaceReserved="false" app:key="theme" app:title="Light or dark" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="amoled" app:summary="Pure black background in dark mode. Saves battery on OLED screens." app:title="Pure black (AMOLED)" />
+    <ListPreference app:defaultValue="soft" app:entries="@array/corner_entries" app:entryValues="@array/corner_values" app:iconSpaceReserved="false" app:key="corner" app:title="Button corners" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="filled" app:entries="@array/button_style_entries" app:entryValues="@array/button_style_values" app:iconSpaceReserved="false" app:key="button_style" app:title="Button style" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="comfortable" app:entries="@array/density_entries" app:entryValues="@array/density_values" app:iconSpaceReserved="false" app:key="density" app:title="Spacing and button height" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="1" app:entries="@array/columns_entries" app:entryValues="@array/columns_values" app:iconSpaceReserved="false" app:key="columns" app:title="Channel columns" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="normal" app:entries="@array/text_size_entries" app:entryValues="@array/text_size_values" app:iconSpaceReserved="false" app:key="text_size" app:title="Text size on the main screen" app:useSimpleSummaryProvider="true" />
+    <Preference app:iconSpaceReserved="false" app:key="home_layout_open" app:summary="Choose which parts appear on the main screen and in which order." app:title="Home screen layout" />
+    <Preference app:iconSpaceReserved="false" app:key="more_customize" app:title="Customize More options" app:summary="Choose which shortcuts appear in More options." />
+</PreferenceScreen>

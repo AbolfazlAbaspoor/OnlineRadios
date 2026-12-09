@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="keep_screen_on" app:summary="Do not let the screen turn off while the app is open." app:title="Keep the screen on" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="announce_status" app:summary="Let TalkBack read out changes such as connecting, playing and connection lost." app:title="Announce the connection status" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="announce_song" app:summary="Let TalkBack read out the song title when the radio sends it." app:title="Announce song titles" />
+</PreferenceScreen>

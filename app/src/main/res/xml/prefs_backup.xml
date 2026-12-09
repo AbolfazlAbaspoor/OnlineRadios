@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference app:iconSpaceReserved="false" app:key="cloud_open" app:title="Account and cloud backup" app:summary="Sign in, back up, restore and sync between phones. Optional." />
+    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="cloud_auto_sync" app:title="Sync automatically" app:summary="Back up changes to the cloud when you leave the app, and offer a newer backup from another phone when the app opens. Needs an account." app:defaultValue="false" />
+    <Preference app:iconSpaceReserved="false" app:key="export_settings" app:summary="Save all settings, favorites and the home screen layout to a file." app:title="Export settings" />
+    <Preference app:iconSpaceReserved="false" app:key="import_settings" app:summary="Load settings from a file you exported before." app:title="Import settings" />
+</PreferenceScreen>

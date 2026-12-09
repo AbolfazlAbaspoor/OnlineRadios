@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="show_welcome" app:summary="Show the message about the author, with the channel link, when the app opens." app:title="Show the welcome message" />
+    <Preference app:iconSpaceReserved="false" app:key="suggest_radio" app:summary="Send a radio to the author. If it is approved, it is added for everybody." app:title="Suggest a radio" />
+    <Preference app:iconSpaceReserved="false" app:key="join_channel" app:summary="@abolfazl_abaspoor2007 on Telegram" app:title="Join the author channel" />
+    <Preference app:iconSpaceReserved="false" app:key="reset_all" app:summary="Put every setting back to how it was when you installed the app." app:title="Reset all settings" />
+    <Preference app:iconSpaceReserved="false" app:key="about" app:title="About" />
+</PreferenceScreen>

@@ -30,6 +30,7 @@ object Prefs {
     const val ALL_LANGUAGES = "show_all_languages"   // ignore the language choice
     const val LANGUAGES_ASKED = "languages_asked"    // the first-run question was shown
     const val CATEGORY_FILTER = "category_filter"    // "" = all categories
+    const val SLEEP_FADE = "sleep_fade"
     const val FAVORITES_FIRST = "favorites_first"
     const val FAVORITES_ONLY = "favorites_only"
 
@@ -55,7 +56,40 @@ object Prefs {
     const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
+    const val MORE_ITEMS = "more_items"        // shortcuts shown in More options ("" = defaults)
+    const val HISTORY_ENABLED = "history_enabled"
+    const val HISTORY = "history_json"          // last played channels (only saved when enabled)
+    const val EQ_ENABLED = "eq_enabled"
+    const val EQ_PRESET = "eq_preset"           // -1 = custom levels
+    const val EQ_LEVELS = "eq_levels"           // custom levels in millibel, separated by commas
+    const val EQ_CAPS = "eq_caps"               // what this phone's equalizer offers (written by the service)
+    const val BASS = "bass_boost"               // 0..100
+    const val SURROUND = "surround"             // 0..100
+    const val LOUDNESS = "loudness_gain"        // 0..12 dB
+
+    // Cloud account. Everything that starts with "cloud_" stays on this phone and is never backed up.
+    const val CLOUD_AUTO_SYNC = "cloud_auto_sync"
+    const val CLOUD_USER_ID = "cloud_user_id"
+    const val CLOUD_LOGIN = "cloud_login"
+    const val CLOUD_GIST_ID = "cloud_gist_id"
+    const val CLOUD_DEVICE_ID = "cloud_device_id"
+    const val CLOUD_LAST_TIME = "cloud_last_time"       // time of the last backup attempt
+    const val CLOUD_LAST_OK = "cloud_last_ok"
+    const val CLOUD_LAST_MESSAGE = "cloud_last_message"
+    const val CLOUD_LAST_SYNC = "cloud_last_sync"       // "updatedAt" of the backup this phone is in step with
+    const val CLOUD_DIRTY = "cloud_dirty"               // settings changed since the last backup
+
     const val HOME_LAYOUT = "home_layout"      // order and visibility of the home screen sections
+
+    /** Gives every setting of every settings page its default value (only the ones not set yet). */
+    fun setDefaults(context: Context) {
+        for (page in listOf(
+            R.xml.prefs_playback, R.xml.prefs_sound, R.xml.prefs_channels, R.xml.prefs_appearance,
+            R.xml.prefs_accessibility, R.xml.prefs_backup, R.xml.prefs_other
+        )) {
+            PreferenceManager.setDefaultValues(context, page, true)
+        }
+    }
 
     fun of(context: Context): SharedPreferences =
         PreferenceManager.getDefaultSharedPreferences(context)

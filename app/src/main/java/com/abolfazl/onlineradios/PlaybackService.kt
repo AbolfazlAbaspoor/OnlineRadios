@@ -3,6 +3,10 @@ package com.abolfazl.onlineradios
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.media.audiofx.LoudnessEnhancer
+import android.media.audiofx.Virtualizer
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
@@ -18,6 +22,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Plays the radio in the background (screen off, other apps in front).
@@ -47,10 +53,39 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         }
     }
 
+    // Sound effects that work on the radio's audio session.
+    private var equalizer: Equalizer? = null
+    private var bassBoost: BassBoost? = null
+    private var virtualizer: Virtualizer? = null
+    private var loudness: LoudnessEnhancer? = null
+
+    private var fadeStep = 0
+
+    // Lowers the volume in small steps (about ten seconds), then stops the radio.
+    private val fadeRunnable = object : Runnable {
+        override fun run() {
+            fadeStep++
+            if (fadeStep >= FADE_STEPS) {
+                fadeStep = 0
+                player.pause()
+                player.stop()
+                applyVolume()
+                return
+            }
+            player.volume = baseVolume() * (1f - fadeStep / FADE_STEPS.toFloat())
+            handler.postDelayed(this, FADE_STEP_MS)
+        }
+    }
+
     private val sleepRunnable = Runnable {
         prefs.edit().putLong(Prefs.SLEEP_DEADLINE, 0L).apply()
-        player.pause()
-        player.stop()
+        if (prefs.getBoolean(Prefs.SLEEP_FADE, true) && player.isPlaying) {
+            fadeStep = 0
+            handler.post(fadeRunnable)
+        } else {
+            player.pause()
+            player.stop()
+        }
     }
 
     override fun onCreate() {
@@ -121,6 +156,12 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         )
         session = MediaSession.Builder(this, player).setSessionActivity(openApp).build()
 
+        player.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                setupEffects(audioSessionId)
+            }
+        })
+        setupEffects(player.audioSessionId)
         applyVolume()
         prefs.registerOnSharedPreferenceChangeListener(this)
         scheduleSleep()
@@ -135,16 +176,115 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
                 player.setHandleAudioBecomingNoisy(prefs.getBoolean(Prefs.PAUSE_ON_NOISY, true))
             Prefs.SLEEP_DEADLINE -> scheduleSleep()
             Prefs.VOLUME_MODE, Prefs.APP_VOLUME -> applyVolume()
+            Prefs.EQ_ENABLED, Prefs.EQ_PRESET, Prefs.EQ_LEVELS,
+            Prefs.BASS, Prefs.SURROUND, Prefs.LOUDNESS -> applyEffects()
         }
     }
 
-    /** "App volume" mode: the radio has its own volume. Otherwise it follows the phone's media volume. */
-    private fun applyVolume() {
-        player.volume = if (prefs.getString(Prefs.VOLUME_MODE, "system") == "app") {
+    private fun baseVolume(): Float =
+        if (prefs.getString(Prefs.VOLUME_MODE, "system") == "app") {
             prefs.getInt(Prefs.APP_VOLUME, 100).coerceIn(0, 100) / 100f
         } else {
             1f
         }
+
+    /** "App volume" mode: the radio has its own volume. Otherwise it follows the phone's media volume. */
+    private fun applyVolume() {
+        player.volume = baseVolume()
+    }
+
+    // ------------------------------------------------------------ Sound effects
+
+    private fun setupEffects(sessionId: Int) {
+        releaseEffects()
+        if (sessionId == C.AUDIO_SESSION_ID_UNSET || sessionId == 0) return
+        // Not every phone supports every effect, so each one is tried on its own.
+        try {
+            equalizer = Equalizer(0, sessionId).also { publishEqualizerInfo(it) }
+        } catch (e: Exception) {
+            equalizer = null
+        }
+        try { bassBoost = BassBoost(0, sessionId) } catch (e: Exception) { bassBoost = null }
+        try { virtualizer = Virtualizer(0, sessionId) } catch (e: Exception) { virtualizer = null }
+        try { loudness = LoudnessEnhancer(sessionId) } catch (e: Exception) { loudness = null }
+        applyEffects()
+    }
+
+    private fun releaseEffects() {
+        try { equalizer?.release() } catch (e: Exception) { }
+        try { bassBoost?.release() } catch (e: Exception) { }
+        try { virtualizer?.release() } catch (e: Exception) { }
+        try { loudness?.release() } catch (e: Exception) { }
+        equalizer = null
+        bassBoost = null
+        virtualizer = null
+        loudness = null
+    }
+
+    /** Tells the Equalizer screen what this phone offers (bands, range, presets). */
+    private fun publishEqualizerInfo(eq: Equalizer) {
+        val freqs = JSONArray()
+        for (band in 0 until eq.numberOfBands) freqs.put(eq.getCenterFreq(band.toShort()) / 1000)
+        val presets = JSONArray()
+        for (i in 0 until eq.numberOfPresets) presets.put(eq.getPresetName(i.toShort()))
+        val range = eq.bandLevelRange
+        val info = JSONObject()
+            .put("bands", eq.numberOfBands.toInt())
+            .put("min", range[0].toInt())
+            .put("max", range[1].toInt())
+            .put("freqs", freqs)
+            .put("presets", presets)
+            .toString()
+        if (prefs.getString(Prefs.EQ_CAPS, null) != info) {
+            prefs.edit().putString(Prefs.EQ_CAPS, info).apply()
+        }
+    }
+
+    private fun applyEffects() {
+        try {
+            equalizer?.let { eq ->
+                val on = prefs.getBoolean(Prefs.EQ_ENABLED, false)
+                if (on) {
+                    val preset = prefs.getInt(Prefs.EQ_PRESET, -1)
+                    if (preset >= 0 && preset < eq.numberOfPresets) {
+                        eq.usePreset(preset.toShort())
+                    } else {
+                        val levels = prefs.getString(Prefs.EQ_LEVELS, "").orEmpty()
+                            .split(",").mapNotNull { it.trim().toIntOrNull() }
+                        val range = eq.bandLevelRange
+                        for (band in 0 until eq.numberOfBands) {
+                            val level = (levels.getOrNull(band) ?: 0).coerceIn(range[0].toInt(), range[1].toInt())
+                            eq.setBandLevel(band.toShort(), level.toShort())
+                        }
+                    }
+                }
+                eq.enabled = on
+            }
+        } catch (e: Exception) { }
+
+        try {
+            bassBoost?.let {
+                val value = prefs.getInt(Prefs.BASS, 0).coerceIn(0, 100)
+                if (it.strengthSupported) it.setStrength((value * 10).toShort())
+                it.enabled = value > 0
+            }
+        } catch (e: Exception) { }
+
+        try {
+            virtualizer?.let {
+                val value = prefs.getInt(Prefs.SURROUND, 0).coerceIn(0, 100)
+                if (it.strengthSupported) it.setStrength((value * 10).toShort())
+                it.enabled = value > 0
+            }
+        } catch (e: Exception) { }
+
+        try {
+            loudness?.let {
+                val gain = prefs.getInt(Prefs.LOUDNESS, 0).coerceIn(0, 12)
+                it.setTargetGain(gain * 100)
+                it.enabled = gain > 0
+            }
+        } catch (e: Exception) { }
     }
 
     private fun scheduleRetry() {
@@ -161,6 +301,12 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
 
     private fun scheduleSleep() {
         handler.removeCallbacks(sleepRunnable)
+        // A new timer (or turning it off) cancels a fade that is running.
+        if (fadeStep > 0) {
+            handler.removeCallbacks(fadeRunnable)
+            fadeStep = 0
+            applyVolume()
+        }
         val deadline = prefs.getLong(Prefs.SLEEP_DEADLINE, 0L)
         if (deadline <= 0L) return
         val remaining = deadline - System.currentTimeMillis()
@@ -171,12 +317,19 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         }
     }
 
+    companion object {
+        private const val FADE_STEPS = 20
+        private const val FADE_STEP_MS = 500L
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         handler.removeCallbacks(retryRunnable)
         handler.removeCallbacks(sleepRunnable)
+        handler.removeCallbacks(fadeRunnable)
+        releaseEffects()
         session?.release()
         session = null
         player.release()

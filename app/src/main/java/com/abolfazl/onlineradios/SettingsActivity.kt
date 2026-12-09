@@ -4,18 +4,17 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
-import android.text.InputType
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.PreferenceManager
-import org.json.JSONArray
-import org.json.JSONObject
 
-class SettingsActivity : AppCompatActivity() {
+/**
+ * Settings are split into pages: a short menu first, and one small page for each topic.
+ */
+class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
@@ -24,18 +23,52 @@ class SettingsActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .replace(android.R.id.content, SettingsFragment())
+                .replace(android.R.id.content, SettingsRootFragment())
                 .commit()
         }
     }
 
+    // Opens a settings page when its entry in the menu is chosen.
+    override fun onPreferenceStartFragment(
+        caller: PreferenceFragmentCompat,
+        pref: Preference
+    ): Boolean {
+        val fragment = supportFragmentManager.fragmentFactory
+            .instantiate(classLoader, pref.fragment ?: return false)
+        fragment.arguments = pref.extras
+        supportFragmentManager.beginTransaction()
+            .replace(android.R.id.content, fragment)
+            .addToBackStack(null)
+            .commit()
+        title = pref.title
+        return true
+    }
+
     override fun onSupportNavigateUp(): Boolean {
-        finish()
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            supportFragmentManager.popBackStack()
+        } else {
+            finish()
+        }
         return true
     }
 }
 
-class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedPreferenceChangeListener {
+/** The menu of settings pages. */
+class SettingsRootFragment : PreferenceFragmentCompat() {
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.prefs_root, rootKey)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        activity?.title = "Settings"
+    }
+}
+
+/** One settings page. Which page is given in the arguments. */
+class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedPreferenceChangeListener {
 
     private val exportLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -47,49 +80,45 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             if (uri != null) importSettings(uri)
         }
 
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        setPreferencesFromResource(R.xml.preferences, rootKey)
+    private var pageTitle = "Settings"
 
-        findPreference<Preference>("sync_now")?.setOnPreferenceClickListener {
-            syncNow()
-            true
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        val page = arguments?.getString("page") ?: "other"
+        val resource = resources.getIdentifier("prefs_$page", "xml", requireContext().packageName)
+        setPreferencesFromResource(resource, rootKey)
+        pageTitle = when (page) {
+            "playback" -> "Playback"
+            "sound" -> "Sound and effects"
+            "channels" -> "Channels and history"
+            "appearance" -> "Appearance"
+            "accessibility" -> "Accessibility"
+            "backup" -> "Account and backup"
+            else -> "Other"
         }
-        findPreference<Preference>("reset_channels")?.setOnPreferenceClickListener {
-            confirmResetChannels()
-            true
-        }
-        findPreference<Preference>("reset_all")?.setOnPreferenceClickListener {
-            confirmResetAll()
-            true
-        }
-        findPreference<Preference>("languages_open")?.setOnPreferenceClickListener {
-            LanguageDialog.show(requireContext(), false)
-            true
-        }
-        findPreference<Preference>("suggest_radio")?.setOnPreferenceClickListener {
-            SuggestDialog.show(requireContext())
-            true
-        }
-        findPreference<Preference>("join_channel")?.setOnPreferenceClickListener {
+
+        // Each page has only some of these. A missing one is simply skipped.
+        click("sync_now") { syncNow() }
+        click("reset_channels") { confirmResetChannels() }
+        click("reset_all") { confirmResetAll() }
+        click("languages_open") { LanguageDialog.show(requireContext(), false) }
+        click("suggest_radio") { SuggestDialog.show(requireContext()) }
+        click("join_channel") {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), "Could not open the link", Toast.LENGTH_LONG).show()
             }
-            true
         }
-        findPreference<Preference>("home_layout_open")?.setOnPreferenceClickListener {
-            startActivity(Intent(requireContext(), HomeLayoutActivity::class.java))
-            true
-        }
-        findPreference<Preference>("export_settings")?.setOnPreferenceClickListener {
-            exportLauncher.launch("online-radios-settings.json")
-            true
-        }
-        findPreference<Preference>("import_settings")?.setOnPreferenceClickListener {
+        click("home_layout_open") { startActivity(Intent(requireContext(), HomeLayoutActivity::class.java)) }
+        click("more_customize") { MoreActivity.showCustomizeDialog(requireContext()) {} }
+        click("equalizer_open") { startActivity(Intent(requireContext(), EqualizerActivity::class.java)) }
+        click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
+        click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }
+        click("export_settings") { exportLauncher.launch("online-radios-settings.json") }
+        click("import_settings") {
             importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
-            true
         }
+
         val version = try {
             requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
         } catch (e: Exception) {
@@ -99,9 +128,18 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         updateLastSync()
     }
 
+    private fun click(key: String, action: () -> Unit) {
+        findPreference<Preference>(key)?.setOnPreferenceClickListener {
+            action()
+            true
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        activity?.title = pageTitle
         preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
+        updateLastSync()
     }
 
     override fun onPause() {
@@ -141,24 +179,8 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     private fun exportSettings(uri: Uri) {
         val context = requireContext()
         try {
-            val settings = JSONObject()
-            for ((key, value) in Prefs.of(context).all) {
-                if (key == Prefs.SLEEP_DEADLINE) continue
-                val entry = JSONObject()
-                when (value) {
-                    is Boolean -> entry.put("type", "boolean").put("value", value)
-                    is Int -> entry.put("type", "int").put("value", value)
-                    is Long -> entry.put("type", "long").put("value", value)
-                    is Float -> entry.put("type", "float").put("value", value.toDouble())
-                    is String -> entry.put("type", "string").put("value", value)
-                    is Set<*> -> entry.put("type", "set").put("value", JSONArray(value.map { it.toString() }))
-                    else -> continue
-                }
-                settings.put(key, entry)
-            }
-            val root = JSONObject().put("app", "online-radios").put("version", 1).put("settings", settings)
             context.contentResolver.openOutputStream(uri)?.use {
-                it.write(root.toString(2).toByteArray(Charsets.UTF_8))
+                it.write(BackupData.collect(context).toByteArray(Charsets.UTF_8))
             }
             Toast.makeText(context, "Settings exported", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
@@ -168,42 +190,25 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
     private fun importSettings(uri: Uri) {
         val context = requireContext()
-        try {
+        val parsed = try {
             val text = context.contentResolver.openInputStream(uri)?.use {
                 it.readBytes().toString(Charsets.UTF_8)
             } ?: throw IllegalStateException("empty file")
-            val root = JSONObject(text)
-            if (root.optString("app") != "online-radios") {
-                throw IllegalStateException("this is not a settings file of this app")
-            }
-            val settings = root.getJSONObject("settings")
-            val editor = Prefs.of(context).edit()
-            var count = 0
-            for (key in settings.keys()) {
-                if (key == Prefs.SLEEP_DEADLINE || key == "channel_source_url" || key == "include_builtin") continue
-                val entry = settings.getJSONObject(key)
-                when (entry.getString("type")) {
-                    "boolean" -> editor.putBoolean(key, entry.getBoolean("value"))
-                    "int" -> editor.putInt(key, entry.getInt("value"))
-                    "long" -> editor.putLong(key, entry.getLong("value"))
-                    "float" -> editor.putFloat(key, entry.getDouble("value").toFloat())
-                    "string" -> editor.putString(key, entry.getString("value"))
-                    "set" -> {
-                        val array = entry.getJSONArray("value")
-                        editor.putStringSet(key, (0 until array.length()).map { array.getString(it) }.toSet())
-                    }
-                    else -> continue
-                }
-                count++
-            }
-            editor.commit()
-            RadioApp.applyTheme(context)
-            SyncScheduler.apply(context)
-            Toast.makeText(context, "Imported $count settings", Toast.LENGTH_LONG).show()
-            requireActivity().recreate()
+            BackupData.parse(text)
         } catch (e: Exception) {
             Toast.makeText(context, "Could not import: ${e.message}", Toast.LENGTH_LONG).show()
+            return
         }
+        AlertDialog.Builder(context)
+            .setTitle("Replace your settings?")
+            .setMessage("The settings, favorites and layout in this file will replace the ones on this phone.")
+            .setPositiveButton("Replace") { _, _ ->
+                val count = BackupData.apply(context, parsed)
+                Toast.makeText(context, "Imported $count settings", Toast.LENGTH_LONG).show()
+                requireActivity().recreate()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun confirmResetChannels() {
@@ -222,11 +227,16 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     private fun confirmResetAll() {
         AlertDialog.Builder(requireContext())
             .setTitle("Reset all settings?")
-            .setMessage("Every setting goes back to its default.")
+            .setMessage("Every setting, your favorites and your history go back to the start. Your cloud account stays signed in.")
             .setPositiveButton("Reset") { _, _ ->
                 val context = requireContext()
-                Prefs.of(context).edit().clear().commit()
-                PreferenceManager.setDefaultValues(context, R.xml.preferences, true)
+                val prefs = Prefs.of(context)
+                val editor = prefs.edit()
+                for (key in prefs.all.keys) {
+                    if (!key.startsWith("cloud_") && key != Prefs.DEFAULTS_VERSION) editor.remove(key)
+                }
+                editor.commit()
+                Prefs.setDefaults(context)
                 RadioApp.applyTheme(context)
                 SyncScheduler.apply(context)
                 requireActivity().recreate()

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference app:iconSpaceReserved="false" app:key="page_playback" app:title="Playback" app:summary="Back button, reconnecting, buffer, audio focus, sleep timer" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="playback" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_sound" app:title="Sound and effects" app:summary="Volume slider, equalizer, bass, surround, loudness" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="sound" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_channels" app:title="Channels and history" app:summary="Languages, favorites, list updates, listening history" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="channels" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_appearance" app:title="Appearance" app:summary="Colors, buttons, text size, home screen layout, More options" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="appearance" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_accessibility" app:title="Accessibility" app:summary="Screen on, TalkBack announcements" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="accessibility" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_backup" app:title="Account and backup" app:summary="Cloud account, automatic sync, backup file" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="backup" />
+    </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_other" app:title="Other" app:summary="Welcome message, suggest a radio, reset, about" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="other" />
+    </Preference>
+</PreferenceScreen>

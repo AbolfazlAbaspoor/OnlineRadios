@@ -72,3 +72,11 @@ radio faaz | http://www.radiofaaz.com:8000/radiofaaz | Persian
 برای پیشنهادهای رسیده از Share، خودت یک خط در `channels.txt` اضافه کن.
 
 اگر Action خطای دسترسی داد: Settings > Actions > General > Workflow permissions را روی Read and write permissions بگذار.
+
+
+## نسخهٔ ۱.۶: کارهایی که فقط تو انجام می‌دهی
+
+1. برای فعال شدن حساب ابری، یک GitHub App بساز و Client ID را در `app/src/main/res/values/cloud_config.xml` بگذار. مراحل دقیق: `docs/CLOUD-ACCOUNT-fa.md`. بدون این کار برنامه کار می‌کند ولی بخش حساب می‌گوید تنظیم نشده.
+2. کاربران قدیمی لازم نیست کاری بکنند. تنظیمات قبلی‌شان حفظ می‌شود. اگر نسخه‌ی قبلی با امضای دیگری نصب شده بود، یک بار پاک و دوباره نصب شود.
+3. حجم APK را بعد از بیلد در Actions > مرحلهٔ «Show the APK size» ببین. من نتوانستم اندازه بگیرم.
+4. اگر بیلد خطا داد، متن کامل خطا را بفرست.

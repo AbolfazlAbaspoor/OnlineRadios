@@ -6,3 +6,9 @@
 -dontwarn javax.annotation.**
 -dontwarn org.checkerframework.**
 -dontwarn com.google.j2objc.annotations.**
+
+# OkHttp (cloud backup) mentions optional TLS libraries that are not on the phone.
+-dontwarn okhttp3.internal.platform.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
