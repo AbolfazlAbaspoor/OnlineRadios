@@ -22,6 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -77,3 +79,21 @@ jobs:
           name: OnlineRadios-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # A public download link for every version: Releases > latest. The same version is replaced, not duplicated.
+      - name: Publish a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eo pipefail
+          ver=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          tag="v$ver"
+          file="OnlineRadios-$ver.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$file"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "$file" --clobber
+          else
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Online Radios $ver" --notes "Online Radios $ver"
+          fi
+          echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"
