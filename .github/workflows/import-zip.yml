@@ -1,0 +1,60 @@
+name: Import project zip
+
+# Phone-friendly update: upload OnlineRadiosApp.zip into the folder "incoming" of the repository
+# (GitHub website > Add file > Upload files). This workflow unpacks it into the project,
+# keeps your channels.txt and your workflow files untouched, deletes the zip, and starts the build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "incoming/*.zip"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: import-zip
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the zip and copy it into the project
+        run: |
+          set -euo pipefail
+          zip=$(ls incoming/*.zip | head -n 1)
+          echo "Using $zip"
+          rm -rf /tmp/unpacked && mkdir /tmp/unpacked
+          unzip -q "$zip" -d /tmp/unpacked
+          src=$(find /tmp/unpacked -maxdepth 2 -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          if [ -z "$src" ]; then echo "settings.gradle.kts not found in the zip"; exit 1; fi
+          # The app folder is replaced completely, so files removed in a new version really disappear.
+          rsync -a --delete "$src/app/" app/
+          # Everything else is copied over, except the files that belong to you.
+          rsync -a \
+            --exclude 'app/' \
+            --exclude 'channels.txt' \
+            --exclude '.github/workflows/' \
+            --exclude '.git/' \
+            --exclude 'incoming/' \
+            "$src/" ./
+          git rm -q --ignore-unmatch "$zip" || rm -f "$zip"
+          rm -f "$zip"
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; else git commit -q -m "Import project zip"; git push; fi
+
+      - name: Start the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main
