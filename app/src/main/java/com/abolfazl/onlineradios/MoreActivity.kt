@@ -91,6 +91,7 @@ class MoreActivity : AppCompatActivity() {
                 startActivity(Intent(this, AccountActivity::class.java).putExtra(AccountActivity.EXTRA_ACTION, "backup"))
             MoreItem.EQUALIZER -> startActivity(Intent(this, EqualizerActivity::class.java))
             MoreItem.LANGUAGES -> LanguageDialog.show(this, false)
+            MoreItem.ALARM -> startActivity(Intent(this, AlarmActivity::class.java))
             MoreItem.HISTORY -> startActivity(Intent(this, HistoryActivity::class.java))
             MoreItem.HOME_LAYOUT -> startActivity(Intent(this, HomeLayoutActivity::class.java))
             MoreItem.SUGGEST -> SuggestDialog.show(this)

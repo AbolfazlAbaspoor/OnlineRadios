@@ -2,6 +2,7 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference app:iconSpaceReserved="false" app:key="languages_open" app:summary="Choose which languages of radios appear in the list." app:title="Radio languages" />
     <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="show_all_languages" app:summary="Ignore the language choice and show every radio." app:title="Show radios of all languages" />
+    <ListPreference app:defaultValue="list" app:entries="@array/sort_entries" app:entryValues="@array/sort_values" app:iconSpaceReserved="false" app:key="channel_sort" app:title="Order of the channels" app:useSimpleSummaryProvider="true" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="favorites_first" app:summary="Long-press a channel, or use the TalkBack actions menu, to make it a favorite." app:title="Show favorite channels first" />
     <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="favorites_only" app:summary="Hide the other channels. Ignored while you have no favorites." app:title="Show only favorites" />
     <Preference app:iconSpaceReserved="false" app:key="sync_now" app:summary="Download the channel list now." app:title="Update the channel list now" />

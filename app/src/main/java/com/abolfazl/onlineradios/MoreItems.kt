@@ -14,6 +14,7 @@ enum class MoreItem(
     BACKUP_NOW("backup_now", "Back up to the cloud now", true, false),
     EQUALIZER("equalizer", "Equalizer and sound effects", true, true),
     LANGUAGES("languages", "Radio languages", true, false),
+    ALARM("alarm", "Radio alarm clock", true, true),
     HISTORY("history", "Listening history", true, true),
     HOME_LAYOUT("home_layout", "Home screen layout", true, false),
     SUGGEST("suggest", "Suggest a radio", true, true),

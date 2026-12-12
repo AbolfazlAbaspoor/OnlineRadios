@@ -1,4 +1,4 @@
-﻿# Made by the local build on your PC. Never upload these.
+# Made by the local build on your PC. Never upload these.
 local.properties
 .gradle/
 build/
@@ -7,5 +7,3 @@ app/build/
 keystore.properties
 *.jks
 *.keystore
-keystore-base64.txt
-secrets.txt

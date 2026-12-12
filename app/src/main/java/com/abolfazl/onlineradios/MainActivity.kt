@@ -428,6 +428,15 @@ class MainActivity : AppCompatActivity() {
         if (prefs.getBoolean(Prefs.FAVORITES_ONLY, false) && favorites.isNotEmpty()) {
             list = list.filter { it.url in favorites }
         }
+        when (prefs.getString(Prefs.CHANNEL_SORT, "list")) {
+            "name" -> list = list.sortedBy { it.name.lowercase() }
+            "recent" -> {
+                // Channels played lately first (newest first). The others keep the order of the list.
+                // Needs "Save my listening history" to be on, otherwise nothing is known.
+                val order = HistoryStore.list(this).mapIndexed { i, e -> e.url to i }.toMap()
+                list = list.sortedBy { order[it.url] ?: Int.MAX_VALUE }
+            }
+        }
         if (prefs.getBoolean(Prefs.FAVORITES_FIRST, true)) {
             list = list.sortedBy { if (it.url in favorites) 0 else 1 }
         }

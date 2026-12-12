@@ -73,9 +73,13 @@ object CloudAuth {
             save(context, fresh)
             return fresh
         } catch (e: GitHubApi.ApiException) {
-            // GitHub refused the refresh token: it is dead, so the user has to sign in again.
-            clear(context)
-            throw GitHubApi.ApiException(401, "Your sign-in is no longer valid. Sign in again.")
+            if (e.code == 401) {
+                // GitHub said the refresh token is dead, so the user has to sign in again.
+                clear(context)
+                throw GitHubApi.ApiException(401, "Your sign-in is no longer valid. Sign in again.")
+            }
+            // A temporary problem (server error, rate limit): keep the tokens and try later.
+            throw e
         }
         // A network error (IOException) passes through and keeps the tokens for a later try.
     }

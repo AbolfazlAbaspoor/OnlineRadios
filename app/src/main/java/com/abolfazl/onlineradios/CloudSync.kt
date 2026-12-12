@@ -22,7 +22,7 @@ import java.util.concurrent.Executors
  */
 object CloudSync {
 
-    class Result(val ok: Boolean, val message: String)
+    class Result(val ok: Boolean, val message: String, val retry: Boolean = false)
 
     class RemoteInfo(val parsed: BackupData.Parsed) {
         val updatedAt: Long get() = parsed.updatedAt
@@ -89,7 +89,12 @@ object CloudSync {
     /** Text that is safe to show: a short message, never a token. */
     fun describe(e: Exception): String =
         when (e) {
-            is GitHubApi.ApiException -> e.message ?: "GitHub error ${e.code}"
+            is GitHubApi.ApiException -> when {
+                e.code == 401 -> e.message ?: "Your sign-in is no longer valid. Sign in again."
+                e.code == 403 || e.code == 429 -> "GitHub is limiting requests or access was refused. Try again in a few minutes."
+                e.code >= 500 -> "GitHub has a problem on its side. Try again later."
+                else -> e.message ?: "GitHub error ${e.code}"
+            }
             is CryptoBox.WrongPasswordException -> "Wrong backup password."
             is java.io.IOException -> "No connection to GitHub. Check the internet and try again."
             else -> "Something went wrong (${e.javaClass.simpleName})."
@@ -115,10 +120,10 @@ object CloudSync {
     }
 
     /** Makes a backup now. */
-    fun backupNow(context: Context): Result {
+    fun backupNow(context: Context, newPassword: String? = null): Result {
         val app = context.applicationContext
         return try {
-            val password = password(app) ?: return Result(false, "No backup password is saved on this phone.")
+            val password = newPassword ?: password(app) ?: return Result(false, "No backup password is saved on this phone.")
             val token = CloudAuth.accessToken(app)
             val plain = BackupData.collect(app)
             val updatedAt = JSONObject(plain).getLong("updatedAt")
@@ -133,12 +138,16 @@ object CloudSync {
                 .putLong(Prefs.CLOUD_LAST_SYNC, updatedAt)
                 .putBoolean(Prefs.CLOUD_DIRTY, false)
                 .apply()
+            // A new password is kept only now that the upload with it has worked.
+            if (newPassword != null) setPassword(app, newPassword)
             recordStatus(app, true, "")
             Result(true, "Backup finished.")
         } catch (e: Exception) {
             val message = describe(e)
             recordStatus(app, false, message)
-            Result(false, message)
+            val temporary = e is java.io.IOException ||
+                (e is GitHubApi.ApiException && (e.code == 403 || e.code == 429 || e.code >= 500))
+            Result(false, message, temporary)
         }
     }
 
@@ -160,6 +169,7 @@ object CloudSync {
         return try {
             applying = true
             val count = BackupData.apply(app, remote.parsed)
+            AlarmScheduler.scheduleAll(app)
             Prefs.of(app).edit()
                 .putLong(Prefs.CLOUD_LAST_SYNC, remote.updatedAt)
                 .putBoolean(Prefs.CLOUD_DIRTY, false)
@@ -263,7 +273,13 @@ object CloudSync {
 /** Makes the automatic backup when the app was left with unsaved changes. */
 class CloudPushWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
-        if (CloudSync.isSignedIn(applicationContext)) CloudSync.backupNow(applicationContext)
-        return Result.success()
+        if (!CloudSync.isSignedIn(applicationContext)) return Result.success()
+        val result = CloudSync.backupNow(applicationContext)
+        // A temporary failure is tried again later (WorkManager waits longer each time); other failures stop.
+        return when {
+            result.ok -> Result.success()
+            result.retry && runAttemptCount < 5 -> Result.retry()
+            else -> Result.failure()
+        }
     }
 }

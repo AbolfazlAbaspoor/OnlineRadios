@@ -156,6 +156,13 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         )
         session = MediaSession.Builder(this, player).setSessionActivity(openApp).build()
 
+        // Keeps the home screen widget in step with the radio.
+        player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidget()
+            override fun onPlaybackStateChanged(playbackState: Int) = updateWidget()
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = updateWidget()
+        })
+
         player.addListener(object : Player.Listener {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 setupEffects(audioSessionId)
@@ -317,7 +324,109 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         }
     }
 
+    /**
+     * The radio alarm starts the service with ACTION_ALARM_PLAY. A foreground notification is shown at once,
+     * because Android gives a started foreground service only a few seconds to do so.
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val result = super.onStartCommand(intent, flags, startId)
+        if (intent?.action == ACTION_ALARM_PLAY) {
+            val url = intent.getStringExtra(EXTRA_URL)
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { "Radio" }
+            if (url != null) startAlarmPlayback(name, url)
+        } else if (intent?.action == RadioWidget.ACTION_COMMAND) {
+            widgetCommand(intent.getStringExtra(RadioWidget.EXTRA_COMMAND).orEmpty())
+        }
+        return result
+    }
+
+    private fun updateWidget() {
+        val state = when {
+            player.isPlaying -> "playing"
+            player.playbackState == Player.STATE_BUFFERING -> "connecting"
+            else -> "stopped"
+        }
+        val name = player.currentMediaItem?.mediaMetadata?.title?.toString()
+        RadioWidget.save(this, name, state)
+    }
+
+    /** The channels in the order of the home screen list (the chosen languages). */
+    private fun widgetChannels(): List<Channel> =
+        ChannelStore.filterByLanguage(this, ChannelStore.getChannels(this))
+
+    private fun widgetCommand(command: String) {
+        val list = widgetChannels()
+        val currentUrl = player.currentMediaItem?.mediaId ?: prefs.getString(Prefs.LAST_CHANNEL_URL, null)
+        val index = list.indexOfFirst { it.url == currentUrl }
+        val target: Channel? = when (command) {
+            "toggle" -> {
+                if (player.isPlaying || player.playbackState == Player.STATE_BUFFERING) {
+                    player.pause()
+                    player.stop()
+                    updateWidget()
+                    return
+                }
+                list.getOrNull(index) ?: list.firstOrNull()
+            }
+            "next" -> if (list.isEmpty()) null else list[(index + 1).mod(list.size)]
+            "previous" -> if (list.isEmpty()) null else list[(if (index < 0) 0 else index - 1).mod(list.size)]
+            else -> null
+        }
+        if (target == null) {
+            // Nothing to play. A service started in the foreground must not be left without a notification.
+            stopSelf()
+            return
+        }
+        prefs.edit().putString(Prefs.LAST_CHANNEL_URL, target.url).apply()
+        startAlarmPlayback(target.name, target.url, "Online Radios")
+    }
+
+    private fun startAlarmPlayback(name: String, url: String, title: String = "Radio alarm") {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                android.app.NotificationChannel(ALARM_CHANNEL, "Radio alarm", android.app.NotificationManager.IMPORTANCE_HIGH)
+            )
+        }
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = androidx.core.app.NotificationCompat.Builder(this, ALARM_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(title)
+            .setContentText(name)
+            .setContentIntent(open)
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .build()
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                startForeground(ALARM_NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            } else {
+                startForeground(ALARM_NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            // The notification could not be shown; the radio is still started below.
+        }
+        player.setMediaItem(
+            androidx.media3.common.MediaItem.Builder()
+                .setUri(url)
+                .setMediaId(url)
+                .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(name).build())
+                .build()
+        )
+        player.prepare()
+        player.play()
+        if (prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) HistoryStore.record(this, name, url)
+    }
+
     companion object {
+        const val ACTION_ALARM_PLAY = "com.abolfazl.onlineradios.ALARM_PLAY"
+        const val EXTRA_NAME = "play_name"
+        const val EXTRA_URL = "play_url"
+        private const val ALARM_CHANNEL = "radio_alarm"
+        private const val ALARM_NOTIFICATION_ID = 2001
         private const val FADE_STEPS = 20
         private const val FADE_STEP_MS = 500L
     }

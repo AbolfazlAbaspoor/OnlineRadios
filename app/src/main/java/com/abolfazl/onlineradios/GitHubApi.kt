@@ -144,12 +144,20 @@ object GitHubApi {
             "https://github.com/login/oauth/access_token",
             mapOf("client_id" to clientId, "grant_type" to "refresh_token", "refresh_token" to refreshToken)
         )
+        // Server trouble or a rate limit says nothing about the token: it must be kept and tried again later.
+        if (code >= 500 || code == 429) throw ApiException(code, "GitHub is busy right now (code $code)")
         val o = try {
             JSONObject(body)
         } catch (e: Exception) {
-            throw ApiException(code, "GitHub answered with code $code")
+            throw ApiException(if (code in 200..299) 502 else code, "GitHub answered with code $code")
         }
-        if (!o.has("access_token")) throw ApiException(401, errorText(body, code))
+        if (!o.has("access_token")) {
+            val error = o.optString("error")
+            // Only these answers mean the refresh token itself is dead.
+            val dead = error in setOf("bad_refresh_token", "invalid_grant", "unauthorized_client", "incorrect_client_credentials")
+            if (dead) throw ApiException(401, errorText(body, code))
+            throw ApiException(if (code == 403) 429 else 503, "GitHub could not renew the sign-in now (" + error.ifEmpty { "code $code" } + ")")
+        }
         return tokensFrom(o)
     }
 

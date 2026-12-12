@@ -337,13 +337,8 @@ class AccountActivity : AppCompatActivity() {
                 // GitHub may not show this app the backup of another phone, so it can be entered by hand.
                 if (!existing) builder.setNeutralButton("I already have a backup") { _, _ -> askBackupId() }
             }
-            .setNegativeButton("Cancel") { _, _ ->
-                if (!CloudSync.isSignedIn(this) || CloudSync.password(this) == null) {
-                    CloudSync.signOut(this)
-                    say("Signed out. No backup password was set.")
-                    render()
-                }
-            }
+            .setNegativeButton("Cancel") { _, _ -> cancelPassword() }
+            .setOnCancelListener { cancelPassword() } // the Back button and a touch outside the dialog
             .create()
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -364,6 +359,17 @@ class AccountActivity : AppCompatActivity() {
                 backupFlow()
             }
         }
+    }
+
+    /** Back or Cancel on the password question: nothing is saved, nothing is uploaded. */
+    private fun cancelPassword() {
+        if (CloudSync.password(this) == null) {
+            CloudSync.signOut(this)
+            say("Cancelled. No backup password was set and you are signed out.")
+        } else {
+            say("Cancelled. Nothing was changed.")
+        }
+        render()
     }
 
     /** The Backup ID is shown on the Account screen of the phone that made the backup. */
@@ -451,8 +457,7 @@ class AccountActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             dialog.dismiss()
-            CloudSync.setPassword(this, password)
-            doBackup()
+            doBackup(password)
         }
     }
 
@@ -486,13 +491,14 @@ class AccountActivity : AppCompatActivity() {
         }
     }
 
-    private fun doBackup() {
+    /** [newPassword]: the password is saved only if the upload with it worked. */
+    private fun doBackup(newPassword: String? = null) {
         if (busy) return
         busy = true
         say("Backing up...")
         val app = applicationContext
         CloudSync.background {
-            val result = CloudSync.backupNow(app)
+            val result = CloudSync.backupNow(app, newPassword)
             CloudSync.onMain {
                 busy = false
                 if (alive()) {

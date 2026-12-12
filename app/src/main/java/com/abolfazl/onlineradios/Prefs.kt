@@ -32,6 +32,7 @@ object Prefs {
     const val CATEGORY_FILTER = "category_filter"    // "" = all categories
     const val SLEEP_FADE = "sleep_fade"
     const val FAVORITES_FIRST = "favorites_first"
+    const val CHANNEL_SORT = "channel_sort"      // list / name / recent
     const val FAVORITES_ONLY = "favorites_only"
 
     // Display and accessibility
@@ -58,6 +59,8 @@ object Prefs {
     const val FAVORITES = "favorites"          // set of channel links
     const val MORE_ITEMS = "more_items"        // shortcuts shown in More options ("" = defaults)
     const val HISTORY_ENABLED = "history_enabled"
+    const val ALARMS = "alarms_json"             // the radio alarms
+    const val ALARM_MAX_ID = "alarm_max_id"
     const val HISTORY = "history_json"          // last played channels (only saved when enabled)
     const val EQ_ENABLED = "eq_enabled"
     const val EQ_PRESET = "eq_preset"           // -1 = custom levels

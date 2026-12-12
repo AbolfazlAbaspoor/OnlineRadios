@@ -18,4 +18,5 @@
     <string name="next">Next</string>
     <string name="share_link">Share current link</string>
     <string name="home_layout_title">Home screen layout</string>
+    <string name="widget_description">Radio controls: previous, play or stop, next</string>
 </resources>
