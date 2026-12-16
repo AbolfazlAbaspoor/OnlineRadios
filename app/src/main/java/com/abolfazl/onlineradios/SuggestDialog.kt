@@ -2,7 +2,6 @@ package com.abolfazl.onlineradios
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.EditText
@@ -15,8 +14,6 @@ import androidx.appcompat.app.AlertDialog
  * owner (as a GitHub issue, or shared by any app), and the owner decides.
  */
 object SuggestDialog {
-
-    private const val REPO = "https://github.com/AbolfazlAbaspoor/OnlineRadios"
 
     fun show(context: Context) {
         fun field(hint: String, type: Int): EditText = EditText(context).apply {
@@ -42,7 +39,7 @@ object SuggestDialog {
         val dialog = AlertDialog.Builder(context)
             .setTitle("Suggest a radio")
             .setView(content)
-            .setPositiveButton("Send on GitHub", null)
+            .setPositiveButton("Send", null)
             .setNeutralButton("Share", null)
             .setNegativeButton("Cancel", null)
             .create()
@@ -64,19 +61,36 @@ object SuggestDialog {
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             if (!valid()) return@setOnClickListener
-            val uri = Uri.parse("$REPO/issues/new").buildUpon()
-                .appendQueryParameter("template", "suggest-radio.yml")
-                .appendQueryParameter("title", "Radio suggestion: ${name.text.toString().trim()}")
-                .appendQueryParameter("name", name.text.toString().trim())
-                .appendQueryParameter("link", link.text.toString().trim())
-                .appendQueryParameter("language", language.text.toString().trim())
-                .appendQueryParameter("category", category.text.toString().trim())
-                .build()
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                dialog.dismiss()
-            } catch (e: Exception) {
-                Toast.makeText(context, "Could not open the link", Toast.LENGTH_LONG).show()
+            val app = context.applicationContext
+            if (!CloudAuth.isSignedIn(app)) {
+                Toast.makeText(
+                    context,
+                    "To send it from here, sign in with GitHub in More options, Account and cloud backup. Or use Share.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
+            val n = name.text.toString().trim()
+            val l = link.text.toString().trim()
+            val lang = language.text.toString().trim()
+            val cat = category.text.toString().trim()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+            CloudSync.background {
+                val message = try {
+                    GitHubApi.createSuggestion(CloudAuth.accessToken(app), n, l, lang, cat)
+                    "Sent. Thank you. The owner will listen and decide."
+                } catch (e: Exception) {
+                    val code = (e as? GitHubApi.ApiException)?.code
+                    if (code == 403 || code == 404) "GitHub did not allow sending from the app. Use Share instead." else CloudSync.describe(e)
+                }
+                CloudSync.onMain {
+                    Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                    if (message.startsWith("Sent")) {
+                        try { dialog.dismiss() } catch (e: Exception) { }
+                    } else {
+                        try { dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true } catch (e: Exception) { }
+                    }
+                }
             }
         }
 

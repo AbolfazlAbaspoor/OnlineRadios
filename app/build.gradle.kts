@@ -24,8 +24,8 @@ android {
         applicationId = "com.abolfazl.onlineradios"
         minSdk = 24
         targetSdk = 34
-        versionCode = 15
-        versionName = "2.1.1"
+        versionCode = 16
+        versionName = "2.2"
         // The app is in English only; this drops the translations that libraries bring along.
         resourceConfigurations += listOf("en")
     }
@@ -70,6 +70,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
     implementation("com.google.guava:guava:33.2.1-android")
     implementation("androidx.preference:preference-ktx:1.2.1")

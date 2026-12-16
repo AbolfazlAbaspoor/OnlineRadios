@@ -189,13 +189,15 @@ object GitHubApi {
 
     /** The open radio suggestions. Reading needs no special permission. */
     fun listSuggestions(token: String): List<Suggestion> {
-        val (code, body) = send(api(token, "$REPO_API/issues?labels=suggestion&state=open&per_page=50").get().build())
+        val (code, body) = send(api(token, "$REPO_API/issues?state=open&per_page=100").get().build())
         if (code != 200) throw ApiException(code, errorText(body, code))
         val array = JSONArray(body)
         val list = ArrayList<Suggestion>()
         for (i in 0 until array.length()) {
             val issue = array.getJSONObject(i)
             if (issue.has("pull_request")) continue
+            // People without write access cannot set labels, so a suggestion is told by its title.
+            if (!issue.optString("title").startsWith("Radio suggestion")) continue
             val text = issue.optString("body")
             list.add(
                 Suggestion(
@@ -207,6 +209,16 @@ object GitHubApi {
             )
         }
         return list
+    }
+
+    /** Sends a suggestion as a new issue, in the same form as the web form. */
+    fun createSuggestion(token: String, name: String, link: String, language: String, category: String): Int {
+        val text = "### Radio name\n\n$name\n\n### Stream link\n\n$link\n\n### Language\n\n" +
+            language.ifEmpty { "_No response_" } + "\n\n### Category\n\n" + category.ifEmpty { "_No response_" }
+        val body = JSONObject().put("title", "Radio suggestion: $name").put("body", text).toString().toRequestBody(json)
+        val (code, answer) = send(api(token, "$REPO_API/issues").post(body).build())
+        if (code != 201) throw ApiException(code, errorText(answer, code))
+        return JSONObject(answer).optInt("number")
     }
 
     /** Puts the label "approved" on the suggestion. The workflow add-radio.yml then adds it to channels.txt. */

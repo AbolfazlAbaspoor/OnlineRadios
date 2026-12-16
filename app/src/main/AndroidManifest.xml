@@ -75,6 +75,11 @@
             android:parentActivityName=".MoreActivity" />
 
         <activity
+            android:name=".WebPageActivity"
+            android:exported="false"
+            android:label="GitHub" />
+
+        <activity
             android:name=".ReviewActivity"
             android:exported="false"
             android:label="Radio suggestions"

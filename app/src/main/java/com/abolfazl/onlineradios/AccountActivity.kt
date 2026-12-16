@@ -271,7 +271,15 @@ class AccountActivity : AppCompatActivity() {
             setTextIsSelectable(true)
             setPadding(0, dp(12), 0, dp(12))
         })
-        area.addView(button("Open github.com/login/device") {
+        // The page opens inside the app, so the browser stays closed.
+        area.addView(button("Open the GitHub page here and enter the code") {
+            startActivity(
+                Intent(this, WebPageActivity::class.java)
+                    .putExtra(WebPageActivity.EXTRA_URL, code.verificationUri)
+                    .putExtra(WebPageActivity.EXTRA_TITLE, "GitHub sign-in")
+            )
+        }, params())
+        area.addView(button("Open it in the browser instead") {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code.verificationUri)))
             } catch (e: Exception) {

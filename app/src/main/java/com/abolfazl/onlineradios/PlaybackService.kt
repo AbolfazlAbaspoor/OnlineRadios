@@ -28,6 +28,7 @@ import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -426,15 +427,20 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         } catch (e: Exception) {
             // The notification could not be shown; the radio is still started below.
         }
-        player.setMediaItem(
-            androidx.media3.common.MediaItem.Builder()
-                .setUri(url)
-                .setMediaId(url)
-                .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(name).build())
-                .build()
-        )
-        player.prepare()
-        player.play()
+        val item = MediaItem.Builder()
+            .setUri(url)
+            .setMediaId(url)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(name).build())
+            .build()
+        // The playlist is opened off the main thread; then the radio starts.
+        Thread {
+            val real = try { withRealStream(item) } catch (e: Exception) { item }
+            handler.post {
+                player.setMediaItem(real)
+                player.prepare()
+                player.play()
+            }
+        }.start()
         if (prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) HistoryStore.record(this, name, url)
     }
 
@@ -484,6 +490,16 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             )
             .build()
 
+    /** The item with its real stream address. Keeps the media id, which is the link from the list. */
+    private fun withRealStream(item: MediaItem): MediaItem {
+        val uri = item.localConfiguration?.uri?.toString() ?: return item
+        if (!uri.startsWith("http")) return item
+        val real = StreamResolver.resolve(uri)
+        val builder = item.buildUpon().setUri(real.url)
+        if (real.hls) builder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+        return builder.build()
+    }
+
     private val libraryCallback = object : MediaLibrarySession.Callback {
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
@@ -531,11 +547,20 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
             val all = ChannelStore.getChannels(this@PlaybackService)
-            val resolved = mediaItems.map { item ->
+            val prepared = mediaItems.map { item ->
                 if (item.localConfiguration != null) item
                 else all.firstOrNull { it.url == item.mediaId }?.let { radioItem(it) } ?: item
-            }.toMutableList()
-            return Futures.immediateFuture(resolved)
+            }
+            // Playlist links (.pls, .m3u, .asx) are opened here, off the main thread, to find the real stream.
+            val future = SettableFuture.create<MutableList<MediaItem>>()
+            Thread {
+                try {
+                    future.set(prepared.map { withRealStream(it) }.toMutableList())
+                } catch (e: Exception) {
+                    future.set(prepared.toMutableList())
+                }
+            }.start()
+            return future
         }
     }
 
