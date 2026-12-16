@@ -106,3 +106,30 @@ radio faaz | http://www.radiofaaz.com:8000/radiofaaz | Persian
 - Settings > Channels > Order of the channels: مثل فایل لیست، به ترتیب نام (A تا Z)، یا «اخیراً پخش‌شده» (نیاز به روشن بودن Save my listening history دارد).
 - علاقه‌مندی‌ها همچنان با گزینهٔ «Show favorite channels first» اول می‌آیند.
 - «محبوب‌ترین» و «پرطرفدارترین» عمداً نیست: بدون Backend آمار مشترک واقعی وجود ندارد.
+
+## نسخهٔ ۲.۰: Android Auto و Android TV
+
+- **Android Auto:** سرویس پخش حالا فهرست رادیوها را به ماشین نشان می‌دهد: پوشهٔ Favorites و پوشهٔ All radios. چون برنامه از Google Play نیست، باید در برنامهٔ Android Auto گزینهٔ **Unknown sources** روشن شود: Android Auto > Settings > ۱۰ بار لمس روی Version > Developer settings > Unknown sources. تست نشده، چون ماشین یا شبیه‌ساز ندارم.
+- **Android TV:** برنامه حالا در لانچر تلویزیون دیده می‌شود (با بنر ساده). صفحه با ریموت قابل حرکت است ولی طراحی مخصوص تلویزیون نیست. تست نشده.
+- **منوی بالا:** گزینهٔ تکراری More options از منو برداشته شد. دکمهٔ More options فقط در صفحهٔ اصلی است. Settings در منوی بالا ماند.
+
+## نسخهٔ ۲.۱
+
+### تأیید پیشنهادها داخل برنامه (فقط برای تو)
+- More options > Review radio suggestions (و در Settings > Channels). فقط وقتی دیده می‌شود که با حساب GitHub خودت (`AbolfazlAbaspoor`) وارد شده باشی.
+- فهرست پیشنهادهای باز را می‌بینی. روی هر کدام: Listen first (گوش دادن)، Approve (تأیید)، Reject (رد و بستن).
+- Approve فقط برچسب `approved` را روی پیشنهاد می‌گذارد؛ بقیه‌اش را همان workflow قبلی `add-radio.yml` انجام می‌دهد: خط را به `channels.txt` اضافه می‌کند و پیشنهاد را می‌بندد.
+- **تنظیم لازم در GitHub (یک بار):**
+  1. Settings > Developer settings > GitHub Apps > برنامهٔ خودت > Permissions & events > Repository permissions > **Issues: Read and write**. ذخیره کن.
+  2. برنامه را روی repository نصب کن: همان صفحه، **Install App** > حسابت > Only select repositories > OnlineRadios.
+  3. در برنامه یک بار Sign out و دوباره Sign in کن تا دسترسی جدید بگیرد.
+- کاربران دیگر حتی اگر این صفحه را باز کنند، GitHub اجازهٔ برچسب زدن را به آن‌ها نمی‌دهد.
+
+### زنگ
+- هر زنگ حالا می‌تواند بعد از ۵، ۱۵، ۳۰ دقیقه، ۱ یا ۲ ساعت خودش رادیو را قطع کند.
+- صدای جدا برای زنگ: عمداً نگذاشتم. صدای رادیو از یک تنظیم مشترک می‌آید و یک مقدار جدا برای زنگ با آن تداخل می‌کند.
+
+### Release خودکار
+- build.yml حالا بعد از هر بیلد یک Release با نام `v<نسخه>` می‌سازد و APK را در آن می‌گذارد. لینک دانلود ثابت: صفحهٔ Releases > Latest.
+- **فایل `.github/workflows/build.yml` عوض شده.** آپلود zip آن را عوض نمی‌کند: فایل `build.yml` را که جدا فرستادم دستی جایگزین کن (Create new file با همین نام، یا ویرایش فایل موجود).
+- در Settings > Actions > General > Workflow permissions باید Read and write باشد.

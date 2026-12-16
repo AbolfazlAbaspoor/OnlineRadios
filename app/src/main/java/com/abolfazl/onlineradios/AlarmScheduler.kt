@@ -76,6 +76,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     .setAction(PlaybackService.ACTION_ALARM_PLAY)
                     .putExtra(PlaybackService.EXTRA_NAME, alarm.name)
                     .putExtra(PlaybackService.EXTRA_URL, alarm.url)
+                    .putExtra(PlaybackService.EXTRA_STOP_AFTER, alarm.stopAfter)
                 try {
                     ContextCompat.startForegroundService(app, start)
                 } catch (e: Exception) {

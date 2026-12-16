@@ -10,4 +10,5 @@
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="audio_focus" app:summary="Pause the radio while another app plays sound, and continue afterwards." app:title="Give way to other apps" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:summary="Pause the radio when headphones are unplugged or Bluetooth disconnects." app:title="Pause when headphones are disconnected" />
     <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="Fade out before the sleep timer stops the radio" app:summary="Lower the volume slowly for about ten seconds instead of cutting the radio off." app:defaultValue="true" />
+    <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="Radio alarm clock" app:summary="Wake up to a radio. Any number of alarms, with days and a radio each." />
 </PreferenceScreen>

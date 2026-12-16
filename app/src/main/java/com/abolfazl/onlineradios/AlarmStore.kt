@@ -16,7 +16,8 @@ data class Alarm(
     val days: Int,
     val name: String,
     val url: String,
-    val enabled: Boolean
+    val enabled: Boolean,
+    val stopAfter: Int = 0 // minutes; 0 = keep playing
 ) {
     fun timeText(): String = String.format("%02d:%02d", hour, minute)
 
@@ -28,7 +29,7 @@ data class Alarm(
     }
 
     fun description(): String =
-        "${timeText()}, ${daysText()}, $name, " + if (enabled) "on" else "off"
+        "${timeText()}, ${daysText()}, $name, " + (if (stopAfter > 0) "stops after $stopAfter minutes, " else "") + if (enabled) "on" else "off"
 
     /** The next moment this alarm rings, after [from]. */
     fun nextTime(from: Long = System.currentTimeMillis()): Long {
@@ -59,7 +60,7 @@ object AlarmStore {
                 val o = array.getJSONObject(i)
                 Alarm(
                     o.getInt("id"), o.getInt("hour"), o.getInt("minute"), o.optInt("days", 0),
-                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true)
+                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true), o.optInt("stopAfter", 0)
                 )
             }
         } catch (e: Exception) {
@@ -72,7 +73,7 @@ object AlarmStore {
         for (a in alarms) {
             array.put(
                 JSONObject().put("id", a.id).put("hour", a.hour).put("minute", a.minute)
-                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled)
+                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled).put("stopAfter", a.stopAfter)
             )
         }
         Prefs.of(context).edit().putString(Prefs.ALARMS, array.toString()).apply()

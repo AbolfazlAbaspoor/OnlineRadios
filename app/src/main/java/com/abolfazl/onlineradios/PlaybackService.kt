@@ -20,8 +20,14 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -31,9 +37,9 @@ import org.json.JSONObject
  * Everything that can be changed in the settings is read from the saved settings.
  */
 @OptIn(UnstableApi::class)
-class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPreferenceChangeListener {
+class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private var session: MediaSession? = null
+    private var session: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
     private lateinit var prefs: SharedPreferences
     private val handler = Handler(Looper.getMainLooper())
@@ -154,7 +160,7 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        session = MediaSession.Builder(this, player).setSessionActivity(openApp).build()
+        session = MediaLibrarySession.Builder(this, player, libraryCallback).setSessionActivity(openApp).build()
 
         // Keeps the home screen widget in step with the radio.
         player.addListener(object : Player.Listener {
@@ -333,11 +339,22 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
         if (intent?.action == ACTION_ALARM_PLAY) {
             val url = intent.getStringExtra(EXTRA_URL)
             val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { "Radio" }
-            if (url != null) startAlarmPlayback(name, url)
+            if (url != null) {
+                startAlarmPlayback(name, url)
+                val minutes = intent.getIntExtra(EXTRA_STOP_AFTER, 0)
+                handler.removeCallbacks(alarmStopRunnable)
+                if (minutes > 0) handler.postDelayed(alarmStopRunnable, minutes * 60_000L)
+            }
         } else if (intent?.action == RadioWidget.ACTION_COMMAND) {
             widgetCommand(intent.getStringExtra(RadioWidget.EXTRA_COMMAND).orEmpty())
         }
         return result
+    }
+
+    // Ends an alarm that was set to stop by itself.
+    private val alarmStopRunnable = Runnable {
+        player.pause()
+        player.stop()
     }
 
     private fun updateWidget() {
@@ -422,22 +439,112 @@ class PlaybackService : MediaSessionService(), SharedPreferences.OnSharedPrefere
     }
 
     companion object {
+        private const val ROOT_ID = "root"
+        private const val FAVORITES_ID = "favorites"
+        private const val ALL_ID = "all"
         const val ACTION_ALARM_PLAY = "com.abolfazl.onlineradios.ALARM_PLAY"
         const val EXTRA_NAME = "play_name"
         const val EXTRA_URL = "play_url"
+        const val EXTRA_STOP_AFTER = "stop_after"
         private const val ALARM_CHANNEL = "radio_alarm"
         private const val ALARM_NOTIFICATION_ID = 2001
         private const val FADE_STEPS = 20
         private const val FADE_STEP_MS = 500L
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    // ------------------------------------------------------------ Android Auto and other media browsers
+
+    private fun folder(id: String, title: String): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
+                    .build()
+            )
+            .build()
+
+    private fun radioItem(channel: Channel): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(channel.url)
+            .setUri(channel.url)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(channel.name)
+                    .setArtist(channel.category.ifEmpty { channel.language })
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                    .build()
+            )
+            .build()
+
+    private val libraryCallback = object : MediaLibrarySession.Callback {
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: MediaLibraryService.LibraryParams?
+        ): ListenableFuture<LibraryResult<MediaItem>> =
+            Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT_ID, "Online Radios"), params))
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: MediaLibraryService.LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val list: List<MediaItem> = when (parentId) {
+                ROOT_ID -> listOf(folder(FAVORITES_ID, "Favorites"), folder(ALL_ID, "All radios"))
+                FAVORITES_ID -> {
+                    val favorites = prefs.getStringSet(Prefs.FAVORITES, emptySet()) ?: emptySet()
+                    widgetChannels().filter { it.url in favorites }.map { radioItem(it) }
+                }
+                ALL_ID -> widgetChannels().map { radioItem(it) }
+                else -> emptyList()
+            }
+            return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(list), params))
+        }
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val channel = ChannelStore.getChannels(this@PlaybackService).firstOrNull { it.url == mediaId }
+            return Futures.immediateFuture(
+                if (channel != null) LibraryResult.ofItem(radioItem(channel), null)
+                else LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+            )
+        }
+
+        // A car or another app sends only the id of the radio; the link is filled in here.
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val all = ChannelStore.getChannels(this@PlaybackService)
+            val resolved = mediaItems.map { item ->
+                if (item.localConfiguration != null) item
+                else all.firstOrNull { it.url == item.mediaId }?.let { radioItem(it) } ?: item
+            }.toMutableList()
+            return Futures.immediateFuture(resolved)
+        }
+    }
 
     override fun onDestroy() {
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         handler.removeCallbacks(retryRunnable)
         handler.removeCallbacks(sleepRunnable)
         handler.removeCallbacks(fadeRunnable)
+        handler.removeCallbacks(alarmStopRunnable)
         releaseEffects()
         session?.release()
         session = null

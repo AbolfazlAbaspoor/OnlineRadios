@@ -112,6 +112,9 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
         click("home_layout_open") { startActivity(Intent(requireContext(), HomeLayoutActivity::class.java)) }
         click("more_customize") { MoreActivity.showCustomizeDialog(requireContext()) {} }
         click("equalizer_open") { startActivity(Intent(requireContext(), EqualizerActivity::class.java)) }
+        findPreference<Preference>("review_open")?.isVisible = Review.isOwner(requireContext())
+        click("review_open") { startActivity(Intent(requireContext(), ReviewActivity::class.java)) }
+        click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }
         click("export_settings") { exportLauncher.launch("online-radios-settings.json") }

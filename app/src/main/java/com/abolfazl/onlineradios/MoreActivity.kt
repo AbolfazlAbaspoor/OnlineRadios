@@ -91,6 +91,7 @@ class MoreActivity : AppCompatActivity() {
                 startActivity(Intent(this, AccountActivity::class.java).putExtra(AccountActivity.EXTRA_ACTION, "backup"))
             MoreItem.EQUALIZER -> startActivity(Intent(this, EqualizerActivity::class.java))
             MoreItem.LANGUAGES -> LanguageDialog.show(this, false)
+            MoreItem.REVIEW -> startActivity(Intent(this, ReviewActivity::class.java))
             MoreItem.ALARM -> startActivity(Intent(this, AlarmActivity::class.java))
             MoreItem.HISTORY -> startActivity(Intent(this, HistoryActivity::class.java))
             MoreItem.HOME_LAYOUT -> startActivity(Intent(this, HomeLayoutActivity::class.java))
@@ -108,7 +109,7 @@ class MoreActivity : AppCompatActivity() {
 
     companion object {
         fun showCustomizeDialog(context: android.content.Context, onSaved: () -> Unit) {
-            val optional = MoreItem.values().filter { it.canHide }
+            val optional = MoreItem.values().filter { it.canHide && (it != MoreItem.REVIEW || Review.isOwner(context)) }
             val shown = MoreItems.visible(context).toSet()
             val checked = BooleanArray(optional.size) { optional[it] in shown }
             AlertDialog.Builder(context)

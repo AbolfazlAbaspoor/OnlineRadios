@@ -18,6 +18,7 @@ enum class MoreItem(
     HISTORY("history", "Listening history", true, true),
     HOME_LAYOUT("home_layout", "Home screen layout", true, false),
     SUGGEST("suggest", "Suggest a radio", true, true),
+    REVIEW("review", "Review radio suggestions (owner)", true, true),
     JOIN("join", "Join the author channel", true, true)
 }
 
@@ -27,7 +28,8 @@ object MoreItems {
         val saved = Prefs.of(context).getString(Prefs.MORE_ITEMS, null)
         val keys = saved?.split(",")?.filter { it.isNotEmpty() }?.toSet()
         return MoreItem.values().filter { item ->
-            !item.canHide || (if (keys == null) item.defaultVisible else item.key in keys)
+            (item != MoreItem.REVIEW || Review.isOwner(context)) &&
+                (!item.canHide || (if (keys == null) item.defaultVisible else item.key in keys))
         }
     }
 

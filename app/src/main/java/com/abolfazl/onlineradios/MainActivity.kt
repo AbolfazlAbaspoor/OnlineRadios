@@ -150,8 +150,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        // Settings can always be reached here, even if its button is moved down the screen.
-        menu.add(Menu.NONE, MENU_MORE, Menu.NONE, "More options")
+        // Settings can always be reached here, even if the More options button is moved down the screen.
         menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, getString(R.string.settings))
         return true
     }
@@ -159,10 +158,6 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == MENU_SETTINGS) {
             openSettings()
-            return true
-        }
-        if (item.itemId == MENU_MORE) {
-            openMore()
             return true
         }
         return super.onOptionsItemSelected(item)

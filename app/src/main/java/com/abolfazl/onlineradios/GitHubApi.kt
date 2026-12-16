@@ -168,6 +168,63 @@ object GitHubApi {
         return User(o.getLong("id"), o.optString("login"))
     }
 
+    // ------------------------------------------------------------ Radio suggestions (owner only)
+
+    private const val REPO_API = "/repos/AbolfazlAbaspoor/OnlineRadios"
+
+    class Suggestion(
+        val number: Int,
+        val author: String,
+        val name: String,
+        val link: String,
+        val language: String,
+        val category: String
+    )
+
+    private fun field(body: String, label: String): String {
+        val m = Regex("###\\s*" + Regex.escape(label) + "\\s*\\n+(.*?)(?=\\n###|\\z)", RegexOption.DOT_MATCHES_ALL).find(body)
+        val value = m?.groupValues?.get(1)?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+        return if (value == "_No response_") "" else value
+    }
+
+    /** The open radio suggestions. Reading needs no special permission. */
+    fun listSuggestions(token: String): List<Suggestion> {
+        val (code, body) = send(api(token, "$REPO_API/issues?labels=suggestion&state=open&per_page=50").get().build())
+        if (code != 200) throw ApiException(code, errorText(body, code))
+        val array = JSONArray(body)
+        val list = ArrayList<Suggestion>()
+        for (i in 0 until array.length()) {
+            val issue = array.getJSONObject(i)
+            if (issue.has("pull_request")) continue
+            val text = issue.optString("body")
+            list.add(
+                Suggestion(
+                    issue.getInt("number"),
+                    issue.optJSONObject("user")?.optString("login").orEmpty(),
+                    field(text, "Radio name"), field(text, "Stream link"),
+                    field(text, "Language"), field(text, "Category")
+                )
+            )
+        }
+        return list
+    }
+
+    /** Puts the label "approved" on the suggestion. The workflow add-radio.yml then adds it to channels.txt. */
+    fun approveSuggestion(token: String, number: Int) {
+        val body = JSONObject().put("labels", JSONArray().put("approved")).toString().toRequestBody(json)
+        val (code, text) = send(api(token, "$REPO_API/issues/$number/labels").post(body).build())
+        if (code != 200 && code != 201) throw ApiException(code, errorText(text, code))
+    }
+
+    /** Closes the suggestion without adding it. */
+    fun rejectSuggestion(token: String, number: Int) {
+        val comment = JSONObject().put("body", "Thank you for the suggestion. It was not added.").toString().toRequestBody(json)
+        send(api(token, "$REPO_API/issues/$number/comments").post(comment).build())
+        val body = JSONObject().put("state", "closed").toString().toRequestBody(json)
+        val (code, text) = send(api(token, "$REPO_API/issues/$number").patch(body).build())
+        if (code != 200) throw ApiException(code, errorText(text, code))
+    }
+
     // ------------------------------------------------------------ The backup gist
 
     /** Looks for the backup among the signed-in user's own gists. Returns its id, or null. */

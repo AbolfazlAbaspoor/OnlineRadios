@@ -154,10 +154,25 @@ class AlarmActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Radio to play")
             .setSingleChoiceItems(labels, current) { _, which -> chosen = which }
+            .setPositiveButton("Next") { _, _ -> pickStop(existing, hour, minute, mask, channels[chosen]) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun pickStop(existing: Alarm?, hour: Int, minute: Int, mask: Int, channel: Channel) {
+        val minutes = intArrayOf(0, 5, 15, 30, 60, 120)
+        val labels = arrayOf("Keep playing until I stop it", "Stop after 5 minutes", "Stop after 15 minutes",
+            "Stop after 30 minutes", "Stop after 1 hour", "Stop after 2 hours")
+        var chosen = minutes.indexOf(existing?.stopAfter ?: 0).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("When should the radio stop?")
+            .setSingleChoiceItems(labels, chosen) { _, which -> chosen = which }
             .setPositiveButton("Save") { _, _ ->
-                val channel = channels[chosen]
                 val alarms = AlarmStore.load(this)
-                val alarm = Alarm(existing?.id ?: AlarmStore.newId(alarms), hour, minute, mask, channel.name, channel.url, true)
+                val alarm = Alarm(
+                    existing?.id ?: AlarmStore.newId(alarms), hour, minute, mask,
+                    channel.name, channel.url, true, minutes[chosen]
+                )
                 AlarmStore.upsert(this, alarm)
                 build()
                 val next = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(alarm.nextTime()))
