@@ -3,6 +3,11 @@
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="show_welcome" app:summary="Show the message about the author, with the channel link, when the app opens." app:title="Show the welcome message" />
     <Preference app:iconSpaceReserved="false" app:key="suggest_radio" app:summary="Send a radio to the author. If it is approved, it is added for everybody." app:title="Suggest a radio" />
     <Preference app:iconSpaceReserved="false" app:key="join_channel" app:summary="@abolfazl_abaspoor2007 on Telegram" app:title="Join the author channel" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_check" app:summary="Look for a new version of the app when it opens." app:title="Check for app updates" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_auto_download" app:summary="Download a new version by itself in the background, without asking. You still confirm the install." app:title="Download updates automatically" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_wifi_only" app:summary="Do not use mobile data for updates." app:title="Download updates only on Wi-Fi" />
+    <Preference app:iconSpaceReserved="false" app:key="update_now" app:summary="Look for a new version now." app:title="Check for updates now" />
+    <Preference app:iconSpaceReserved="false" app:key="update_install" app:summary="A new version was downloaded. Tap to install it." app:title="Install the downloaded update" />
     <Preference app:iconSpaceReserved="false" app:key="reset_all" app:summary="Put every setting back to how it was when you installed the app." app:title="Reset all settings" />
     <Preference app:iconSpaceReserved="false" app:key="about" app:title="About" />
 </PreferenceScreen>

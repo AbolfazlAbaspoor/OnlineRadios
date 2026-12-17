@@ -28,6 +28,10 @@ object Prefs {
     const val SYNC_WIFI_ONLY = "sync_wifi_only"
     const val LANGUAGES = "preferred_languages"      // set of languages the user wants to see
     const val ALL_LANGUAGES = "show_all_languages"   // ignore the language choice
+    const val UPDATE_ASKED = "update_asked"          // the first-run question about updates was answered
+    const val UPDATE_CHECK = "update_check"          // look for a new version when the app opens
+    const val UPDATE_WIFI_ONLY = "update_wifi_only"
+    const val UPDATE_AUTO_DOWNLOAD = "update_auto_download"
     const val LANGUAGES_ASKED = "languages_asked"    // the first-run question was shown
     const val CATEGORY_FILTER = "category_filter"    // "" = all categories
     const val SLEEP_FADE = "sleep_fade"

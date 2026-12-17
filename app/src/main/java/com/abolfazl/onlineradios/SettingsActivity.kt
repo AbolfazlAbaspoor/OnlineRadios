@@ -114,6 +114,11 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
         click("equalizer_open") { startActivity(Intent(requireContext(), EqualizerActivity::class.java)) }
         findPreference<Preference>("review_open")?.isVisible = Review.isOwner(requireContext())
         click("review_open") { startActivity(Intent(requireContext(), ReviewActivity::class.java)) }
+        (activity as? androidx.appcompat.app.AppCompatActivity)?.let { host ->
+            findPreference<Preference>("update_install")?.isVisible = UpdateManager.readyFile(host) != null
+            click("update_now") { UpdateManager.check(host, manual = true) }
+            click("update_install") { UpdateManager.install(host) }
+        }
         click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }
