@@ -36,6 +36,16 @@ object ChannelStore {
         return remote.distinctBy { it.url }
     }
 
+    /** The same radio written in different ways gives the same text: http/https, capitals, a last slash. */
+    fun normalize(url: String): String =
+        url.trim().lowercase().removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')
+
+    /** True when this link is already in the radio list of the app. */
+    fun isKnown(context: Context, url: String): Boolean {
+        val key = normalize(url)
+        return getChannels(context).any { normalize(it.url) == key }
+    }
+
     /** Languages the user can pick from: those found in the list, plus a few common ones. */
     fun knownLanguages(context: Context): List<String> {
         val found = getChannels(context).map { it.language }.filter { it.isNotBlank() }

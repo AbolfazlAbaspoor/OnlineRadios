@@ -14,8 +14,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -151,19 +149,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        // Settings can always be reached here, even if the More options button is moved down the screen.
-        menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, getString(R.string.settings))
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == MENU_SETTINGS) {
-            openSettings()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
-    }
+    // There is no toolbar menu on purpose: Android names its overflow button "More options" too,
+    // which made two buttons with the same name. Settings is inside the More options button.
 
     override fun onStart() {
         super.onStart()
@@ -363,7 +350,7 @@ class MainActivity : AppCompatActivity() {
 
         // Links
         sectionViews[HomeSection.LINKS] = stack(
-            makeButton(getString(R.string.play_link)) { playLinkFromClipboard() },
+            makeButton("My links") { startActivity(Intent(this, MyLinksActivity::class.java)) },
             makeButton(getString(R.string.copy_link)) { copyCurrentLink() },
             makeButton(getString(R.string.share_link)) { shareCurrentLink() }
         )

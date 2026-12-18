@@ -1,3 +1,8 @@
+## 2.5
+- My links: a page of your own links. Play from the clipboard, save, reorder, edit, share. {my_links}
+- Suggesting a radio that is already in the list is stopped.
+- Only one More options button now.
+- The owner page has its own player and marks duplicates.
 ## 2.4
 - What's new page: updates waiting for you, tips made for you, and what changed since your version. {changes}
 - Shorter texts in Settings.

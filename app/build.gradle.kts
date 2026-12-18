@@ -24,8 +24,8 @@ android {
         applicationId = "com.abolfazl.onlineradios"
         minSdk = 24
         targetSdk = 34
-        versionCode = 18
-        versionName = "2.4"
+        versionCode = 19
+        versionName = "2.5"
         // The app is in English only; this drops the translations that libraries bring along.
         resourceConfigurations += listOf("en")
     }

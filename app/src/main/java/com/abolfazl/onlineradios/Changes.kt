@@ -107,6 +107,7 @@ object Changes {
             "history" -> activity.startActivity(Intent(activity, HistoryActivity::class.java))
             "account" -> activity.startActivity(Intent(activity, AccountActivity::class.java))
             "suggest" -> SuggestDialog.show(activity)
+            "my_links" -> activity.startActivity(Intent(activity, MyLinksActivity::class.java))
             "changes" -> activity.startActivity(Intent(activity, ChangesActivity::class.java))
         }
     }

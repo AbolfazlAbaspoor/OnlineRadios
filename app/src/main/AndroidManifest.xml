@@ -76,6 +76,12 @@
             android:parentActivityName=".MoreActivity" />
 
         <activity
+            android:name=".MyLinksActivity"
+            android:exported="false"
+            android:label="My links"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ChangesActivity"
             android:exported="false"
             android:label="What is new"

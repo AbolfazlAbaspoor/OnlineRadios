@@ -56,6 +56,10 @@ object SuggestDialog {
                 link.error = "The link must start with http:// or https://"
                 return false
             }
+            if (ChannelStore.isKnown(context, address)) {
+                link.error = "This radio is already in the list"
+                return false
+            }
             return true
         }
 

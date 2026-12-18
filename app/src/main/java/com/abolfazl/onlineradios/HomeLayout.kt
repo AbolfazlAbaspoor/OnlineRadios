@@ -15,7 +15,7 @@ enum class HomeSection(
     PLAYBACK("playback", "Previous, stop or play, next, and reconnect", true, true),
     VOLUME("volume", "Volume", true, true),
     SLEEP("sleep", "Sleep timer", true, true),
-    LINKS("links", "Play, copy and share links", true, true),
+    LINKS("links", "My links, copy and share", true, true),
     MORE("more", "More options button (Settings is inside)", false, true),
     QUIT("quit", "Stop and quit", true, true)
 }

@@ -1,8 +1,9 @@
 package com.abolfazl.onlineradios
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -10,6 +11,13 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -23,6 +31,12 @@ class ReviewActivity : AppCompatActivity() {
     private lateinit var container: LinearLayout
     private var busy = false
     private var destroyed = false
+
+    // This page has a player of its own, so listening here never touches the radio of the main screen.
+    private var player: ExoPlayer? = null
+    private var listening: String? = null
+    private var lastList: List<GitHubApi.Suggestion> = emptyList()
+    private val handler = Handler(Looper.getMainLooper())
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
@@ -44,9 +58,55 @@ class ReviewActivity : AppCompatActivity() {
         load()
     }
 
+    override fun onStop() {
+        // The radio of the page does not play in the background.
+        stopListening(false)
+        super.onStop()
+    }
+
     override fun onDestroy() {
         destroyed = true
+        stopListening(false)
         super.onDestroy()
+    }
+
+    private fun stopListening(refresh: Boolean) {
+        player?.release()
+        player = null
+        listening = null
+        if (refresh && alive() && !busy) render(lastList)
+    }
+
+    private fun listen(s: GitHubApi.Suggestion) {
+        stopListening(false)
+        listening = s.name
+        render(lastList)
+        val url = s.link
+        Thread {
+            val real = try { StreamResolver.resolve(url) } catch (e: Exception) { StreamResolver.Resolved(url, false) }
+            handler.post {
+                if (!alive() || listening != s.name) return@post
+                val p = ExoPlayer.Builder(this).build()
+                p.setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
+                    true // the radio of the main screen pauses while this plays
+                )
+                p.addListener(object : Player.Listener {
+                    override fun onPlayerError(error: PlaybackException) {
+                        stopListening(false)
+                        if (alive()) show("This link does not play. Reject it, or ask the sender for a better link.") {
+                            container.addView(button("Back to the suggestions") { load() }, params())
+                        }
+                    }
+                })
+                val item = MediaItem.Builder().setUri(real.url)
+                if (real.hls) item.setMimeType(MimeTypes.APPLICATION_M3U8)
+                p.setMediaItem(item.build())
+                p.prepare()
+                p.play()
+                player = p
+            }
+        }.start()
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -121,8 +181,14 @@ class ReviewActivity : AppCompatActivity() {
     }
 
     private fun render(list: List<GitHubApi.Suggestion>) {
+        lastList = list
         container.removeAllViews()
         container.addView(heading("Radio suggestions"))
+        val now = listening
+        if (now != null) {
+            container.addView(message("Listening to $now"), params())
+            container.addView(button("Stop listening") { stopListening(true) }, params())
+        }
         if (list.isEmpty()) {
             container.addView(message("There are no open suggestions."), params())
         } else {
@@ -130,7 +196,9 @@ class ReviewActivity : AppCompatActivity() {
         }
         for (s in list) {
             val details = listOf(s.language, s.category).filter { it.isNotEmpty() }.joinToString(", ")
-            val label = s.name.ifEmpty { "Without a name" } + (if (details.isEmpty()) "" else ", $details") + ", from ${s.author}"
+            val duplicate = ChannelStore.isKnown(this, s.link)
+            val label = s.name.ifEmpty { "Without a name" } + (if (details.isEmpty()) "" else ", $details") +
+                ", from ${s.author}" + (if (duplicate) ", already in the list" else "")
             container.addView(button(label) { options(s) }, params())
         }
         container.addView(button("Refresh") { load() }, params())
@@ -138,22 +206,26 @@ class ReviewActivity : AppCompatActivity() {
 
     private fun options(s: GitHubApi.Suggestion) {
         val valid = s.name.isNotEmpty() && s.link.startsWith("http")
+        val duplicate = ChannelStore.isKnown(this, s.link)
         val text = "Name: ${s.name}\nLink: ${s.link}\nLanguage: ${s.language.ifEmpty { "-" }}\n" +
-            "Category: ${s.category.ifEmpty { "-" }}\nFrom: ${s.author}"
+            "Category: ${s.category.ifEmpty { "-" }}\nFrom: ${s.author}" +
+            (if (duplicate) "\n\nThis link is already in the list." else "")
         AlertDialog.Builder(this)
             .setTitle("Suggestion ${s.number}")
             .setMessage(text)
             .setPositiveButton("Approve") { _, _ ->
-                if (!valid) message("This suggestion has no valid name or link. Reject it.") else confirmApprove(s)
+                when {
+                    !valid -> show("This suggestion has no valid name or link. Reject it.") {
+                        container.addView(button("Back to the suggestions") { load() }, params())
+                    }
+                    duplicate -> show("This radio is already in the list. Reject it.") {
+                        container.addView(button("Back to the suggestions") { load() }, params())
+                    }
+                    else -> confirmApprove(s)
+                }
             }
             .setNeutralButton("Listen first") { _, _ ->
-                if (valid) {
-                    startActivity(
-                        Intent(this, MainActivity::class.java)
-                            .putExtra(MainActivity.EXTRA_PLAY_NAME, s.name)
-                            .putExtra(MainActivity.EXTRA_PLAY_URL, s.link)
-                    )
-                }
+                if (valid) listen(s)
             }
             .setNegativeButton("Reject") { _, _ -> confirmReject(s) }
             .show()
