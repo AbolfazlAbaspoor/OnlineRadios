@@ -91,6 +91,8 @@ class MoreActivity : AppCompatActivity() {
                 startActivity(Intent(this, AccountActivity::class.java).putExtra(AccountActivity.EXTRA_ACTION, "backup"))
             MoreItem.EQUALIZER -> startActivity(Intent(this, EqualizerActivity::class.java))
             MoreItem.LANGUAGES -> LanguageDialog.show(this, false)
+            MoreItem.SONGS -> startActivity(Intent(this, SongsActivity::class.java))
+            MoreItem.FAV_ORDER -> startActivity(Intent(this, FavoritesOrderActivity::class.java))
             MoreItem.MY_LINKS -> startActivity(Intent(this, MyLinksActivity::class.java))
             MoreItem.CHANGES -> startActivity(Intent(this, ChangesActivity::class.java))
             MoreItem.REVIEW -> startActivity(Intent(this, ReviewActivity::class.java))

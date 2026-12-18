@@ -1,3 +1,6 @@
+## 2.7
+- Song notebook: press Save this song when a radio shows a title, and find it later. {songs}
+- Put your favorites in your own order. {fav_order}
 ## 2.6
 - Audio files get back, forward, speed and a position bar, like a music player. Radios on air cannot be moved.
 - Choose the step: 5 seconds to 1 minute. Settings, Playback.

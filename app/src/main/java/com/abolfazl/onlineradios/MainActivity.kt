@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var volumeBar: SeekBar
 
     // Back, forward and speed for audio files. Hidden for radios on air, which cannot be moved.
+    private lateinit var songButton: MaterialButton
     private lateinit var fileBox: LinearLayout
     private lateinit var filePosition: TextView
     private lateinit var fileBar: SeekBar
@@ -363,6 +364,11 @@ class MainActivity : AppCompatActivity() {
         configureVolume()
         sectionViews[HomeSection.VOLUME] = stack(volumeLabel, volumeBar)
 
+        // Saves the song title a radio shows, to find the song later
+        songButton = makeButton("Save this song") { saveCurrentSong() }
+        songButton.visibility = View.GONE
+        sectionViews[HomeSection.SONG] = songButton
+
         // Audio files: back, forward, speed and a position bar
         filePosition = makeText(14f)
         fileBar = SeekBar(this).apply {
@@ -464,7 +470,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (prefs.getBoolean(Prefs.FAVORITES_FIRST, true)) {
-            list = list.sortedBy { if (it.url in favorites) 0 else 1 }
+            // Favorites come first, in the order chosen in "Order of favorites".
+            val chosen = FavoritesOrder.ordered(this, favorites, list.map { it.url })
+            list = list.sortedBy { val i = chosen.indexOf(it.url); if (i < 0) Int.MAX_VALUE else i }
         }
         shownChannels = list
 
@@ -698,6 +706,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (songText.text.toString() != text) songText.text = text
         songText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        if (::songButton.isInitialized) songButton.visibility = songText.visibility
     }
 
     // ------------------------------------------------------------ Volume
@@ -802,6 +811,18 @@ class MainActivity : AppCompatActivity() {
         } else {
             getString(R.string.sleep_timer)
         }
+    }
+
+    private fun saveCurrentSong() {
+        val title = songText.text.toString().removePrefix("Now playing: ").trim()
+        if (title.isEmpty()) {
+            Toast.makeText(this, "No song title right now", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val saved = SongStore.add(this, title, currentName.ifEmpty { "radio" })
+        val message = if (saved) "Saved: $title" else "This song is already saved"
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        songButton.announceForAccessibility(message)
     }
 
     private fun skipStep(): Long = (prefs.getString(Prefs.SKIP_SECONDS, "10")?.toLongOrNull() ?: 10L) * 1000
