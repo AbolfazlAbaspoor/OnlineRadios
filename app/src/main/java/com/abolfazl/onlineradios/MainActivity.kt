@@ -13,6 +13,8 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
@@ -63,6 +65,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var channelGrid: GridLayout
     private lateinit var categoryButton: MaterialButton
     private lateinit var volumeBar: SeekBar
+
+    // Back, forward and speed for audio files. Hidden for radios on air, which cannot be moved.
+    private lateinit var fileBox: LinearLayout
+    private lateinit var filePosition: TextView
+    private lateinit var fileBar: SeekBar
+    private lateinit var fileBack: MaterialButton
+    private lateinit var fileForward: MaterialButton
+    private lateinit var fileSpeed: MaterialButton
+    private val ticker = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            updateFileControls()
+            ticker.postDelayed(this, 1000)
+        }
+    }
     private lateinit var volumeLabel: TextView
     private lateinit var stopPlayButton: MaterialButton
     private lateinit var sleepButton: MaterialButton
@@ -154,6 +171,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        ticker.post(tick)
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         val future = MediaController.Builder(this, token).buildAsync()
         controllerFuture = future
@@ -203,6 +221,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        ticker.removeCallbacks(tick)
         CloudSync.scheduleAutoPush(this)
         controller?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -343,6 +362,29 @@ class MainActivity : AppCompatActivity() {
         volumeBar = SeekBar(this).apply { minimumHeight = dp(48) }
         configureVolume()
         sectionViews[HomeSection.VOLUME] = stack(volumeLabel, volumeBar)
+
+        // Audio files: back, forward, speed and a position bar
+        filePosition = makeText(14f)
+        fileBar = SeekBar(this).apply {
+            minimumHeight = dp(48)
+            max = 1000
+            contentDescription = "Position in the file"
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    val c = controller ?: return
+                    val duration = c.duration
+                    if (fromUser && duration > 0) c.seekTo(duration * progress / 1000)
+                }
+                override fun onStartTrackingTouch(bar: SeekBar) {}
+                override fun onStopTrackingTouch(bar: SeekBar) {}
+            })
+        }
+        fileBack = makeButton("Back") { skipFile(-1) }
+        fileForward = makeButton("Forward") { skipFile(1) }
+        fileSpeed = makeButton("Speed 1x") { cycleSpeed() }
+        fileBox = stack(filePosition, fileBar, fileBack, fileForward, fileSpeed)
+        fileBox.visibility = View.GONE
+        sectionViews[HomeSection.FILE] = fileBox
 
         // Sleep timer
         sleepButton = makeButton(getString(R.string.sleep_timer)) { showSleepTimer() }
@@ -760,6 +802,54 @@ class MainActivity : AppCompatActivity() {
         } else {
             getString(R.string.sleep_timer)
         }
+    }
+
+    private fun skipStep(): Long = (prefs.getString(Prefs.SKIP_SECONDS, "10")?.toLongOrNull() ?: 10L) * 1000
+
+    private fun clock(ms: Long): String {
+        val total = ms / 1000
+        val h = total / 3600
+        val m = (total % 3600) / 60
+        val s = total % 60
+        return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%d:%02d", m, s)
+    }
+
+    /** Shows the file controls only when the current audio can be moved (not for a radio on air). */
+    private fun updateFileControls() {
+        val c = controller
+        val duration = c?.duration ?: androidx.media3.common.C.TIME_UNSET
+        val seekable = c != null && c.isCurrentMediaItemSeekable && !c.isCurrentMediaItemLive &&
+            duration != androidx.media3.common.C.TIME_UNSET && duration > 0
+        fileBox.visibility = if (seekable) View.VISIBLE else View.GONE
+        if (!seekable || c == null) return
+        val step = (skipStep() / 1000).toInt()
+        val stepText = if (step % 60 == 0) "${step / 60} minute" + (if (step > 60) "s" else "") else "$step seconds"
+        fileBack.text = "Back $stepText"
+        fileForward.text = "Forward $stepText"
+        fileSpeed.text = "Speed ${speedText(c.playbackParameters.speed)}"
+        filePosition.text = "${clock(c.currentPosition)} of ${clock(duration)}"
+        fileBar.progress = (c.currentPosition * 1000 / duration).toInt().coerceIn(0, 1000)
+    }
+
+    private fun speedText(speed: Float) = (if (speed == speed.toInt().toFloat()) speed.toInt().toString() else speed.toString()) + "x"
+
+    private fun skipFile(direction: Int) {
+        val c = controller ?: return
+        val duration = c.duration
+        if (duration <= 0) return
+        val target = (c.currentPosition + direction * skipStep()).coerceIn(0, duration)
+        c.seekTo(target)
+        fileBox.announceForAccessibility("${clock(target)} of ${clock(duration)}")
+        updateFileControls()
+    }
+
+    private fun cycleSpeed() {
+        val c = controller ?: return
+        val speeds = listOf(1f, 1.25f, 1.5f, 2f, 0.75f)
+        val next = speeds[(speeds.indexOf(c.playbackParameters.speed) + 1).mod(speeds.size)]
+        c.setPlaybackSpeed(next)
+        fileBox.announceForAccessibility("Speed ${speedText(next)}")
+        updateFileControls()
     }
 
     private fun playLinkFromClipboard() {

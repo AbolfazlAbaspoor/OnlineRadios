@@ -13,6 +13,7 @@ enum class HomeSection(
     SEARCH("search", "Channel search box", true, false),
     CHANNELS("channels", "Channel list", true, true),
     PLAYBACK("playback", "Previous, stop or play, next, and reconnect", true, true),
+    FILE("file", "Back, forward and speed (only for audio files)", true, true),
     VOLUME("volume", "Volume", true, true),
     SLEEP("sleep", "Sleep timer", true, true),
     LINKS("links", "My links, copy and share", true, true),

@@ -122,6 +122,8 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             .setLoadControl(loadControl)
             .setAudioAttributes(audioAttributes, prefs.getBoolean(Prefs.AUDIO_FOCUS, true))
             .setHandleAudioBecomingNoisy(prefs.getBoolean(Prefs.PAUSE_ON_NOISY, true))
+            .setSeekBackIncrementMs((prefs.getString(Prefs.SKIP_SECONDS, "10")?.toLongOrNull() ?: 10L) * 1000)
+            .setSeekForwardIncrementMs((prefs.getString(Prefs.SKIP_SECONDS, "10")?.toLongOrNull() ?: 10L) * 1000)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
 

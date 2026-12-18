@@ -50,6 +50,20 @@
         <item>large</item>
     </string-array>
 
+    <string-array name="skip_entries">
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+        <item>15 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+    </string-array>
+    <string-array name="skip_values">
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
     <string-array name="sort_entries">
         <item>As in the channel list</item>
         <item>By name, A to Z</item>

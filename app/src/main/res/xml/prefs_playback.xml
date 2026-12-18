@@ -9,6 +9,7 @@
     <ListPreference app:defaultValue="normal" app:entries="@array/buffer_entries" app:entryValues="@array/buffer_values" app:iconSpaceReserved="false" app:key="buffer_mode" app:title="Buffer size" app:useSimpleSummaryProvider="true" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="audio_focus" app:summary="Pause while another app plays sound." app:title="Give way to other apps" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:summary="Pause when headphones or Bluetooth disconnect." app:title="Pause when headphones are disconnected" />
+    <ListPreference app:defaultValue="10" app:entries="@array/skip_entries" app:entryValues="@array/skip_values" app:iconSpaceReserved="false" app:key="skip_seconds" app:summary="For audio files. Radios on air cannot be moved." app:title="Back and forward step" app:useSimpleSummaryProvider="false" />
     <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="Fade out before the sleep timer stops the radio" app:summary="Lower the volume for ten seconds before stopping." app:defaultValue="true" />
     <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="Radio alarm clock" app:summary="Wake up to a radio. Any number of alarms, with days and a radio each." />
 </PreferenceScreen>

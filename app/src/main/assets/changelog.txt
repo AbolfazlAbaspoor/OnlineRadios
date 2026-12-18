@@ -1,3 +1,6 @@
+## 2.6
+- Audio files get back, forward, speed and a position bar, like a music player. Radios on air cannot be moved.
+- Choose the step: 5 seconds to 1 minute. Settings, Playback.
 ## 2.5
 - My links: a page of your own links. Play from the clipboard, save, reorder, edit, share. {my_links}
 - Suggesting a radio that is already in the list is stopped.

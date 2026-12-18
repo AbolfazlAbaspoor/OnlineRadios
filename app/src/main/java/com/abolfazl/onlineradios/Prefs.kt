@@ -63,6 +63,7 @@ object Prefs {
     const val FAVORITES = "favorites"          // set of channel links
     const val MORE_ITEMS = "more_items"        // shortcuts shown in More options ("" = defaults)
     const val HISTORY_ENABLED = "history_enabled"
+    const val SKIP_SECONDS = "skip_seconds"      // step of back and forward for files
     const val MY_LINKS = "my_links_json"         // the personal links
     const val ALARMS = "alarms_json"             // the radio alarms
     const val ALARM_MAX_ID = "alarm_max_id"
