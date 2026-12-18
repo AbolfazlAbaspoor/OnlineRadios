@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -29,12 +30,12 @@ import java.util.concurrent.TimeUnit
  */
 object UpdateManager {
 
-    private const val RELEASE_URL = "https://api.github.com/repos/AbolfazlAbaspoor/OnlineRadios/releases/latest"
+    private const val RELEASES_URL = "https://api.github.com/repos/AbolfazlAbaspoor/OnlineRadios/releases?per_page=20"
     private const val STATE = "update_state"        // a file of its own, not part of the backup
     private const val CHANNEL = "updates"
     private const val CHECK_EVERY_MS = 12L * 60 * 60 * 1000
 
-    class Info(val version: String, val url: String, val size: Long)
+    class Info(val version: String, val url: String, val size: Long, val notes: String)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -63,28 +64,51 @@ object UpdateManager {
         return false
     }
 
-    /** Runs on a background thread. Returns null when the check failed (no connection, no release). */
-    private fun fetchLatest(): Info? {
+    /**
+     * Runs on a background thread. Returns null when the check failed (no connection, no release).
+     * The notes hold what changed in every version newer than the installed one.
+     */
+    private fun fetchLatest(current: String): Info? {
         return try {
-            val request = Request.Builder().url(RELEASE_URL)
+            val request = Request.Builder().url(RELEASES_URL)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "OnlineRadios").get().build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val o = JSONObject(response.body?.string().orEmpty())
-                val assets = o.optJSONArray("assets") ?: return null
-                for (i in 0 until assets.length()) {
-                    val asset = assets.getJSONObject(i)
-                    val name = asset.optString("name")
-                    if (name.endsWith(".apk")) {
-                        return Info(o.optString("tag_name").removePrefix("v"), asset.getString("browser_download_url"), asset.optLong("size"))
+                val releases = JSONArray(response.body?.string().orEmpty())
+                var latest: Info? = null
+                val notes = StringBuilder()
+                for (i in 0 until releases.length()) {
+                    val o = releases.getJSONObject(i)
+                    if (o.optBoolean("draft") || o.optBoolean("prerelease")) continue
+                    val version = o.optString("tag_name").removePrefix("v")
+                    val assets = o.optJSONArray("assets") ?: continue
+                    var apk: JSONObject? = null
+                    for (j in 0 until assets.length()) {
+                        if (assets.getJSONObject(j).optString("name").endsWith(".apk")) apk = assets.getJSONObject(j)
+                    }
+                    if (apk == null) continue
+                    if (latest == null || isNewer(version, latest.version)) {
+                        latest = Info(version, apk.getString("browser_download_url"), apk.optLong("size"), "")
+                    }
+                    if (isNewer(version, current)) {
+                        val body = o.optString("body").trim()
+                        if (body.isNotEmpty()) notes.append("Version ").append(version).append(":\n").append(body).append("\n\n")
                     }
                 }
-                null
+                latest?.let { Info(it.version, it.url, it.size, notes.toString().trim()) }
             }
         } catch (e: Exception) {
             null
         }
+    }
+
+    /** A newer version found by the last check: its number and what is new in it. Null when there is none. */
+    fun waitingNotes(context: Context): Pair<String, String>? {
+        val st = state(context)
+        val version = st.getString("newer_version", null) ?: return null
+        if (!isNewer(version, currentVersion(context))) return null
+        return Pair(version, st.getString("newer_notes", "").orEmpty().ifEmpty { "A new version is ready." })
     }
 
     private fun apkFile(context: Context, version: String): File =
@@ -139,9 +163,15 @@ object UpdateManager {
         val app = activity.applicationContext
         if (manual) Toast.makeText(app, "Looking for a new version...", Toast.LENGTH_SHORT).show()
         CloudSync.background {
-            val info = fetchLatest()
+            val info = fetchLatest(currentVersion(app))
             CloudSync.onMain {
-                state(app).edit().putLong("last_check", System.currentTimeMillis()).apply()
+                val edit = state(app).edit().putLong("last_check", System.currentTimeMillis())
+                if (info != null && isNewer(info.version, currentVersion(app))) {
+                    edit.putString("newer_version", info.version).putString("newer_notes", info.notes)
+                } else if (info != null) {
+                    edit.remove("newer_version").remove("newer_notes")
+                }
+                edit.apply()
                 if (activity.isFinishing || activity.isDestroyed) return@onMain
                 val current = currentVersion(app)
                 when {
@@ -166,8 +196,8 @@ object UpdateManager {
         AlertDialog.Builder(activity)
             .setTitle("New version ${info.version}")
             .setMessage(
-                "You have ${currentVersion(activity)}. Version ${info.version}${sizeText(info.size)} is ready. " +
-                    "It downloads in the background and you get a notification when it is ready to install."
+                (if (info.notes.isNotEmpty()) info.notes.take(900) + "\n\n" else "") +
+                    "Version ${info.version}${sizeText(info.size)} downloads in the background. You get a notification when it is ready."
             )
             .setPositiveButton("Download") { _, _ -> startDownload(activity.applicationContext, info) }
             .setNeutralButton("Skip this version") { _, _ ->

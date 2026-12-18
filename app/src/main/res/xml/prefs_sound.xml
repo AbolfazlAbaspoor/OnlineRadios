@@ -4,5 +4,5 @@
     <Preference app:iconSpaceReserved="false" app:key="equalizer_open" app:title="Equalizer" app:summary="Presets and a slider for every frequency band." />
     <SeekBarPreference app:iconSpaceReserved="false" app:key="bass_boost" app:title="Bass boost" app:summary="Stronger low sounds. 0 is off." android:defaultValue="0" android:max="100" app:min="0" app:showSeekBarValue="true" app:seekBarIncrement="1" />
     <SeekBarPreference app:iconSpaceReserved="false" app:key="surround" app:title="Surround effect" app:summary="Wider sound, mostly for headphones. 0 is off." android:defaultValue="0" android:max="100" app:min="0" app:showSeekBarValue="true" app:seekBarIncrement="1" />
-    <SeekBarPreference app:iconSpaceReserved="false" app:key="loudness_gain" app:title="Loudness boost in dB" app:summary="Makes a quiet radio louder. 0 is off. High values can distort the sound." android:defaultValue="0" android:max="12" app:min="0" app:showSeekBarValue="true" app:seekBarIncrement="1" />
+    <SeekBarPreference app:iconSpaceReserved="false" app:key="loudness_gain" app:title="Loudness boost in dB" app:summary="Louder quiet radios. 0 is off. High values distort." android:defaultValue="0" android:max="12" app:min="0" app:showSeekBarValue="true" app:seekBarIncrement="1" />
 </PreferenceScreen>

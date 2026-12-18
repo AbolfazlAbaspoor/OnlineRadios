@@ -1,0 +1,37 @@
+## 2.4
+- What's new page: updates waiting for you, tips made for you, and what changed since your version. {changes}
+- Shorter texts in Settings.
+## 2.3
+- The app can look for a new version, download it in the background and ask you to install it. Settings, Other.
+- What's new page with tips made for you.
+## 2.2
+- Playlist links (.pls, .m3u, .asx) and HLS streams play.
+- Send a radio suggestion from inside the app, no browser. {suggest}
+- GitHub sign-in code opens inside the app.
+## 2.1
+- Owner only: approve radio suggestions inside the app.
+- Alarms can stop by themselves after a time. {alarm}
+## 2.0
+- Android Auto: browse favorites and all radios in the car.
+- Android TV: the app shows in the TV launcher.
+## 1.9
+- Order of channels: list order, A to Z, or recently played. Settings, Channels.
+## 1.8
+- Home screen widget: previous, play or stop, next.
+## 1.7
+- Radio alarm clock with days and a radio for each alarm. {alarm}
+## 1.6
+- Account and encrypted cloud backup with your own GitHub. {account}
+- Equalizer, bass boost, surround and loudness. {equalizer}
+- Listening history, random channel, sleep fade-out. {history}
+- Settings split into short pages. More options with shortcuts you choose.
+## 1.5
+- Languages and categories. Suggest a radio. Smaller app and a new icon. {suggest}
+## 1.4
+- Separate volume inside the app. Welcome message.
+## 1.3
+- Delete a channel in the list and it disappears for everybody.
+## 1.2
+- Automatic channel list updates.
+## 1.1
+- Back button choices, themes, favorites, search, sleep timer, export and import of settings.

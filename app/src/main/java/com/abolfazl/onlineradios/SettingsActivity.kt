@@ -119,6 +119,7 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
             click("update_now") { UpdateManager.check(host, manual = true) }
             click("update_install") { UpdateManager.install(host) }
         }
+        click("changes_open") { startActivity(Intent(requireContext(), ChangesActivity::class.java)) }
         click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }

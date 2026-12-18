@@ -138,6 +138,7 @@ class MainActivity : AppCompatActivity() {
             syncOnStartIfWanted()
             checkCloudBackup()
             UpdateManager.onAppStart(this)
+            Changes.announceIfUpdated(this)
             if (prefs.getBoolean(Prefs.LANGUAGES_ASKED, false)) {
                 showWelcomeIfWanted()
             } else {
