@@ -19,7 +19,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Settings"
+        title = getString(R.string.settings)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
@@ -55,7 +55,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
 }
 
 /** The menu of settings pages. */
-class SettingsRootFragment : PreferenceFragmentCompat() {
+class SettingsRootFragment : DescribedPrefsFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.prefs_root, rootKey)
@@ -63,12 +63,12 @@ class SettingsRootFragment : PreferenceFragmentCompat() {
 
     override fun onResume() {
         super.onResume()
-        activity?.title = "Settings"
+        activity?.title = getString(R.string.settings)
     }
 }
 
 /** One settings page. Which page is given in the arguments. */
-class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedPreferenceChangeListener {
+class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
     private val exportLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -80,21 +80,14 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
             if (uri != null) importSettings(uri)
         }
 
-    private var pageTitle = "Settings"
+    private var pageTitle = ""
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         val page = arguments?.getString("page") ?: "other"
         val resource = resources.getIdentifier("prefs_$page", "xml", requireContext().packageName)
         setPreferencesFromResource(resource, rootKey)
-        pageTitle = when (page) {
-            "playback" -> "Playback"
-            "sound" -> "Sound and effects"
-            "channels" -> "Channels and history"
-            "appearance" -> "Appearance"
-            "accessibility" -> "Accessibility"
-            "backup" -> "Account and backup"
-            else -> "Other"
-        }
+        val titleId = resources.getIdentifier("p_page_${page}_t", "string", requireContext().packageName)
+        pageTitle = if (titleId != 0) getString(titleId) else getString(R.string.settings)
 
         // Each page has only some of these. A missing one is simply skipped.
         click("sync_now") { syncNow() }
@@ -163,6 +156,7 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
             // The colors of this screen change too, so build it again.
             Prefs.PALETTE, Prefs.AMOLED -> activity?.recreate()
             Prefs.SYNC_MODE, Prefs.SYNC_WIFI_ONLY -> SyncScheduler.apply(context)
+            "app_language" -> RadioApp.applyLanguage(context)
         }
     }
 
@@ -175,11 +169,11 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
         val context = requireContext()
         val preference = findPreference<Preference>("sync_now")
         preference?.isEnabled = false
-        preference?.summary = "Updating..."
+        preference?.summary = getString(R.string.pref_updating)
         ChannelStore.syncAsync(context) { result ->
             if (!isAdded) return@syncAsync
             preference?.isEnabled = true
-            preference?.summary = "Download the channel list now."
+            preference?.summary = null
             Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
             updateLastSync()
         }
@@ -252,5 +246,67 @@ class SettingsPageFragment : PreferenceFragmentCompat(), SharedPreferences.OnSha
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+}
+
+/**
+ * Base for the settings screens. Each option has a TalkBack action named "Description"
+ * (and a long press) that shows what the option does in an alert, instead of a text under the option.
+ */
+abstract class DescribedPrefsFragment : PreferenceFragmentCompat() {
+
+    override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        listView.addOnChildAttachStateChangeListener(object : androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(child: android.view.View) = attachDescription(child)
+            override fun onChildViewDetachedFromWindow(child: android.view.View) {}
+        })
+    }
+
+    private fun allPreferences(group: androidx.preference.PreferenceGroup, into: MutableList<Preference>) {
+        for (i in 0 until group.preferenceCount) {
+            val item = group.getPreference(i)
+            if (item is androidx.preference.PreferenceGroup) allPreferences(item, into) else into.add(item)
+        }
+    }
+
+    private fun descriptionFor(key: String?): Int =
+        if (key == null) 0 else resources.getIdentifier("p_${key}_d", "string", requireContext().packageName)
+
+    private fun attachDescription(child: android.view.View) {
+        val context = context ?: return
+        val titleView = child.findViewById<android.widget.TextView>(android.R.id.title)
+        val title = titleView?.text?.toString()
+        val list = ArrayList<Preference>()
+        allPreferences(preferenceScreen, list)
+        val preference = if (title == null) null else list.firstOrNull { it.title?.toString() == title }
+        val resId = descriptionFor(preference?.key)
+        val oldAction = child.getTag(R.id.desc_action_id) as? Int
+        if (preference == null || resId == 0) {
+            if (oldAction != null) {
+                androidx.core.view.ViewCompat.removeAccessibilityAction(child, oldAction)
+                child.setTag(R.id.desc_action_id, null)
+                child.setOnLongClickListener(null)
+                child.isLongClickable = false
+            }
+            return
+        }
+        val show = {
+            androidx.appcompat.app.AlertDialog.Builder(context)
+                .setTitle(preference.title)
+                .setMessage(getString(resId))
+                .setPositiveButton(R.string.ok, null)
+                .show()
+            Unit
+        }
+        val id = androidx.core.view.ViewCompat.addAccessibilityAction(child, getString(R.string.desc_action)) { _, _ ->
+            show()
+            true
+        }
+        child.setTag(R.id.desc_action_id, id)
+        child.setOnLongClickListener {
+            show()
+            true
+        }
     }
 }

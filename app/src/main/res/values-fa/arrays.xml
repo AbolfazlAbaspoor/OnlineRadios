@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="retry_first_delay_entries">
+        <item>۱ ثانیه</item>
+        <item>۳ ثانیه</item>
+        <item>۵ ثانیه</item>
+        <item>۱۰ ثانیه</item>
+    </string-array>
+    <string-array name="retry_max_delay_entries">
+        <item>۱۰ ثانیه</item>
+        <item>۳۰ ثانیه</item>
+        <item>۱ دقیقه</item>
+        <item>۲ دقیقه</item>
+    </string-array>
+    <string-array name="connect_timeout_entries">
+        <item>۵ ثانیه</item>
+        <item>۱۰ ثانیه</item>
+        <item>۲۰ ثانیه</item>
+        <item>۳۰ ثانیه</item>
+    </string-array>
+    <string-array name="buffer_entries">
+        <item>کوچک: زود شروع می‌شود، ممکن است قطع و وصل شود</item>
+        <item>معمولی</item>
+        <item>بزرگ: در اینترنت ضعیف پایدارتر</item>
+    </string-array>
+    <string-array name="skip_entries">
+        <item>۵ ثانیه</item>
+        <item>۱۰ ثانیه</item>
+        <item>۱۵ ثانیه</item>
+        <item>۳۰ ثانیه</item>
+        <item>۱ دقیقه</item>
+    </string-array>
+    <string-array name="sort_entries">
+        <item>مثل فهرست کانال‌ها</item>
+        <item>بر اساس نام، الف تا ی</item>
+        <item>اخیراً پخش‌شده اول (به تاریخچه نیاز دارد)</item>
+    </string-array>
+    <string-array name="sync_mode_entries">
+        <item>خاموش: فقط وقتی خودم بخواهم</item>
+        <item>هر بار که برنامه باز می‌شود</item>
+        <item>هر ۶ ساعت</item>
+        <item>هر ۱۲ ساعت</item>
+        <item>هر روز</item>
+        <item>هر هفته</item>
+    </string-array>
+    <string-array name="theme_entries">
+        <item>مطابق گوشی</item>
+        <item>روشن</item>
+        <item>تیره</item>
+    </string-array>
+    <string-array name="text_size_entries">
+        <item>کوچک</item>
+        <item>معمولی</item>
+        <item>بزرگ</item>
+        <item>خیلی بزرگ</item>
+    </string-array>
+    <string-array name="palette_entries">
+        <item>اقیانوس (آبی)</item>
+        <item>جنگل (سبز)</item>
+        <item>غروب (نارنجی)</item>
+        <item>گل رز (صورتی)</item>
+        <item>بنفش</item>
+        <item>فیروزه‌ای</item>
+        <item>تک‌رنگ (سیاه و سفید)</item>
+        <item>کنتراست بالا</item>
+        <item>رنگ‌های والپیپر (اندروید ۱۲ به بعد)</item>
+    </string-array>
+    <string-array name="corner_entries">
+        <item>تیز</item>
+        <item>نرم</item>
+        <item>گرد</item>
+    </string-array>
+    <string-array name="button_style_entries">
+        <item>توپر</item>
+        <item>فقط خط دور</item>
+    </string-array>
+    <string-array name="density_entries">
+        <item>فشرده</item>
+        <item>راحت</item>
+        <item>باز: دکمه‌های بزرگ</item>
+    </string-array>
+    <string-array name="columns_entries">
+        <item>۱ ستون</item>
+        <item>۲ ستون</item>
+    </string-array>
+    <string-array name="back_action_entries">
+        <item>برنامه پنهان شود، رادیو ادامه دارد</item>
+        <item>صفحه بسته شود، رادیو ادامه دارد</item>
+        <item>رادیو قطع شود و خارج شوم</item>
+        <item>هر بار بپرس</item>
+    </string-array>
+    <string-array name="volume_mode_entries">
+        <item>هم‌صدا با رسانهٔ گوشی</item>
+        <item>صدای جدا داخل برنامه</item>
+    </string-array>
+    <string-array name="app_language_entries">
+        <item>مطابق گوشی</item>
+        <item>English</item>
+        <item>فارسی</item>
+    </string-array>
+</resources>

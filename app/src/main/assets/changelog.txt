@@ -1,3 +1,8 @@
+## 2.8
+- Audio files now have a Pause and Resume button, and the speed is a combo box.
+- App language: English or Persian. Settings, Appearance and language.
+- Every option has a Description action (long press works too) that opens an alert, instead of text under it.
+- New settings page: Updates and news.
 ## 2.7
 - Song notebook: press Save this song when a radio shows a title, and find it later. {songs}
 - Put your favorites in your own order. {fav_order}

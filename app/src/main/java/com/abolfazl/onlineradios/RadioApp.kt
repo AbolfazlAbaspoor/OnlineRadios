@@ -13,6 +13,7 @@ class RadioApp : Application() {
         Prefs.setDefaults(this)
         migrateDefaults()
         applyTheme(this)
+        applyLanguage(this)
         SyncScheduler.apply(this)
         AlarmScheduler.scheduleAll(this)
         // Notices when a setting that goes into the backup changes (for automatic cloud sync).
@@ -35,6 +36,18 @@ class RadioApp : Application() {
     }
 
     companion object {
+        /** Sets the app language from the setting: system, en or fa. */
+        fun applyLanguage(context: Context) {
+            val tag = Prefs.of(context).getString("app_language", "system") ?: "system"
+            val wanted = if (tag == "system") "" else tag
+            if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != wanted) {
+                AppCompatDelegate.setApplicationLocales(
+                    if (wanted.isEmpty()) androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+                    else androidx.core.os.LocaleListCompat.forLanguageTags(wanted)
+                )
+            }
+        }
+
         fun applyTheme(context: Context) {
             val mode = when (Prefs.of(context).getString(Prefs.THEME, "system")) {
                 "light" -> AppCompatDelegate.MODE_NIGHT_NO

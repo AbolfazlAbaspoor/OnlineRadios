@@ -19,12 +19,15 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -73,7 +76,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fileBar: SeekBar
     private lateinit var fileBack: MaterialButton
     private lateinit var fileForward: MaterialButton
-    private lateinit var fileSpeed: MaterialButton
+    private lateinit var filePlay: MaterialButton
+    private lateinit var fileSpeed: Spinner
+    private var speedSilent = false
     private val ticker = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
@@ -387,8 +392,23 @@ class MainActivity : AppCompatActivity() {
         }
         fileBack = makeButton("Back") { skipFile(-1) }
         fileForward = makeButton("Forward") { skipFile(1) }
-        fileSpeed = makeButton("Speed 1x") { cycleSpeed() }
-        fileBox = stack(filePosition, fileBar, fileBack, fileForward, fileSpeed)
+        filePlay = makeButton("Pause") { toggleFile() }
+        fileSpeed = Spinner(this).apply {
+            minimumHeight = dp(48)
+            contentDescription = "Speed"
+            adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                FILE_SPEEDS.map { "Speed " + speedText(it) }
+            )
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (speedSilent) return
+                    controller?.setPlaybackSpeed(FILE_SPEEDS[position])
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        fileBox = stack(filePosition, fileBar, filePlay, fileBack, fileForward, fileSpeed)
         fileBox.visibility = View.GONE
         sectionViews[HomeSection.FILE] = fileBox
 
@@ -847,7 +867,13 @@ class MainActivity : AppCompatActivity() {
         val stepText = if (step % 60 == 0) "${step / 60} minute" + (if (step > 60) "s" else "") else "$step seconds"
         fileBack.text = "Back $stepText"
         fileForward.text = "Forward $stepText"
-        fileSpeed.text = "Speed ${speedText(c.playbackParameters.speed)}"
+        filePlay.text = if (c.isPlaying || c.playWhenReady) "Pause" else "Resume"
+        val speedIndex = FILE_SPEEDS.indexOf(c.playbackParameters.speed).coerceAtLeast(0)
+        if (fileSpeed.selectedItemPosition != speedIndex) {
+            speedSilent = true
+            fileSpeed.setSelection(speedIndex, false)
+            speedSilent = false
+        }
         filePosition.text = "${clock(c.currentPosition)} of ${clock(duration)}"
         fileBar.progress = (c.currentPosition * 1000 / duration).toInt().coerceIn(0, 1000)
     }
@@ -864,13 +890,11 @@ class MainActivity : AppCompatActivity() {
         updateFileControls()
     }
 
-    private fun cycleSpeed() {
+    private fun toggleFile() {
         val c = controller ?: return
-        val speeds = listOf(1f, 1.25f, 1.5f, 2f, 0.75f)
-        val next = speeds[(speeds.indexOf(c.playbackParameters.speed) + 1).mod(speeds.size)]
-        c.setPlaybackSpeed(next)
-        fileBox.announceForAccessibility("Speed ${speedText(next)}")
+        if (c.isPlaying || c.playWhenReady) c.pause() else c.play()
         updateFileControls()
+        fileBox.announceForAccessibility(if (c.playWhenReady) "Playing" else "Paused")
     }
 
     private fun playLinkFromClipboard() {
@@ -922,6 +946,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        val FILE_SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
         private const val MENU_SETTINGS = 1
         private const val MENU_MORE = 2
         const val EXTRA_PLAY_NAME = "play_name"

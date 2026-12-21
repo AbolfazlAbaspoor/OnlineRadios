@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="show_welcome" app:summary="Show the author message when the app opens." app:title="Show the welcome message" />
-    <Preference app:iconSpaceReserved="false" app:key="suggest_radio" app:summary="If the author approves it, everybody gets it." app:title="Suggest a radio" />
-    <Preference app:iconSpaceReserved="false" app:key="join_channel" app:summary="@abolfazl_abaspoor2007 on Telegram" app:title="Join the author channel" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_check" app:summary="Look for a new version of the app when it opens." app:title="Check for app updates" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_auto_download" app:summary="Downloads by itself. You still confirm the install." app:title="Download updates automatically" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_wifi_only" app:summary="Do not use mobile data for updates." app:title="Download updates only on Wi-Fi" />
-    <Preference app:iconSpaceReserved="false" app:key="update_now" app:summary="Look for a new version now." app:title="Check for updates now" />
-    <Preference app:iconSpaceReserved="false" app:key="update_install" app:summary="A new version was downloaded. Tap to install it." app:title="Install the downloaded update" />
-    <Preference app:iconSpaceReserved="false" app:key="reset_all" app:summary="Put every setting back to how it was when you installed the app." app:title="Reset all settings" />
-    <Preference app:iconSpaceReserved="false" app:key="changes_open" app:summary="New features, and tips made for you." app:title="What is new" />
-    <Preference app:iconSpaceReserved="false" app:key="about" app:title="About" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="show_welcome" app:title="@string/p_show_welcome_t" />
+    <Preference app:iconSpaceReserved="false" app:key="suggest_radio" app:title="@string/p_suggest_radio_t" />
+    <Preference app:iconSpaceReserved="false" app:key="join_channel" app:title="@string/p_join_channel_t" />
+    <Preference app:iconSpaceReserved="false" app:key="reset_all" app:title="@string/p_reset_all_t" />
+    <Preference app:iconSpaceReserved="false" app:key="about" app:title="@string/p_about_t" />
 </PreferenceScreen>

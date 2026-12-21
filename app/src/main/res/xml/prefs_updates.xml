@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_check" app:title="@string/p_update_check_t" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_auto_download" app:title="@string/p_update_auto_download_t" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="update_wifi_only" app:title="@string/p_update_wifi_only_t" />
+    <Preference app:iconSpaceReserved="false" app:key="update_now" app:title="@string/p_update_now_t" />
+    <Preference app:iconSpaceReserved="false" app:key="update_install" app:title="@string/p_update_install_t" />
+    <Preference app:iconSpaceReserved="false" app:key="changes_open" app:title="@string/p_changes_open_t" />
+</PreferenceScreen>

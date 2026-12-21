@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_idle">چیزی پخش نمی‌شود</string>
+    <string name="channels_heading">کانال‌ها</string>
+    <string name="controls_heading">کنترل‌ها</string>
+    <string name="volume_label">صدا</string>
+    <string name="stop_radio">قطع رادیو</string>
+    <string name="play_radio">پخش رادیو</string>
+    <string name="reconnect">اتصال مجدد</string>
+    <string name="sleep_timer">تایمر خواب</string>
+    <string name="play_link">پخش لینک از کلیپ‌بورد</string>
+    <string name="copy_link">کپی لینک فعلی</string>
+    <string name="settings">تنظیمات</string>
+    <string name="quit">توقف و خروج</string>
+    <string name="app_volume_label">صدای برنامه</string>
+    <string name="previous">قبلی</string>
+    <string name="next">بعدی</string>
+    <string name="share_link">اشتراک لینک فعلی</string>
+    <string name="home_layout_title">چیدمان صفحهٔ اصلی</string>
+    <string name="widget_description">کنترل رادیو: قبلی، پخش یا قطع، بعدی</string>
+</resources>

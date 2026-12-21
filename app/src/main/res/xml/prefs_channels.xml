@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-    <Preference app:iconSpaceReserved="false" app:key="languages_open" app:summary="Choose which languages of radios appear in the list." app:title="Radio languages" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="show_all_languages" app:summary="Ignore the language choice and show every radio." app:title="Show radios of all languages" />
-    <ListPreference app:defaultValue="list" app:entries="@array/sort_entries" app:entryValues="@array/sort_values" app:iconSpaceReserved="false" app:key="channel_sort" app:title="Order of the channels" app:useSimpleSummaryProvider="true" />
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="favorites_first" app:summary="Long-press a channel, or use the TalkBack actions menu." app:title="Show favorite channels first" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="favorites_only" app:summary="Hide the other channels. Ignored while you have no favorites." app:title="Show only favorites" />
-    <Preference app:iconSpaceReserved="false" app:key="sync_now" app:summary="Download the channel list now." app:title="Update the channel list now" />
-    <Preference app:iconSpaceReserved="false" app:key="last_sync" app:title="Last update" />
-    <ListPreference app:defaultValue="start" app:entries="@array/sync_mode_entries" app:entryValues="@array/sync_mode_values" app:iconSpaceReserved="false" app:key="sync_mode" app:title="Automatic update" app:useSimpleSummaryProvider="true" />
-    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="sync_wifi_only" app:summary="Do not update the list over mobile data." app:title="Update only on Wi-Fi" />
-    <Preference app:iconSpaceReserved="false" app:key="reset_channels" app:summary="Delete the downloaded list. It comes back with the next update." app:title="Go back to the built-in channels" />
-    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="history_enabled" app:title="Save my listening history" app:summary="Keeps the last 100 channels on this phone. Backed up only while on." app:defaultValue="false" />
-    <Preference app:iconSpaceReserved="false" app:key="review_open" app:title="Review radio suggestions" app:summary="For the owner: approve radios that people suggested." />
-    <Preference app:iconSpaceReserved="false" app:key="history_open" app:title="Listening history" app:summary="Open the list and play a channel again." />
+    <Preference app:iconSpaceReserved="false" app:key="languages_open" app:title="@string/p_languages_open_t" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="show_all_languages" app:title="@string/p_show_all_languages_t" />
+    <ListPreference app:defaultValue="list" app:entries="@array/sort_entries" app:entryValues="@array/sort_values" app:iconSpaceReserved="false" app:key="channel_sort" app:title="@string/p_channel_sort_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="favorites_first" app:title="@string/p_favorites_first_t" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="favorites_only" app:title="@string/p_favorites_only_t" />
+    <Preference app:iconSpaceReserved="false" app:key="sync_now" app:title="@string/p_sync_now_t" />
+    <Preference app:iconSpaceReserved="false" app:key="last_sync" app:title="@string/p_last_sync_t" />
+    <ListPreference app:defaultValue="start" app:entries="@array/sync_mode_entries" app:entryValues="@array/sync_mode_values" app:iconSpaceReserved="false" app:key="sync_mode" app:title="@string/p_sync_mode_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="sync_wifi_only" app:title="@string/p_sync_wifi_only_t" />
+    <Preference app:iconSpaceReserved="false" app:key="reset_channels" app:title="@string/p_reset_channels_t" />
+    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="history_enabled" app:title="@string/p_history_enabled_t" app:defaultValue="false" />
+    <Preference app:iconSpaceReserved="false" app:key="review_open" app:title="@string/p_review_open_t" />
+    <Preference app:iconSpaceReserved="false" app:key="history_open" app:title="@string/p_history_open_t" />
 </PreferenceScreen>

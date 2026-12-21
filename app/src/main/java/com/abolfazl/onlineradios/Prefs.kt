@@ -96,7 +96,7 @@ object Prefs {
     fun setDefaults(context: Context) {
         for (page in listOf(
             R.xml.prefs_playback, R.xml.prefs_sound, R.xml.prefs_channels, R.xml.prefs_appearance,
-            R.xml.prefs_accessibility, R.xml.prefs_backup, R.xml.prefs_other
+            R.xml.prefs_accessibility, R.xml.prefs_backup, R.xml.prefs_updates, R.xml.prefs_other
         )) {
             PreferenceManager.setDefaultValues(context, page, true)
         }

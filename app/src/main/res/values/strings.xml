@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Online Radios</string>
+    <string name="app_name" translatable="false">Online Radios</string>
     <string name="status_idle">Nothing playing</string>
     <string name="channels_heading">Channels</string>
     <string name="controls_heading">Controls</string>

@@ -6,7 +6,7 @@
         <item>5 seconds</item>
         <item>10 seconds</item>
     </string-array>
-    <string-array name="retry_first_delay_values">
+    <string-array name="retry_first_delay_values" translatable="false">
         <item>1</item>
         <item>3</item>
         <item>5</item>
@@ -19,7 +19,7 @@
         <item>1 minute</item>
         <item>2 minutes</item>
     </string-array>
-    <string-array name="retry_max_delay_values">
+    <string-array name="retry_max_delay_values" translatable="false">
         <item>10</item>
         <item>30</item>
         <item>60</item>
@@ -32,7 +32,7 @@
         <item>20 seconds</item>
         <item>30 seconds</item>
     </string-array>
-    <string-array name="connect_timeout_values">
+    <string-array name="connect_timeout_values" translatable="false">
         <item>5</item>
         <item>10</item>
         <item>20</item>
@@ -44,7 +44,7 @@
         <item>Normal</item>
         <item>Large: steadier on a poor connection</item>
     </string-array>
-    <string-array name="buffer_values">
+    <string-array name="buffer_values" translatable="false">
         <item>low</item>
         <item>normal</item>
         <item>large</item>
@@ -57,7 +57,7 @@
         <item>30 seconds</item>
         <item>1 minute</item>
     </string-array>
-    <string-array name="skip_values">
+    <string-array name="skip_values" translatable="false">
         <item>5</item>
         <item>10</item>
         <item>15</item>
@@ -69,7 +69,7 @@
         <item>By name, A to Z</item>
         <item>Recently played first (needs listening history)</item>
     </string-array>
-    <string-array name="sort_values">
+    <string-array name="sort_values" translatable="false">
         <item>list</item>
         <item>name</item>
         <item>recent</item>
@@ -82,7 +82,7 @@
         <item>Every day</item>
         <item>Every week</item>
     </string-array>
-    <string-array name="sync_mode_values">
+    <string-array name="sync_mode_values" translatable="false">
         <item>off</item>
         <item>start</item>
         <item>6h</item>
@@ -96,7 +96,7 @@
         <item>Light</item>
         <item>Dark</item>
     </string-array>
-    <string-array name="theme_values">
+    <string-array name="theme_values" translatable="false">
         <item>system</item>
         <item>light</item>
         <item>dark</item>
@@ -108,7 +108,7 @@
         <item>Large</item>
         <item>Extra large</item>
     </string-array>
-    <string-array name="text_size_values">
+    <string-array name="text_size_values" translatable="false">
         <item>small</item>
         <item>normal</item>
         <item>large</item>
@@ -125,7 +125,7 @@
         <item>High contrast</item>
         <item>Wallpaper colors (Android 12 and newer)</item>
     </string-array>
-    <string-array name="palette_values">
+    <string-array name="palette_values" translatable="false">
         <item>ocean</item>
         <item>forest</item>
         <item>sunset</item>
@@ -142,7 +142,7 @@
         <item>Soft</item>
         <item>Round</item>
     </string-array>
-    <string-array name="corner_values">
+    <string-array name="corner_values" translatable="false">
         <item>sharp</item>
         <item>soft</item>
         <item>round</item>
@@ -152,7 +152,7 @@
         <item>Filled</item>
         <item>Outlined</item>
     </string-array>
-    <string-array name="button_style_values">
+    <string-array name="button_style_values" translatable="false">
         <item>filled</item>
         <item>outlined</item>
     </string-array>
@@ -162,7 +162,7 @@
         <item>Comfortable</item>
         <item>Spacious: large buttons</item>
     </string-array>
-    <string-array name="density_values">
+    <string-array name="density_values" translatable="false">
         <item>compact</item>
         <item>comfortable</item>
         <item>spacious</item>
@@ -172,7 +172,7 @@
         <item>1 column</item>
         <item>2 columns</item>
     </string-array>
-    <string-array name="columns_values">
+    <string-array name="columns_values" translatable="false">
         <item>1</item>
         <item>2</item>
     </string-array>
@@ -183,7 +183,7 @@
         <item>Stop the radio and quit</item>
         <item>Ask me every time</item>
     </string-array>
-    <string-array name="back_action_values">
+    <string-array name="back_action_values" translatable="false">
         <item>background</item>
         <item>close</item>
         <item>stop</item>
@@ -194,8 +194,18 @@
         <item>Same as the phone media volume</item>
         <item>Separate volume inside the app</item>
     </string-array>
-    <string-array name="volume_mode_values">
+    <string-array name="volume_mode_values" translatable="false">
         <item>system</item>
         <item>app</item>
+    </string-array>
+    <string-array name="app_language_entries">
+        <item>Follow the phone</item>
+        <item>English</item>
+        <item>فارسی</item>
+    </string-array>
+    <string-array name="app_language_values" translatable="false">
+        <item>system</item>
+        <item>en</item>
+        <item>fa</item>
     </string-array>
 </resources>

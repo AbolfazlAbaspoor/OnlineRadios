@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-    <ListPreference app:defaultValue="background" app:entries="@array/back_action_entries" app:entryValues="@array/back_action_values" app:iconSpaceReserved="false" app:key="back_action" app:title="When I press Back" app:useSimpleSummaryProvider="true" />
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="autoplay_last" app:summary="Start the channel you listened to last as soon as the app opens." app:title="Play the last channel when the app opens" />
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="auto_reconnect" app:summary="Try again when the connection drops." app:title="Reconnect automatically" />
-    <ListPreference app:defaultValue="1" app:entries="@array/retry_first_delay_entries" app:entryValues="@array/retry_first_delay_values" app:iconSpaceReserved="false" app:key="retry_first_delay" app:title="First reconnect delay" app:useSimpleSummaryProvider="true" />
-    <ListPreference app:defaultValue="30" app:entries="@array/retry_max_delay_entries" app:entryValues="@array/retry_max_delay_values" app:iconSpaceReserved="false" app:key="retry_max_delay" app:title="Longest wait between attempts" app:useSimpleSummaryProvider="true" />
-    <ListPreference app:defaultValue="10" app:entries="@array/connect_timeout_entries" app:entryValues="@array/connect_timeout_values" app:iconSpaceReserved="false" app:key="connect_timeout" app:title="Connection timeout" app:useSimpleSummaryProvider="true" />
-    <ListPreference app:defaultValue="normal" app:entries="@array/buffer_entries" app:entryValues="@array/buffer_values" app:iconSpaceReserved="false" app:key="buffer_mode" app:title="Buffer size" app:useSimpleSummaryProvider="true" />
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="audio_focus" app:summary="Pause while another app plays sound." app:title="Give way to other apps" />
-    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:summary="Pause when headphones or Bluetooth disconnect." app:title="Pause when headphones are disconnected" />
-    <ListPreference app:defaultValue="10" app:entries="@array/skip_entries" app:entryValues="@array/skip_values" app:iconSpaceReserved="false" app:key="skip_seconds" app:summary="For audio files. Radios on air cannot be moved." app:title="Back and forward step" app:useSimpleSummaryProvider="false" />
-    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="Fade out before the sleep timer stops the radio" app:summary="Lower the volume for ten seconds before stopping." app:defaultValue="true" />
-    <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="Radio alarm clock" app:summary="Wake up to a radio. Any number of alarms, with days and a radio each." />
+    <ListPreference app:defaultValue="background" app:entries="@array/back_action_entries" app:entryValues="@array/back_action_values" app:iconSpaceReserved="false" app:key="back_action" app:title="@string/p_back_action_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="autoplay_last" app:title="@string/p_autoplay_last_t" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="auto_reconnect" app:title="@string/p_auto_reconnect_t" />
+    <ListPreference app:defaultValue="1" app:entries="@array/retry_first_delay_entries" app:entryValues="@array/retry_first_delay_values" app:iconSpaceReserved="false" app:key="retry_first_delay" app:title="@string/p_retry_first_delay_t" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="30" app:entries="@array/retry_max_delay_entries" app:entryValues="@array/retry_max_delay_values" app:iconSpaceReserved="false" app:key="retry_max_delay" app:title="@string/p_retry_max_delay_t" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="10" app:entries="@array/connect_timeout_entries" app:entryValues="@array/connect_timeout_values" app:iconSpaceReserved="false" app:key="connect_timeout" app:title="@string/p_connect_timeout_t" app:useSimpleSummaryProvider="true" />
+    <ListPreference app:defaultValue="normal" app:entries="@array/buffer_entries" app:entryValues="@array/buffer_values" app:iconSpaceReserved="false" app:key="buffer_mode" app:title="@string/p_buffer_mode_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="audio_focus" app:title="@string/p_audio_focus_t" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:title="@string/p_pause_on_noisy_t" />
+    <ListPreference app:defaultValue="10" app:entries="@array/skip_entries" app:entryValues="@array/skip_values" app:iconSpaceReserved="false" app:key="skip_seconds" app:title="@string/p_skip_seconds_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="@string/p_sleep_fade_t" app:defaultValue="true" />
+    <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="@string/p_alarm_open_t" />
 </PreferenceScreen>
