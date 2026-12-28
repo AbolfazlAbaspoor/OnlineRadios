@@ -11,16 +11,17 @@ enum class MoreItem(
 ) {
     SETTINGS("settings", R.string.settings, false, true),
     ACCOUNT("account", R.string.m_more_account, true, true),
-    BACKUP_NOW("backup_now", R.string.m_more_backup_now, true, false),
+    BACKUP_NOW("backup_now", R.string.m_more_backup_now, true, true),
     EQUALIZER("equalizer", R.string.m_more_equalizer, true, true),
-    LANGUAGES("languages", R.string.m_more_languages, true, false),
+    LANGUAGES("languages", R.string.m_more_languages, true, true),
     SONGS("songs", R.string.m_more_songs, true, true),
-    FAV_ORDER("fav_order", R.string.m_more_fav_order, true, false),
+    RECORDINGS("recordings", R.string.r_more_recordings, true, true),
+    FAV_ORDER("fav_order", R.string.m_more_fav_order, true, true),
     MY_LINKS("my_links", R.string.m_my_links, true, true),
     CHANGES("changes", R.string.m_more_changes, true, true),
     ALARM("alarm", R.string.m_more_alarm, true, true),
     HISTORY("history", R.string.m_more_history, true, true),
-    HOME_LAYOUT("home_layout", R.string.m_more_home_layout, true, false),
+    HOME_LAYOUT("home_layout", R.string.m_more_home_layout, true, true),
     SUGGEST("suggest", R.string.m_more_suggest, true, true),
     REVIEW("review", R.string.m_more_review, true, true),
     JOIN("join", R.string.m_more_join, true, true)
@@ -31,15 +32,22 @@ object MoreItems {
     fun visible(context: Context): List<MoreItem> {
         val saved = Prefs.of(context).getString(Prefs.MORE_ITEMS, null)
         val keys = saved?.split(",")?.filter { it.isNotEmpty() }?.toSet()
+        // A shortcut that was added after the user chose their list is shown, until they decide about it.
+        val seen = Prefs.of(context).getString(Prefs.MORE_ITEMS_SEEN, null)?.split(",")?.toSet()
+            ?: MoreItem.values().filter { it.key != "recordings" }.map { it.key }.toSet()
         return MoreItem.values().filter { item ->
             (item != MoreItem.REVIEW || Review.isOwner(context)) &&
-                (!item.canHide || (if (keys == null) item.defaultVisible else item.key in keys))
+                (!item.canHide || (
+                    if (keys == null) item.defaultVisible
+                    else item.key in keys || (item.key !in seen && item.defaultVisible)
+                    ))
         }
     }
 
     fun save(context: Context, shown: Collection<MoreItem>) {
         Prefs.of(context).edit()
             .putString(Prefs.MORE_ITEMS, shown.joinToString(",") { it.key })
+            .putString(Prefs.MORE_ITEMS_SEEN, MoreItem.values().joinToString(",") { it.key })
             .apply()
     }
 }

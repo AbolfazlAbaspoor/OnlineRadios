@@ -78,11 +78,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fileForward: MaterialButton
     private lateinit var filePlay: MaterialButton
     private lateinit var fileSpeed: Spinner
+    private lateinit var recordButton: MaterialButton
+    private var recordLabel = ""
     private var speedSilent = false
     private val ticker = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
             updateFileControls()
+            updateRecordButton()
             ticker.postDelayed(this, 1000)
         }
     }
@@ -379,6 +382,11 @@ class MainActivity : AppCompatActivity() {
         songButton = makeButton(S.t(R.string.m_save_song)) { saveCurrentSong() }
         songButton.visibility = View.GONE
         sectionViews[HomeSection.SONG] = songButton
+
+        // Records the radio that is playing, into a file on this phone
+        recordButton = makeButton(S.t(R.string.r_record)) { toggleRecord() }
+        recordButton.visibility = View.GONE
+        sectionViews[HomeSection.RECORD] = recordButton
 
         // Audio files: back, forward, speed and a position bar
         filePosition = makeText(14f)
@@ -798,6 +806,7 @@ class MainActivity : AppCompatActivity() {
             setStatus(S.t(R.string.m_not_ready))
             return
         }
+        Recorder.stop()
         currentName = name
         currentUrl = url
         val item = MediaItem.Builder()
@@ -813,9 +822,57 @@ class MainActivity : AppCompatActivity() {
         refreshChannelButtons()
     }
 
+    /** The record button shows while a radio is playing, or while a recording is going on. */
+    private fun updateRecordButton() {
+        if (!::recordButton.isInitialized) return
+        val c = controller
+        val recording = Recorder.isRecording()
+        val live = c != null && c.mediaItemCount > 0 && c.isPlaying && currentUrl.startsWith("http") &&
+            !(::fileBox.isInitialized && fileBox.visibility == View.VISIBLE)
+        recordButton.visibility = if (recording || live) View.VISIBLE else View.GONE
+        val label = if (recording) S.t(R.string.r_stop_record, clock(Recorder.elapsedSeconds() * 1000)) else S.t(R.string.r_record)
+        if (label != recordLabel) {
+            recordLabel = label
+            recordButton.text = label
+        }
+    }
+
+    private fun toggleRecord() {
+        if (Recorder.isRecording()) {
+            Recorder.stop()
+            return
+        }
+        if (currentUrl.isEmpty()) return
+        val problem = Recorder.start(this, currentName, currentUrl) { session -> onRecordingFinished(session) }
+        if (problem != 0) {
+            announceRecording(S.t(problem))
+        } else {
+            announceRecording(S.t(R.string.r_started))
+            updateRecordButton()
+        }
+    }
+
+    private fun onRecordingFinished(session: Recorder.Session) {
+        val file = Recorder.fileOf(this, session)
+        val text = when {
+            session.error != 0 && file == null -> S.t(session.error)
+            file == null -> S.t(R.string.r_too_short)
+            session.error != 0 -> S.t(session.error) + " " + S.t(R.string.r_saved, file.nameWithoutExtension.replace('_', ' '))
+            else -> S.t(R.string.r_saved, file.nameWithoutExtension.replace('_', ' '))
+        }
+        announceRecording(text)
+        updateRecordButton()
+    }
+
+    private fun announceRecording(text: String) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        if (prefs.getBoolean(Prefs.REC_ANNOUNCE, true) && ::recordButton.isInitialized) recordButton.announceForAccessibility(text)
+    }
+
     private fun toggleStopPlay() {
         val c = controller ?: return
         if (c.mediaItemCount > 0 && c.playWhenReady) {
+            Recorder.stop()
             c.pause()
             c.stop()
         } else if (currentUrl.isNotEmpty()) {
@@ -972,6 +1029,7 @@ class MainActivity : AppCompatActivity() {
 
     // Stops the radio and closes the app. (Back only hides it; the radio keeps playing.)
     private fun quit() {
+        Recorder.stop()
         controller?.let {
             it.pause()
             it.stop()

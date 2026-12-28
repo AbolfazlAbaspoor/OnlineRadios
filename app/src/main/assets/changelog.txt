@@ -1,3 +1,7 @@
+## 2.11
+- Record the radio you are listening to. Press Record this radio on the main screen. Recordings: More options. Settings, Recording.
+- All versions: open Changes, then All versions. Read what each version changed, and update to it or go back to it, with warnings.
+- Every feature is now shown by default. Hide what you do not need in Home screen layout and Customize More options. {changes}
 ## 2.10
 - More options is now the standard menu at the top right of the main screen.
 - Updates: a screen shows the percent, the size and the time left, and the installer opens by itself when it is done. Move it to the background any time.

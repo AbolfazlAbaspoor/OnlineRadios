@@ -148,6 +148,62 @@ object UpdateManager {
         }
     }
 
+    /** Looks up the release of one version (any version that was published). [done] runs on the main thread. */
+    fun findRelease(version: String, done: (Info?, Boolean) -> Unit) {
+        CloudSync.background {
+            var found: Info? = null
+            var failed = false
+            try {
+                val request = Request.Builder().url("https://api.github.com/repos/AbolfazlAbaspoor/OnlineRadios/releases?per_page=100")
+                    .header("Accept", "application/vnd.github+json").header("User-Agent", "OnlineRadios").get().build()
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        failed = true
+                    } else {
+                        val releases = JSONArray(response.body?.string().orEmpty())
+                        for (i in 0 until releases.length()) {
+                            val o = releases.getJSONObject(i)
+                            if (o.optBoolean("draft")) continue
+                            if (o.optString("tag_name").removePrefix("v") != version) continue
+                            val assets = o.optJSONArray("assets") ?: continue
+                            for (j in 0 until assets.length()) {
+                                val a = assets.getJSONObject(j)
+                                if (a.optString("name").endsWith(".apk")) {
+                                    found = Info(version, a.getString("browser_download_url"), a.optLong("size"), "")
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                failed = true
+            }
+            CloudSync.onMain { done(found, failed) }
+        }
+    }
+
+    /**
+     * Downloads a file to the public Downloads folder, where it stays even when this app is uninstalled.
+     * Used to go back to an older version. Returns the file name, or null when it could not start.
+     */
+    fun startPublicDownload(context: Context, info: Info): String? {
+        val app = context.applicationContext
+        val name = "OnlineRadios-${info.version}.apk"
+        return try {
+            val manager = app.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val request = DownloadManager.Request(Uri.parse(info.url))
+                .setTitle(S.t(R.string.up_app_version, info.version))
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(!Prefs.of(app).getBoolean(Prefs.UPDATE_WIFI_ONLY, false))
+                .setDestinationInExternalPublicDirectory(Environment.DIRECTORY_DOWNLOADS, name)
+            manager.enqueue(request)
+            name
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** A newer version found by the last check: its number and what is new in it. Null when there is none. */
     fun waitingNotes(context: Context): Pair<String, String>? {
         val st = state(context)

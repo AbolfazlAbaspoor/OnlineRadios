@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference app:iconSpaceReserved="false" app:key="rec_open" app:title="@string/p_rec_open_t" />
+    <ListPreference app:defaultValue="120" app:entries="@array/rec_max_entries" app:entryValues="@array/rec_max_values" app:iconSpaceReserved="false" app:key="rec_max_minutes" app:title="@string/p_rec_max_minutes_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="rec_wifi_only" app:title="@string/p_rec_wifi_only_t" />
+    <ListPreference app:defaultValue="0" app:entries="@array/rec_keep_entries" app:entryValues="@array/rec_keep_values" app:iconSpaceReserved="false" app:key="rec_keep_days" app:title="@string/p_rec_keep_days_t" app:useSimpleSummaryProvider="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="rec_announce" app:title="@string/p_rec_announce_t" />
+</PreferenceScreen>

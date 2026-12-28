@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_sec_record">Record button</string>
+    <string name="r_more_recordings">Recordings</string>
+    <string name="r_record">Record this radio</string>
+    <string name="r_stop_record">Stop recording (%1$s)</string>
+    <string name="r_started">Recording started.</string>
+    <string name="r_saved">Recording saved: %1$s</string>
+    <string name="r_too_short">Nothing was recorded.</string>
+    <string name="r_err_hls">This radio cannot be recorded. It uses a stream made of many small pieces.</string>
+    <string name="r_err_wifi">Recording is set to Wi-Fi only.</string>
+    <string name="r_err_connect">Could not connect to the radio to record it.</string>
+    <string name="r_err_space">Recording stopped: the phone is almost out of space.</string>
+    <string name="r_limit">Recording stopped: the time limit was reached.</string>
+    <string name="r_title">Recordings</string>
+    <string name="r_empty">No recordings yet. Play a radio and press Record this radio.</string>
+    <string name="r_item">%1$s, %2$s MB, %3$s</string>
+    <string name="r_play">Play</string>
+    <string name="r_share">Share</string>
+    <string name="r_rename">Rename</string>
+    <string name="r_delete">Delete</string>
+    <string name="r_rename_hint">New name</string>
+    <string name="r_rename_exists">A recording with this name already exists.</string>
+    <string name="r_delete_confirm">Delete \"%1$s\"?</string>
+    <string name="r_deleted">Deleted.</string>
+    <string name="r_delete_all">Delete all recordings</string>
+    <string name="r_delete_all_confirm">Delete all %1$d recordings? This cannot be undone.</string>
+    <string name="r_total">%1$d recordings, %2$s MB</string>
+    <string name="r_share_failed">Could not share the file.</string>
+</resources>

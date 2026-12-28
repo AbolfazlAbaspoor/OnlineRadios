@@ -10,10 +10,11 @@ enum class HomeSection(
     val defaultVisible: Boolean
 ) {
     STATUS("status", R.string.m_sec_status, true, true),
-    SEARCH("search", R.string.m_sec_search, true, false),
+    SEARCH("search", R.string.m_sec_search, true, true),
     CHANNELS("channels", R.string.m_sec_channels, true, true),
     PLAYBACK("playback", R.string.m_sec_playback, true, true),
     SONG("song", R.string.m_sec_song, true, true),
+    RECORD("record", R.string.r_sec_record, true, true),
     FILE("file", R.string.m_sec_file, true, true),
     VOLUME("volume", R.string.volume_label, true, true),
     SLEEP("sleep", R.string.sleep_timer, true, true),

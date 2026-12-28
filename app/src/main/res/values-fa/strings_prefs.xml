@@ -139,4 +139,16 @@
     <string name="p_update_background_d">خاموش: یک صفحه درصد و زمان باقی‌مانده را نشان می‌دهد و بعد از دانلود صفحهٔ نصب باز می‌شود. روشن: فقط اعلان خود اندروید پیشرفت را نشان می‌دهد.</string>
     <string name="p_update_progress_t">نمایش پیشرفت دانلود</string>
     <string name="p_update_progress_d">صفحهٔ دانلود را باز می‌کند. از آنجا می‌توانی دانلود را به پس‌زمینه ببری.</string>
+    <string name="p_page_recording_t">ضبط</string>
+    <string name="p_page_recording_d">محدودیت زمان، فقط وای‌فای، پاک‌سازی خودکار و فهرست ضبط‌ها.</string>
+    <string name="p_rec_open_t">ضبط‌ها</string>
+    <string name="p_rec_open_d">فهرست را باز می‌کند: پخش، اشتراک‌گذاری، تغییر نام و حذف.</string>
+    <string name="p_rec_max_minutes_t">بیشترین طول ضبط</string>
+    <string name="p_rec_max_minutes_d">ضبط بعد از این مدت خودش تمام می‌شود.</string>
+    <string name="p_rec_wifi_only_t">ضبط فقط با وای‌فای</string>
+    <string name="p_rec_wifi_only_d">با اینترنت همراه ضبط نمی‌شود.</string>
+    <string name="p_rec_keep_days_t">حذف ضبط‌های قدیمی</string>
+    <string name="p_rec_keep_days_d">ضبط‌های قدیمی‌تر از این مدت خودکار حذف می‌شوند.</string>
+    <string name="p_rec_announce_t">اعلام ضبط</string>
+    <string name="p_rec_announce_d">TalkBack شروع و ذخیره شدن ضبط را می‌گوید.</string>
 </resources>

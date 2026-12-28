@@ -97,6 +97,7 @@ class MoreActivity : AppCompatActivity() {
                 MoreItem.EQUALIZER -> activity.startActivity(Intent(activity, EqualizerActivity::class.java))
                 MoreItem.LANGUAGES -> LanguageDialog.show(activity, false)
                 MoreItem.SONGS -> activity.startActivity(Intent(activity, SongsActivity::class.java))
+                MoreItem.RECORDINGS -> activity.startActivity(Intent(activity, RecordingsActivity::class.java))
                 MoreItem.FAV_ORDER -> activity.startActivity(Intent(activity, FavoritesOrderActivity::class.java))
                 MoreItem.MY_LINKS -> activity.startActivity(Intent(activity, MyLinksActivity::class.java))
                 MoreItem.CHANGES -> activity.startActivity(Intent(activity, ChangesActivity::class.java))

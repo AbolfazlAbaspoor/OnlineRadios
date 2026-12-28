@@ -139,4 +139,16 @@
     <string name="p_update_background_d">Off: a screen shows the percent and the time left, and the installer opens when it is done. On: only Android\'s own notification shows it.</string>
     <string name="p_update_progress_t">Show the download progress</string>
     <string name="p_update_progress_d">Open the download screen. You can move the download to the background there.</string>
+    <string name="p_page_recording_t">Recording</string>
+    <string name="p_page_recording_d">Time limit, Wi-Fi only, automatic cleanup and the list of recordings.</string>
+    <string name="p_rec_open_t">Recordings</string>
+    <string name="p_rec_open_d">Open the list: play, share, rename, delete.</string>
+    <string name="p_rec_max_minutes_t">Longest recording</string>
+    <string name="p_rec_max_minutes_d">A recording stops by itself after this time.</string>
+    <string name="p_rec_wifi_only_t">Record only on Wi-Fi</string>
+    <string name="p_rec_wifi_only_d">Do not record over mobile data.</string>
+    <string name="p_rec_keep_days_t">Delete old recordings</string>
+    <string name="p_rec_keep_days_d">Recordings older than this are deleted by themselves.</string>
+    <string name="p_rec_announce_t">Announce recording</string>
+    <string name="p_rec_announce_d">TalkBack says when a recording starts and when it is saved.</string>
 </resources>

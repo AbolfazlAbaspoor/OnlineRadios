@@ -18,6 +18,9 @@
     <Preference app:iconSpaceReserved="false" app:key="page_backup" app:title="@string/p_page_backup_t" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
         <extra android:name="page" android:value="backup" />
     </Preference>
+    <Preference app:iconSpaceReserved="false" app:key="page_recording" app:title="@string/p_page_recording_t" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
+        <extra android:name="page" android:value="recording" />
+    </Preference>
     <Preference app:iconSpaceReserved="false" app:key="page_updates" app:title="@string/p_page_updates_t" app:fragment="com.abolfazl.onlineradios.SettingsPageFragment">
         <extra android:name="page" android:value="updates" />
     </Preference>

@@ -61,6 +61,11 @@ object Prefs {
     const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
+    const val REC_MAX_MINUTES = "rec_max_minutes"
+    const val REC_WIFI_ONLY = "rec_wifi_only"
+    const val REC_KEEP_DAYS = "rec_keep_days"
+    const val REC_ANNOUNCE = "rec_announce"
+    const val MORE_ITEMS_SEEN = "more_items_seen"   // shortcuts the user has already been offered
     const val UPDATE_BACKGROUND = "update_background"   // download updates in the background (no progress screen)
     const val MORE_ITEMS = "more_items"        // shortcuts shown in More options ("" = defaults)
     const val HISTORY_ENABLED = "history_enabled"
@@ -97,7 +102,7 @@ object Prefs {
     fun setDefaults(context: Context) {
         for (page in listOf(
             R.xml.prefs_playback, R.xml.prefs_sound, R.xml.prefs_channels, R.xml.prefs_appearance,
-            R.xml.prefs_accessibility, R.xml.prefs_backup, R.xml.prefs_updates, R.xml.prefs_other
+            R.xml.prefs_accessibility, R.xml.prefs_backup, R.xml.prefs_recording, R.xml.prefs_updates, R.xml.prefs_other
         )) {
             PreferenceManager.setDefaultValues(context, page, true)
         }

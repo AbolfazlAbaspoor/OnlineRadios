@@ -115,6 +115,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             click("update_install") { UpdateManager.install(host) }
         }
         click("changes_open") { startActivity(Intent(requireContext(), ChangesActivity::class.java)) }
+        click("rec_open") { startActivity(Intent(requireContext(), RecordingsActivity::class.java)) }
         click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }

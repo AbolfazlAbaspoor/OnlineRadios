@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -89,6 +90,16 @@
             android:label="Order of favorites"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".RecordingsActivity"
+            android:exported="false"
+            android:label="Recordings"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".VersionsActivity"
+            android:exported="false"
+            android:label="All versions"
+            android:parentActivityName=".MainActivity" />
         <activity
             android:name=".MyLinksActivity"
             android:exported="false"

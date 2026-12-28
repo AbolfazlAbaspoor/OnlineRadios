@@ -111,6 +111,7 @@ class ChangesActivity : AppCompatActivity() {
                 else container.addView(line(item.text), params())
             }
         }
+        container.addView(button(S.t(R.string.v_open)) { startActivity(android.content.Intent(this, VersionsActivity::class.java)) }, params())
         container.addView(
             button(if (showAll) S.t(R.string.up_wn_less) else S.t(R.string.up_wn_all)) {
                 showAll = !showAll
