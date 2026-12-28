@@ -16,6 +16,7 @@ class RadioApp : Application() {
         applyTheme(this)
         applyLanguage(this)
         SyncScheduler.apply(this)
+        UpdateScheduler.apply(this)
         AlarmScheduler.scheduleAll(this)
         // Notices when a setting that goes into the backup changes (for automatic cloud sync).
         Prefs.of(this).registerOnSharedPreferenceChangeListener(CloudSync.dirtyListener)

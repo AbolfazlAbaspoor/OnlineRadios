@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="u2_progress_title">در حال دانلود نسخهٔ %1$s</string>
+    <string name="u2_progress_text">%1$d٪ · %2$s از %3$s مگابایت · %4$s</string>
+    <string name="u2_starting">در حال شروع دانلود...</string>
+    <string name="u2_calculating">در حال محاسبهٔ زمان باقی‌مانده</string>
+    <string name="u2_left_seconds">حدود %1$d ثانیه باقی مانده</string>
+    <string name="u2_left_minutes">حدود %1$d دقیقه باقی مانده</string>
+    <string name="u2_waiting_wifi">در انتظار وای‌فای</string>
+    <string name="u2_waiting">در انتظار اتصال اینترنت</string>
+    <string name="u2_to_background">انتقال به پس‌زمینه</string>
+    <string name="u2_cancel_dl">لغو دانلود</string>
+    <string name="u2_dl_cancelled">دانلود لغو شد.</string>
+    <string name="u2_dl_error">دانلود شکست خورد. از تنظیمات، به‌روزرسانی و اخبار دوباره امتحان کن.</string>
+    <string name="u2_announce">%1$d درصد</string>
+    <string name="u2_progress_cd">پیشرفت دانلود</string>
+    <string name="u2_no_download">الان چیزی در حال دانلود نیست.</string>
+    <string name="u2_notif_new_title">نسخهٔ %1$s آماده است</string>
+    <string name="u2_notif_new_text">برنامه را باز کن تا تغییرات را ببینی و دانلودش کنی.</string>
+</resources>

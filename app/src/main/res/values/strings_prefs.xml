@@ -135,4 +135,8 @@
     <string name="pref_updating">Updating...</string>
     <string name="desc_action">Description</string>
     <string name="ok">OK</string>
+    <string name="p_update_background_t">Download updates in the background</string>
+    <string name="p_update_background_d">Off: a screen shows the percent and the time left, and the installer opens when it is done. On: only Android\'s own notification shows it.</string>
+    <string name="p_update_progress_t">Show the download progress</string>
+    <string name="p_update_progress_d">Open the download screen. You can move the download to the background there.</string>
 </resources>

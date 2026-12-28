@@ -135,4 +135,8 @@
     <string name="pref_updating">در حال به‌روزرسانی...</string>
     <string name="desc_action">توضیح</string>
     <string name="ok">باشه</string>
+    <string name="p_update_background_t">دانلود نسخهٔ جدید در پس‌زمینه</string>
+    <string name="p_update_background_d">خاموش: یک صفحه درصد و زمان باقی‌مانده را نشان می‌دهد و بعد از دانلود صفحهٔ نصب باز می‌شود. روشن: فقط اعلان خود اندروید پیشرفت را نشان می‌دهد.</string>
+    <string name="p_update_progress_t">نمایش پیشرفت دانلود</string>
+    <string name="p_update_progress_d">صفحهٔ دانلود را باز می‌کند. از آنجا می‌توانی دانلود را به پس‌زمینه ببری.</string>
 </resources>

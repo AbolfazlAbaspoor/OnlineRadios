@@ -109,6 +109,8 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         click("review_open") { startActivity(Intent(requireContext(), ReviewActivity::class.java)) }
         (activity as? androidx.appcompat.app.AppCompatActivity)?.let { host ->
             findPreference<Preference>("update_install")?.isVisible = UpdateManager.readyFile(host) != null
+            findPreference<Preference>("update_progress")?.isVisible = UpdateManager.isDownloading(host)
+            click("update_progress") { UpdateManager.showProgress(host) }
             click("update_now") { UpdateManager.check(host, manual = true) }
             click("update_install") { UpdateManager.install(host) }
         }

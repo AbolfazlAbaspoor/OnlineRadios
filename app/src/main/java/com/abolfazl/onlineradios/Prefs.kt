@@ -61,6 +61,7 @@ object Prefs {
     const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
+    const val UPDATE_BACKGROUND = "update_background"   // download updates in the background (no progress screen)
     const val MORE_ITEMS = "more_items"        // shortcuts shown in More options ("" = defaults)
     const val HISTORY_ENABLED = "history_enabled"
     const val SKIP_SECONDS = "skip_seconds"      // step of back and forward for files

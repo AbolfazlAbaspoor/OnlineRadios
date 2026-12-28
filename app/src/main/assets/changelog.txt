@@ -1,3 +1,8 @@
+## 2.10
+- More options is now the standard menu at the top right of the main screen.
+- Updates: a screen shows the percent, the size and the time left, and the installer opens by itself when it is done. Move it to the background any time.
+- New versions are found within a minute while the app is open, and about every 15 minutes while it is closed. Failures say nothing.
+- Settings, Updates and news: download in the background, and show the download progress.
 ## 2.9
 - Every text in the app is now in Persian too. Choose the language in Settings, Appearance and language.
 - GitHub sign-in is steadier: a short network loss no longer ends it, and there is a Check now button.

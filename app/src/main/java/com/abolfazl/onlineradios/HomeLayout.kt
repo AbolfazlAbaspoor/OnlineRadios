@@ -44,6 +44,8 @@ object HomeLayout {
                 items.add(HomeItem(section, section.defaultVisible))
             }
         }
+        // More options is now the menu at the top of the screen, no longer a part of the main screen.
+        items.removeAll { it.section == HomeSection.MORE }
         return items
     }
 

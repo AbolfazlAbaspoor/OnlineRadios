@@ -178,6 +178,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        UpdateManager.visible = java.lang.ref.WeakReference(this)
+        UpdateManager.startWatching(this)
         ticker.post(tick)
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         val future = MediaController.Builder(this, token).buildAsync()
@@ -214,6 +216,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        invalidateOptionsMenu()
         if (ThemeManager.signature(this) != appliedLook) {
             // The look was changed in Settings: build the screen again.
             recreate()
@@ -228,6 +231,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        UpdateManager.stopWatching(this)
+        if (UpdateManager.visible?.get() === this) UpdateManager.visible = null
         ticker.removeCallbacks(tick)
         CloudSync.scheduleAutoPush(this)
         controller?.removeListener(playerListener)
@@ -425,7 +430,6 @@ class MainActivity : AppCompatActivity() {
         )
 
         // Settings and quit
-        sectionViews[HomeSection.MORE] = makeButton(S.t(R.string.m_more_options)) { openMore() }
         sectionViews[HomeSection.QUIT] = makeButton(getString(R.string.quit)) { quit() }
     }
 
@@ -445,8 +449,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openMore() {
-        startActivity(Intent(this, MoreActivity::class.java))
+    // The standard menu at the top right ("More options"), with the shortcuts the user chose.
+    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+        menu.clear()
+        for ((index, item) in MoreItems.visible(this).withIndex()) {
+            menu.add(0, 100 + item.ordinal, index, S.t(item.titleRes))
+        }
+        menu.add(0, MENU_CUSTOMIZE, 999, S.t(R.string.m_customize_list))
+        return true
+    }
+
+    override fun onOptionsItemSelected(menuItem: android.view.MenuItem): Boolean {
+        if (menuItem.itemId == MENU_CUSTOMIZE) {
+            MoreActivity.showCustomizeDialog(this) { invalidateOptionsMenu() }
+            return true
+        }
+        val item = MoreItem.values().firstOrNull { 100 + it.ordinal == menuItem.itemId }
+        if (item != null) {
+            MoreActivity.perform(this, item)
+            return true
+        }
+        return super.onOptionsItemSelected(menuItem)
     }
 
     private fun openSettings() {
@@ -965,8 +988,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         val FILE_SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
-        private const val MENU_SETTINGS = 1
-        private const val MENU_MORE = 2
+        private const val MENU_CUSTOMIZE = 99
         const val EXTRA_PLAY_NAME = "play_name"
         const val EXTRA_PLAY_URL = "play_url"
         const val CHANNEL_HANDLE = "@abolfazl_abaspoor2007"

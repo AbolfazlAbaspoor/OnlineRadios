@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="u2_progress_title">Downloading version %1$s</string>
+    <string name="u2_progress_text">%1$d%% · %2$s of %3$s MB · %4$s</string>
+    <string name="u2_starting">Starting the download...</string>
+    <string name="u2_calculating">calculating the time left</string>
+    <string name="u2_left_seconds">about %1$d seconds left</string>
+    <string name="u2_left_minutes">about %1$d minutes left</string>
+    <string name="u2_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="u2_waiting">Waiting for the connection</string>
+    <string name="u2_to_background">Move to background</string>
+    <string name="u2_cancel_dl">Cancel the download</string>
+    <string name="u2_dl_cancelled">Download cancelled.</string>
+    <string name="u2_dl_error">The download failed. Try again from Settings, Updates and news.</string>
+    <string name="u2_announce">%1$d percent</string>
+    <string name="u2_progress_cd">Download progress</string>
+    <string name="u2_no_download">No update is being downloaded.</string>
+    <string name="u2_notif_new_title">Version %1$s is available</string>
+    <string name="u2_notif_new_text">Open the app to see what is new and download it.</string>
+</resources>

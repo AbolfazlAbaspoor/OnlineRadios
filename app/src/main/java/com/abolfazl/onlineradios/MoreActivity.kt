@@ -53,7 +53,7 @@ class MoreActivity : AppCompatActivity() {
         container.addView(heading)
 
         for (item in MoreItems.visible(this)) {
-            container.addView(button(S.t(item.titleRes)) { perform(item) }, params())
+            container.addView(button(S.t(item.titleRes)) { perform(this, item) }, params())
         }
         container.addView(button(S.t(R.string.m_customize_list)) { customize() }, params(dp(24)))
 
@@ -83,35 +83,36 @@ class MoreActivity : AppCompatActivity() {
         }
     }
 
-    private fun perform(item: MoreItem) {
-        when (item) {
-            MoreItem.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
-            MoreItem.ACCOUNT -> startActivity(Intent(this, AccountActivity::class.java))
-            MoreItem.BACKUP_NOW ->
-                startActivity(Intent(this, AccountActivity::class.java).putExtra(AccountActivity.EXTRA_ACTION, "backup"))
-            MoreItem.EQUALIZER -> startActivity(Intent(this, EqualizerActivity::class.java))
-            MoreItem.LANGUAGES -> LanguageDialog.show(this, false)
-            MoreItem.SONGS -> startActivity(Intent(this, SongsActivity::class.java))
-            MoreItem.FAV_ORDER -> startActivity(Intent(this, FavoritesOrderActivity::class.java))
-            MoreItem.MY_LINKS -> startActivity(Intent(this, MyLinksActivity::class.java))
-            MoreItem.CHANGES -> startActivity(Intent(this, ChangesActivity::class.java))
-            MoreItem.REVIEW -> startActivity(Intent(this, ReviewActivity::class.java))
-            MoreItem.ALARM -> startActivity(Intent(this, AlarmActivity::class.java))
-            MoreItem.HISTORY -> startActivity(Intent(this, HistoryActivity::class.java))
-            MoreItem.HOME_LAYOUT -> startActivity(Intent(this, HomeLayoutActivity::class.java))
-            MoreItem.SUGGEST -> SuggestDialog.show(this)
-            MoreItem.JOIN -> try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
-            } catch (e: Exception) {
-                Toast.makeText(this, S.t(R.string.m_link_open_failed), Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
     /** Tick the shortcuts you want. Settings is not in the list because it always stays. */
     private fun customize() = showCustomizeDialog(this) { recreate() }
 
     companion object {
+        /** Does what a More options entry says. Used by the menu at the top of the main screen. */
+        fun perform(activity: AppCompatActivity, item: MoreItem) {
+            when (item) {
+                MoreItem.SETTINGS -> activity.startActivity(Intent(activity, SettingsActivity::class.java))
+                MoreItem.ACCOUNT -> activity.startActivity(Intent(activity, AccountActivity::class.java))
+                MoreItem.BACKUP_NOW ->
+                    activity.startActivity(Intent(activity, AccountActivity::class.java).putExtra(AccountActivity.EXTRA_ACTION, "backup"))
+                MoreItem.EQUALIZER -> activity.startActivity(Intent(activity, EqualizerActivity::class.java))
+                MoreItem.LANGUAGES -> LanguageDialog.show(activity, false)
+                MoreItem.SONGS -> activity.startActivity(Intent(activity, SongsActivity::class.java))
+                MoreItem.FAV_ORDER -> activity.startActivity(Intent(activity, FavoritesOrderActivity::class.java))
+                MoreItem.MY_LINKS -> activity.startActivity(Intent(activity, MyLinksActivity::class.java))
+                MoreItem.CHANGES -> activity.startActivity(Intent(activity, ChangesActivity::class.java))
+                MoreItem.REVIEW -> activity.startActivity(Intent(activity, ReviewActivity::class.java))
+                MoreItem.ALARM -> activity.startActivity(Intent(activity, AlarmActivity::class.java))
+                MoreItem.HISTORY -> activity.startActivity(Intent(activity, HistoryActivity::class.java))
+                MoreItem.HOME_LAYOUT -> activity.startActivity(Intent(activity, HomeLayoutActivity::class.java))
+                MoreItem.SUGGEST -> SuggestDialog.show(activity)
+                MoreItem.JOIN -> try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
+                } catch (e: Exception) {
+                    Toast.makeText(activity, S.t(R.string.m_link_open_failed), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
         fun showCustomizeDialog(context: android.content.Context, onSaved: () -> Unit) {
             val optional = MoreItem.values().filter { it.canHide && (it != MoreItem.REVIEW || Review.isOwner(context)) }
             val shown = MoreItems.visible(context).toSet()
