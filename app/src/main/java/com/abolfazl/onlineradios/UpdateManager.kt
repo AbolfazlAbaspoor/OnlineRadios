@@ -196,7 +196,7 @@ object UpdateManager {
                 .setMimeType("application/vnd.android.package-archive")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setAllowedOverMetered(!Prefs.of(app).getBoolean(Prefs.UPDATE_WIFI_ONLY, false))
-                .setDestinationInExternalPublicDirectory(Environment.DIRECTORY_DOWNLOADS, name)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
             manager.enqueue(request)
             name
         } catch (e: Exception) {
