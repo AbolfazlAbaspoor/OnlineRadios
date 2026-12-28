@@ -99,7 +99,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Could not open the link", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), S.t(R.string.up_link_failed), Toast.LENGTH_LONG).show()
             }
         }
         click("home_layout_open") { startActivity(Intent(requireContext(), HomeLayoutActivity::class.java)) }
@@ -126,7 +126,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         } catch (e: Exception) {
             ""
         }
-        findPreference<Preference>("about")?.summary = "Online Radios $version"
+        findPreference<Preference>("about")?.summary = S.t(R.string.up_app_version, version)
         updateLastSync()
     }
 
@@ -185,9 +185,9 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             context.contentResolver.openOutputStream(uri)?.use {
                 it.write(BackupData.collect(context).toByteArray(Charsets.UTF_8))
             }
-            Toast.makeText(context, "Settings exported", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_exported), Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
-            Toast.makeText(context, "Could not export: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_export_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -196,42 +196,42 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         val parsed = try {
             val text = context.contentResolver.openInputStream(uri)?.use {
                 it.readBytes().toString(Charsets.UTF_8)
-            } ?: throw IllegalStateException("empty file")
+            } ?: throw IllegalStateException(S.t(R.string.up_empty_file))
             BackupData.parse(text)
         } catch (e: Exception) {
-            Toast.makeText(context, "Could not import: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_import_failed, e.message), Toast.LENGTH_LONG).show()
             return
         }
         AlertDialog.Builder(context)
-            .setTitle("Replace your settings?")
-            .setMessage("The settings, favorites and layout in this file will replace the ones on this phone.")
-            .setPositiveButton("Replace") { _, _ ->
+            .setTitle(S.t(R.string.up_import_title))
+            .setMessage(S.t(R.string.up_import_msg))
+            .setPositiveButton(S.t(R.string.up_replace)) { _, _ ->
                 val count = BackupData.apply(context, parsed)
-                Toast.makeText(context, "Imported $count settings", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, S.t(R.string.up_imported, count), Toast.LENGTH_LONG).show()
                 requireActivity().recreate()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun confirmResetChannels() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Go back to the built-in channels?")
-            .setMessage("The downloaded channel list will be deleted. Update it again to get the full list.")
-            .setPositiveButton("Delete it") { _, _ ->
+            .setTitle(S.t(R.string.up_reset_ch_title))
+            .setMessage(S.t(R.string.up_reset_ch_msg))
+            .setPositiveButton(S.t(R.string.up_delete_it)) { _, _ ->
                 ChannelStore.resetRemote(requireContext())
                 updateLastSync()
-                Toast.makeText(requireContext(), "Using the built-in channels", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), S.t(R.string.up_using_builtin), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun confirmResetAll() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Reset all settings?")
-            .setMessage("Every setting, your favorites and your history go back to the start. Your cloud account stays signed in.")
-            .setPositiveButton("Reset") { _, _ ->
+            .setTitle(S.t(R.string.up_reset_all_title))
+            .setMessage(S.t(R.string.up_reset_all_msg))
+            .setPositiveButton(S.t(R.string.up_reset)) { _, _ ->
                 val context = requireContext()
                 val prefs = Prefs.of(context)
                 val editor = prefs.edit()
@@ -244,7 +244,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
                 SyncScheduler.apply(context)
                 requireActivity().recreate()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 }

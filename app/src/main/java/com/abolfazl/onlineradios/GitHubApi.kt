@@ -58,9 +58,9 @@ object GitHubApi {
             val o = JSONObject(body)
             o.optString("error_description").ifEmpty { o.optString("message") }
                 .ifEmpty { o.optString("error") }
-                .ifEmpty { "GitHub answered with code $code" }
+                .ifEmpty { S.t(R.string.ac_err_github_code, code) }
         } catch (e: Exception) {
-            "GitHub answered with code $code"
+            S.t(R.string.ac_err_github_code, code)
         }
 
     private fun postForm(url: String, fields: Map<String, String>): Pair<Int, String> {
@@ -121,16 +121,16 @@ object GitHubApi {
         val o = try {
             JSONObject(body)
         } catch (e: Exception) {
-            return Poll.Failed("GitHub answered with code $code")
+            return Poll.Failed(S.t(R.string.ac_err_github_code, code))
         }
         if (o.has("access_token")) return Poll.Done(tokensFrom(o))
         return when (o.optString("error")) {
             "authorization_pending" -> Poll.Pending
             "slow_down" -> Poll.SlowDown(o.optInt("interval", 10))
-            "expired_token" -> Poll.Failed("The code expired. Start the sign-in again.")
-            "access_denied" -> Poll.Failed("The sign-in was cancelled on GitHub.")
+            "expired_token" -> Poll.Failed(S.t(R.string.ac_code_expired))
+            "access_denied" -> Poll.Failed(S.t(R.string.ac_err_cancelled_github))
             "device_flow_disabled" ->
-                Poll.Failed("Device sign-in is not switched on for this app's GitHub App. The owner must enable it.")
+                Poll.Failed(S.t(R.string.ac_err_device_flow))
             else -> Poll.Failed(errorText(body, code))
         }
     }
@@ -145,18 +145,18 @@ object GitHubApi {
             mapOf("client_id" to clientId, "grant_type" to "refresh_token", "refresh_token" to refreshToken)
         )
         // Server trouble or a rate limit says nothing about the token: it must be kept and tried again later.
-        if (code >= 500 || code == 429) throw ApiException(code, "GitHub is busy right now (code $code)")
+        if (code >= 500 || code == 429) throw ApiException(code, S.t(R.string.ac_err_busy, code))
         val o = try {
             JSONObject(body)
         } catch (e: Exception) {
-            throw ApiException(if (code in 200..299) 502 else code, "GitHub answered with code $code")
+            throw ApiException(if (code in 200..299) 502 else code, S.t(R.string.ac_err_github_code, code))
         }
         if (!o.has("access_token")) {
             val error = o.optString("error")
             // Only these answers mean the refresh token itself is dead.
             val dead = error in setOf("bad_refresh_token", "invalid_grant", "unauthorized_client", "incorrect_client_credentials")
             if (dead) throw ApiException(401, errorText(body, code))
-            throw ApiException(if (code == 403) 429 else 503, "GitHub could not renew the sign-in now (" + error.ifEmpty { "code $code" } + ")")
+            throw ApiException(if (code == 403) 429 else 503, S.t(R.string.ac_err_renew, error.ifEmpty { S.t(R.string.ac_code_n, code) }))
         }
         return tokensFrom(o)
     }
@@ -267,7 +267,7 @@ object GitHubApi {
             val (c2, raw) = send(
                 Request.Builder().url(file.getString("raw_url")).header("User-Agent", "OnlineRadios").get().build()
             )
-            if (c2 != 200) throw ApiException(c2, "GitHub answered with code $c2")
+            if (c2 != 200) throw ApiException(c2, S.t(R.string.ac_err_github_code, c2))
             return raw
         }
         return file.optString("content")

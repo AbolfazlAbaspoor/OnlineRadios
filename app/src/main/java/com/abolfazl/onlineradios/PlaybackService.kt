@@ -341,7 +341,7 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         val result = super.onStartCommand(intent, flags, startId)
         if (intent?.action == ACTION_ALARM_PLAY) {
             val url = intent.getStringExtra(EXTRA_URL)
-            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { "Radio" }
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { S.t(R.string.pl_default_radio) }
             if (url != null) {
                 startAlarmPlayback(name, url)
                 val minutes = intent.getIntExtra(EXTRA_STOP_AFTER, 0)
@@ -401,11 +401,11 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         startAlarmPlayback(target.name, target.url, "Online Radios")
     }
 
-    private fun startAlarmPlayback(name: String, url: String, title: String = "Radio alarm") {
+    private fun startAlarmPlayback(name: String, url: String, title: String = S.t(R.string.pl_alarm_notif)) {
         val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
-                android.app.NotificationChannel(ALARM_CHANNEL, "Radio alarm", android.app.NotificationManager.IMPORTANCE_HIGH)
+                android.app.NotificationChannel(ALARM_CHANNEL, S.t(R.string.pl_alarm_notif), android.app.NotificationManager.IMPORTANCE_HIGH)
             )
         }
         val open = PendingIntent.getActivity(
@@ -519,7 +519,7 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             params: MediaLibraryService.LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             val list: List<MediaItem> = when (parentId) {
-                ROOT_ID -> listOf(folder(FAVORITES_ID, "Favorites"), folder(ALL_ID, "All radios"))
+                ROOT_ID -> listOf(folder(FAVORITES_ID, S.t(R.string.pl_folder_favorites)), folder(ALL_ID, S.t(R.string.pl_folder_all)))
                 FAVORITES_ID -> {
                     val favorites = prefs.getStringSet(Prefs.FAVORITES, emptySet()) ?: emptySet()
                     widgetChannels().filter { it.url in favorites }.map { radioItem(it) }

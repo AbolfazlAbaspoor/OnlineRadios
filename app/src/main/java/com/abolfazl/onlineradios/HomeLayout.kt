@@ -5,21 +5,21 @@ import android.content.Context
 /** The parts of the main screen. The order of this list is the default order. */
 enum class HomeSection(
     val key: String,
-    val title: String,
+    val titleRes: Int,  // string resource of the text shown; shown with S.t(titleRes)
     val canHide: Boolean,
     val defaultVisible: Boolean
 ) {
-    STATUS("status", "Status and song title", true, true),
-    SEARCH("search", "Channel search box", true, false),
-    CHANNELS("channels", "Channel list", true, true),
-    PLAYBACK("playback", "Previous, stop or play, next, and reconnect", true, true),
-    SONG("song", "Save this song (shows when a song title is known)", true, true),
-    FILE("file", "Back, forward and speed (only for audio files)", true, true),
-    VOLUME("volume", "Volume", true, true),
-    SLEEP("sleep", "Sleep timer", true, true),
-    LINKS("links", "My links, copy and share", true, true),
-    MORE("more", "More options button (Settings is inside)", false, true),
-    QUIT("quit", "Stop and quit", true, true)
+    STATUS("status", R.string.m_sec_status, true, true),
+    SEARCH("search", R.string.m_sec_search, true, false),
+    CHANNELS("channels", R.string.m_sec_channels, true, true),
+    PLAYBACK("playback", R.string.m_sec_playback, true, true),
+    SONG("song", R.string.m_sec_song, true, true),
+    FILE("file", R.string.m_sec_file, true, true),
+    VOLUME("volume", R.string.volume_label, true, true),
+    SLEEP("sleep", R.string.sleep_timer, true, true),
+    LINKS("links", R.string.m_sec_links, true, true),
+    MORE("more", R.string.m_sec_more, false, true),
+    QUIT("quit", R.string.quit, true, true)
 }
 
 class HomeItem(val section: HomeSection, var visible: Boolean)

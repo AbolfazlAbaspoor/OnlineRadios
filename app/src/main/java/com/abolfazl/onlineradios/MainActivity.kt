@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
     private var searchQuery = ""
     private var currentName = ""
     private var currentUrl = ""
+    private var currentSongTitle = ""
     private var pendingPlay: Pair<String, String>? = null
 
     private val notificationPermission =
@@ -317,7 +318,7 @@ class MainActivity : AppCompatActivity() {
 
         // Search box
         searchBox = EditText(this).apply {
-            hint = "Search channels"
+            hint = S.t(R.string.m_search_channels)
             textSize = 16f * ui.textScale
             inputType = InputType.TYPE_CLASS_TEXT
             setSingleLine()
@@ -334,7 +335,7 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityHeading(this, true)
         }
         channelGrid = GridLayout(this).apply { columnCount = ui.columns }
-        categoryButton = makeButton("Category: All") { chooseCategory() }
+        categoryButton = makeButton(S.t(R.string.m_category_button, S.t(R.string.m_all))) { chooseCategory() }
         sectionViews[HomeSection.CHANNELS] = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading, blockParams(0))
@@ -360,7 +361,7 @@ class MainActivity : AppCompatActivity() {
         sectionViews[HomeSection.PLAYBACK] = stack(
             transport,
             makeButton(getString(R.string.reconnect)) { reconnect() },
-            makeButton("Random channel") { playRandom() }
+            makeButton(S.t(R.string.m_random_channel)) { playRandom() }
         )
 
         // Volume
@@ -370,7 +371,7 @@ class MainActivity : AppCompatActivity() {
         sectionViews[HomeSection.VOLUME] = stack(volumeLabel, volumeBar)
 
         // Saves the song title a radio shows, to find the song later
-        songButton = makeButton("Save this song") { saveCurrentSong() }
+        songButton = makeButton(S.t(R.string.m_save_song)) { saveCurrentSong() }
         songButton.visibility = View.GONE
         sectionViews[HomeSection.SONG] = songButton
 
@@ -379,7 +380,7 @@ class MainActivity : AppCompatActivity() {
         fileBar = SeekBar(this).apply {
             minimumHeight = dp(48)
             max = 1000
-            contentDescription = "Position in the file"
+            contentDescription = S.t(R.string.m_cd_file_position)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
                     val c = controller ?: return
@@ -390,15 +391,15 @@ class MainActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(bar: SeekBar) {}
             })
         }
-        fileBack = makeButton("Back") { skipFile(-1) }
-        fileForward = makeButton("Forward") { skipFile(1) }
-        filePlay = makeButton("Pause") { toggleFile() }
+        fileBack = makeButton(S.t(R.string.m_file_back)) { skipFile(-1) }
+        fileForward = makeButton(S.t(R.string.m_file_forward)) { skipFile(1) }
+        filePlay = makeButton(S.t(R.string.m_pause)) { toggleFile() }
         fileSpeed = Spinner(this).apply {
             minimumHeight = dp(48)
-            contentDescription = "Speed"
+            contentDescription = S.t(R.string.m_speed)
             adapter = ArrayAdapter(
                 this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
-                FILE_SPEEDS.map { "Speed " + speedText(it) }
+                FILE_SPEEDS.map { S.t(R.string.m_speed_item, speedText(it)) }
             )
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -418,13 +419,13 @@ class MainActivity : AppCompatActivity() {
 
         // Links
         sectionViews[HomeSection.LINKS] = stack(
-            makeButton("My links") { startActivity(Intent(this, MyLinksActivity::class.java)) },
+            makeButton(S.t(R.string.m_my_links)) { startActivity(Intent(this, MyLinksActivity::class.java)) },
             makeButton(getString(R.string.copy_link)) { copyCurrentLink() },
             makeButton(getString(R.string.share_link)) { shareCurrentLink() }
         )
 
         // Settings and quit
-        sectionViews[HomeSection.MORE] = makeButton("More options") { openMore() }
+        sectionViews[HomeSection.MORE] = makeButton(S.t(R.string.m_more_options)) { openMore() }
         sectionViews[HomeSection.QUIT] = makeButton(getString(R.string.quit)) { quit() }
     }
 
@@ -434,11 +435,11 @@ class MainActivity : AppCompatActivity() {
             "close" -> finish()            // the screen closes, the radio keeps playing
             "stop" -> quit()               // radio stops and the app closes
             "ask" -> AlertDialog.Builder(this)
-                .setTitle("Leave the app")
-                .setItems(arrayOf("Keep the radio playing", "Stop the radio and quit")) { _, which ->
+                .setTitle(S.t(R.string.m_leave_title))
+                .setItems(arrayOf(S.t(R.string.m_leave_keep), S.t(R.string.m_leave_stop))) { _, which ->
                     if (which == 0) moveTaskToBack(true) else quit()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(S.t(R.string.m_cancel), null)
                 .show()
             else -> moveTaskToBack(true)   // hide the app, the radio keeps playing
         }
@@ -506,7 +507,7 @@ class MainActivity : AppCompatActivity() {
             }
             ViewCompat.addAccessibilityAction(
                 button,
-                if (favorite) "Remove from favorites" else "Add to favorites"
+                if (favorite) S.t(R.string.m_fav_remove_action) else S.t(R.string.m_fav_add_action)
             ) { _, _ ->
                 toggleFavorite(channel)
                 true
@@ -526,6 +527,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun categoryOf(channel: Channel): String = channel.category.ifBlank { "Other" }
 
+    /** The text shown for a category. The stored name "Other" is kept for the logic. */
+    private fun categoryLabel(name: String): String =
+        if (name == "Other") S.t(R.string.m_category_other) else name
+
     private fun categoriesIn(list: List<Channel>): List<String> {
         val names = list.map { categoryOf(it) }.distinct().sorted()
         // "Other" (no category) goes last.
@@ -537,19 +542,22 @@ class MainActivity : AppCompatActivity() {
         // With no categories at all in the list, the button would be useless.
         val useful = categories.any { it != "Other" }
         categoryButton.visibility = if (useful) View.VISIBLE else View.GONE
-        categoryButton.text = "Category: " + (if (choice.isEmpty() || choice !in categories) "All" else choice)
+        categoryButton.text = S.t(
+            R.string.m_category_button,
+            if (choice.isEmpty() || choice !in categories) S.t(R.string.m_all) else categoryLabel(choice)
+        )
     }
 
     private fun chooseCategory() {
         val categories = categoriesIn(ChannelStore.filterByLanguage(this, allChannels))
-        val labels = (listOf("All categories") + categories).toTypedArray()
+        val labels = (listOf(S.t(R.string.m_all_categories)) + categories.map { categoryLabel(it) }).toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Category")
+            .setTitle(S.t(R.string.m_category_title))
             .setItems(labels) { _, which ->
-                prefs.edit().putString(Prefs.CATEGORY_FILTER, if (which == 0) "" else labels[which]).apply()
+                prefs.edit().putString(Prefs.CATEGORY_FILTER, if (which == 0) "" else categories[which - 1]).apply()
                 rebuildChannelButtons()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.m_cancel), null)
             .show()
     }
 
@@ -560,9 +568,9 @@ class MainActivity : AppCompatActivity() {
                 (if (current) "▶ " else "") + (if (item.favorite) "★ " else "") + item.channel.name
             // The symbols are for the eyes only; TalkBack reads this instead.
             item.button.contentDescription =
-                item.channel.name + (if (item.favorite) ", favorite" else "") +
+                item.channel.name + (if (item.favorite) ", " + S.t(R.string.m_cd_favorite) else "") +
                     (if (item.channel.category.isNotBlank()) ", ${item.channel.category}" else "")
-            ViewCompat.setStateDescription(item.button, if (current) "selected" else null)
+            ViewCompat.setStateDescription(item.button, if (current) S.t(R.string.m_selected) else null)
         }
     }
 
@@ -573,7 +581,7 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putStringSet(Prefs.FAVORITES, set).apply()
         Toast.makeText(
             this,
-            if (added) "${channel.name} added to favorites" else "${channel.name} removed from favorites",
+            if (added) S.t(R.string.m_fav_added, channel.name) else S.t(R.string.m_fav_removed, channel.name),
             Toast.LENGTH_SHORT
         ).show()
         rebuildChannelButtons()
@@ -595,7 +603,7 @@ class MainActivity : AppCompatActivity() {
     private fun playRandom() {
         val list = (if (shownChannels.isNotEmpty()) shownChannels else allChannels).filter { it.url != currentUrl }
         if (list.isEmpty()) {
-            setStatus("no other channel to choose from")
+            setStatus(S.t(R.string.m_no_other_channel))
             return
         }
         chooseChannel(list.random())
@@ -614,19 +622,18 @@ class MainActivity : AppCompatActivity() {
         CloudSync.checkNewerAsync(this) { remote ->
             if (remote == null || isDestroyed || isFinishing) return@checkNewerAsync
             val date = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(remote.updatedAt))
-            val device = remote.deviceName.ifBlank { "another phone" }
+            val device = remote.deviceName.ifBlank { S.t(R.string.m_another_phone) }
             AlertDialog.Builder(this)
-                .setTitle("Newer backup in your cloud")
-                .setMessage("A backup from $device ($date) is newer than this phone. " +
-                    "Restore it? The settings on this phone will be replaced.")
-                .setPositiveButton("Restore") { _, _ ->
+                .setTitle(S.t(R.string.m_cloud_newer_title))
+                .setMessage(S.t(R.string.m_cloud_newer_message, device, date))
+                .setPositiveButton(S.t(R.string.m_restore)) { _, _ ->
                     CloudSync.restoreAsync(this, remote) { result ->
                         Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
                         if (result.ok) recreate()
                     }
                 }
-                .setNegativeButton("Keep this phone") { _, _ -> CloudSync.keepLocal(this, remote) }
-                .setNeutralButton("Decide later", null)
+                .setNegativeButton(S.t(R.string.m_keep_phone)) { _, _ -> CloudSync.keepLocal(this, remote) }
+                .setNeutralButton(S.t(R.string.m_decide_later), null)
                 .show()
         }
     }
@@ -635,12 +642,12 @@ class MainActivity : AppCompatActivity() {
     private fun showWelcomeIfWanted() {
         if (!prefs.getBoolean(Prefs.SHOW_WELCOME, true)) return
         val hide = CheckBox(this).apply {
-            text = "Don't show this again"
+            text = S.t(R.string.m_dont_show_again)
             textSize = 16f * ui.textScale
             minimumHeight = dp(48)
         }
         val message = TextView(this).apply {
-            text = "Made by Abolfazl Abaspoor.\n\nJoin my Telegram channel: $CHANNEL_HANDLE"
+            text = S.t(R.string.m_welcome_message, CHANNEL_HANDLE)
             textSize = 16f * ui.textScale
         }
         val content = LinearLayout(this).apply {
@@ -652,14 +659,14 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.app_name))
             .setView(content)
-            .setPositiveButton("Join the channel") { _, _ ->
+            .setPositiveButton(S.t(R.string.m_join_channel)) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CHANNEL_URL)))
                 } catch (e: Exception) {
-                    Toast.makeText(this, "Could not open the link", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, S.t(R.string.m_link_open_failed), Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(S.t(R.string.m_close), null)
             .setOnDismissListener {
                 if (hide.isChecked) prefs.edit().putBoolean(Prefs.SHOW_WELCOME, false).apply()
             }
@@ -700,11 +707,11 @@ class MainActivity : AppCompatActivity() {
 
         val text = when {
             c.mediaItemCount == 0 -> getString(R.string.status_idle)
-            c.playerError != null && autoReconnect -> "$name, connection lost, retrying"
-            c.playerError != null -> "$name, connection lost"
-            c.isPlaying -> "$name, playing"
-            !c.playWhenReady -> "$name, stopped"
-            else -> "$name, connecting"
+            c.playerError != null && autoReconnect -> S.t(R.string.m_status_lost_retry, name)
+            c.playerError != null -> S.t(R.string.m_status_lost, name)
+            c.isPlaying -> S.t(R.string.m_status_playing, name)
+            !c.playWhenReady -> S.t(R.string.m_status_stopped, name)
+            else -> S.t(R.string.m_status_connecting, name)
         }
         setStatus(text)
 
@@ -719,11 +726,10 @@ class MainActivity : AppCompatActivity() {
         val c = controller ?: return
         val channelName = c.currentMediaItem?.mediaMetadata?.title?.toString()
         val song = c.mediaMetadata.title?.toString()
-        val text = if (c.mediaItemCount > 0 && !song.isNullOrBlank() && song != channelName) {
-            "Now playing: $song"
-        } else {
-            ""
-        }
+        val showSong = c.mediaItemCount > 0 && !song.isNullOrBlank() && song != channelName
+        // The plain song title is kept for the logic; the shown text may be in any language.
+        currentSongTitle = if (showSong) song.orEmpty() else ""
+        val text = if (showSong) S.t(R.string.m_now_playing, song) else ""
         if (songText.text.toString() != text) songText.text = text
         songText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         if (::songButton.isInitialized) songButton.visibility = songText.visibility
@@ -766,7 +772,7 @@ class MainActivity : AppCompatActivity() {
     private fun playUrl(name: String, url: String) {
         val c = controller
         if (c == null) {
-            setStatus("not ready yet, try again in a moment")
+            setStatus(S.t(R.string.m_not_ready))
             return
         }
         currentName = name
@@ -780,7 +786,7 @@ class MainActivity : AppCompatActivity() {
         c.prepare()
         c.play()
         if (prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) HistoryStore.record(this, name, url)
-        setStatus("$name, connecting")
+        setStatus(S.t(R.string.m_status_connecting, name))
         refreshChannelButtons()
     }
 
@@ -800,7 +806,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSleepTimer() {
-        val labels = arrayOf("Off", "15 minutes", "30 minutes", "45 minutes", "1 hour", "1 hour 30 minutes", "2 hours")
+        val labels = arrayOf(
+            S.t(R.string.m_sleep_off),
+            S.t(R.string.m_minutes_n, 15),
+            S.t(R.string.m_minutes_n, 30),
+            S.t(R.string.m_minutes_n, 45),
+            S.t(R.string.m_hour_1),
+            S.t(R.string.m_hour_1_30),
+            S.t(R.string.m_hour_2)
+        )
         val minutes = intArrayOf(0, 15, 30, 45, 60, 90, 120)
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.sleep_timer))
@@ -812,14 +826,14 @@ class MainActivity : AppCompatActivity() {
                 }
                 prefs.edit().putLong(Prefs.SLEEP_DEADLINE, deadline).apply()
                 val message = if (deadline == 0L) {
-                    "Sleep timer off"
+                    S.t(R.string.m_sleep_timer_off_msg)
                 } else {
-                    "The radio will stop in ${labels[which]}"
+                    S.t(R.string.m_sleep_set_msg, labels[which])
                 }
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 updateSleepButton()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.m_cancel), null)
             .show()
     }
 
@@ -827,20 +841,20 @@ class MainActivity : AppCompatActivity() {
         val left = prefs.getLong(Prefs.SLEEP_DEADLINE, 0L) - System.currentTimeMillis()
         sleepButton.text = if (left > 0L) {
             val minutesLeft = (left + 59_999L) / 60_000L
-            "Sleep timer: $minutesLeft minutes left"
+            S.t(R.string.m_sleep_left, minutesLeft)
         } else {
             getString(R.string.sleep_timer)
         }
     }
 
     private fun saveCurrentSong() {
-        val title = songText.text.toString().removePrefix("Now playing: ").trim()
+        val title = currentSongTitle.trim()
         if (title.isEmpty()) {
-            Toast.makeText(this, "No song title right now", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, S.t(R.string.m_no_song_title), Toast.LENGTH_SHORT).show()
             return
         }
-        val saved = SongStore.add(this, title, currentName.ifEmpty { "radio" })
-        val message = if (saved) "Saved: $title" else "This song is already saved"
+        val saved = SongStore.add(this, title, currentName.ifEmpty { S.t(R.string.m_default_radio_name) })
+        val message = if (saved) S.t(R.string.m_song_saved, title) else S.t(R.string.m_song_already)
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
         songButton.announceForAccessibility(message)
     }
@@ -864,17 +878,21 @@ class MainActivity : AppCompatActivity() {
         fileBox.visibility = if (seekable) View.VISIBLE else View.GONE
         if (!seekable || c == null) return
         val step = (skipStep() / 1000).toInt()
-        val stepText = if (step % 60 == 0) "${step / 60} minute" + (if (step > 60) "s" else "") else "$step seconds"
-        fileBack.text = "Back $stepText"
-        fileForward.text = "Forward $stepText"
-        filePlay.text = if (c.isPlaying || c.playWhenReady) "Pause" else "Resume"
+        val stepText = if (step % 60 == 0) {
+            if (step > 60) S.t(R.string.m_minutes_n, step / 60) else S.t(R.string.m_step_minute, step / 60)
+        } else {
+            S.t(R.string.m_step_seconds, step)
+        }
+        fileBack.text = S.t(R.string.m_file_back_step, stepText)
+        fileForward.text = S.t(R.string.m_file_forward_step, stepText)
+        filePlay.text = if (c.isPlaying || c.playWhenReady) S.t(R.string.m_pause) else S.t(R.string.m_resume)
         val speedIndex = FILE_SPEEDS.indexOf(c.playbackParameters.speed).coerceAtLeast(0)
         if (fileSpeed.selectedItemPosition != speedIndex) {
             speedSilent = true
             fileSpeed.setSelection(speedIndex, false)
             speedSilent = false
         }
-        filePosition.text = "${clock(c.currentPosition)} of ${clock(duration)}"
+        filePosition.text = S.t(R.string.m_position_of, clock(c.currentPosition), clock(duration))
         fileBar.progress = (c.currentPosition * 1000 / duration).toInt().coerceIn(0, 1000)
     }
 
@@ -886,7 +904,7 @@ class MainActivity : AppCompatActivity() {
         if (duration <= 0) return
         val target = (c.currentPosition + direction * skipStep()).coerceIn(0, duration)
         c.seekTo(target)
-        fileBox.announceForAccessibility("${clock(target)} of ${clock(duration)}")
+        fileBox.announceForAccessibility(S.t(R.string.m_position_of, clock(target), clock(duration)))
         updateFileControls()
     }
 
@@ -894,32 +912,32 @@ class MainActivity : AppCompatActivity() {
         val c = controller ?: return
         if (c.isPlaying || c.playWhenReady) c.pause() else c.play()
         updateFileControls()
-        fileBox.announceForAccessibility(if (c.playWhenReady) "Playing" else "Paused")
+        fileBox.announceForAccessibility(if (c.playWhenReady) S.t(R.string.m_playing) else S.t(R.string.m_paused))
     }
 
     private fun playLinkFromClipboard() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
         if (text != null && text.startsWith("http")) {
-            playUrl("custom link", text)
+            playUrl(S.t(R.string.m_custom_link), text)
         } else {
-            setStatus("no link in clipboard")
+            setStatus(S.t(R.string.m_no_link_clipboard))
         }
     }
 
     private fun copyCurrentLink() {
         if (currentUrl.isEmpty()) {
-            setStatus("no link to copy")
+            setStatus(S.t(R.string.m_no_link_copy))
             return
         }
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("radio link", currentUrl))
-        Toast.makeText(this, "copied", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, S.t(R.string.m_copied), Toast.LENGTH_SHORT).show()
     }
 
     private fun shareCurrentLink() {
         if (currentUrl.isEmpty()) {
-            setStatus("no link to share")
+            setStatus(S.t(R.string.m_no_link_share))
             return
         }
         val send = Intent(Intent.ACTION_SEND).apply {

@@ -24,7 +24,7 @@ class HistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Listening history"
+        title = S.t(R.string.ls_history_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         build()
@@ -62,13 +62,13 @@ class HistoryActivity : AppCompatActivity() {
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         container.addView(TextView(this).apply {
-            text = "Listening history"
+            text = S.t(R.string.ls_history_title)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
 
         container.addView(CheckBox(this).apply {
-            text = "Save my listening history"
+            text = S.t(R.string.ls_history_save)
             textSize = 16f * ui.textScale
             minHeight = dp(56)
             isChecked = prefs.getBoolean(Prefs.HISTORY_ENABLED, false)
@@ -81,20 +81,20 @@ class HistoryActivity : AppCompatActivity() {
         if (entries.isEmpty()) {
             container.addView(TextView(this).apply {
                 text = if (prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) {
-                    "Nothing yet. Channels you play will appear here."
+                    S.t(R.string.ls_history_nothing)
                 } else {
-                    "History is off. Tick the box above to start saving it."
+                    S.t(R.string.ls_history_off)
                 }
                 textSize = 16f * ui.textScale
             }, params())
         }
         val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         for (entry in entries) {
-            val label = "${entry.name}, ${format.format(Date(entry.time))}"
+            val label = S.t(R.string.ls_history_row, entry.name, format.format(Date(entry.time)))
             container.addView(button(label) { play(entry) }, params())
         }
         if (entries.isNotEmpty()) {
-            container.addView(button("Clear the history") { confirmClear() }, params())
+            container.addView(button(S.t(R.string.ls_history_clear_btn)) { confirmClear() }, params())
         }
 
         val scroll = ScrollView(this).apply { isFillViewport = true }
@@ -112,13 +112,13 @@ class HistoryActivity : AppCompatActivity() {
 
     private fun confirmClear() {
         AlertDialog.Builder(this)
-            .setTitle("Clear the history?")
-            .setMessage("The list of channels you played will be deleted from this phone. If you use the cloud backup, it is removed there at the next backup.")
-            .setPositiveButton("Clear") { _, _ ->
+            .setTitle(S.t(R.string.ls_history_clear_title))
+            .setMessage(S.t(R.string.ls_history_clear_msg))
+            .setPositiveButton(S.t(R.string.ls_clear)) { _, _ ->
                 HistoryStore.clear(this)
                 build()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.ls_cancel), null)
             .show()
     }
 }

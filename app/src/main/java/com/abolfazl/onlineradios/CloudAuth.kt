@@ -49,7 +49,7 @@ object CloudAuth {
     /** A token that is valid now. Renews it first if it is about to expire. */
     @Synchronized
     fun accessToken(context: Context): String {
-        val tokens = load(context) ?: throw GitHubApi.ApiException(401, "You are not signed in")
+        val tokens = load(context) ?: throw GitHubApi.ApiException(401, S.t(R.string.ac_not_signed_in))
         if (System.currentTimeMillis() < tokens.accessExpiresAt - 60_000L) return tokens.access
         return renewLocked(context, tokens).access
     }
@@ -57,16 +57,16 @@ object CloudAuth {
     /** "Renew token": gets a brand new token pair now. */
     @Synchronized
     fun renew(context: Context) {
-        val tokens = load(context) ?: throw GitHubApi.ApiException(401, "You are not signed in")
+        val tokens = load(context) ?: throw GitHubApi.ApiException(401, S.t(R.string.ac_not_signed_in))
         renewLocked(context, tokens)
     }
 
     private fun renewLocked(context: Context, tokens: GitHubApi.Tokens): GitHubApi.Tokens {
         val refresh = tokens.refresh
-            ?: throw GitHubApi.ApiException(401, "This sign-in cannot be renewed. Sign in again.")
+            ?: throw GitHubApi.ApiException(401, S.t(R.string.ac_cannot_renew))
         if (System.currentTimeMillis() > tokens.refreshExpiresAt) {
             clear(context)
-            throw GitHubApi.ApiException(401, "Your sign-in has expired. Sign in again.")
+            throw GitHubApi.ApiException(401, S.t(R.string.ac_signin_expired))
         }
         try {
             val fresh = GitHubApi.refresh(CloudConfig.clientId(context), refresh)
@@ -76,7 +76,7 @@ object CloudAuth {
             if (e.code == 401) {
                 // GitHub said the refresh token is dead, so the user has to sign in again.
                 clear(context)
-                throw GitHubApi.ApiException(401, "Your sign-in is no longer valid. Sign in again.")
+                throw GitHubApi.ApiException(401, S.t(R.string.ac_signin_invalid))
             }
             // A temporary problem (server error, rate limit): keep the tokens and try later.
             throw e

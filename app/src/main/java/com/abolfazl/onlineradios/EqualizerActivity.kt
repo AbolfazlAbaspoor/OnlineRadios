@@ -27,7 +27,7 @@ class EqualizerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Equalizer"
+        title = S.t(R.string.pl_eq_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         prefs = Prefs.of(this)
@@ -62,14 +62,14 @@ class EqualizerActivity : AppCompatActivity() {
     private fun frequencyText(hz: Int): String =
         if (hz >= 1000) {
             val k = hz / 1000.0
-            (if (k == Math.floor(k)) k.toInt().toString() else String.format("%.1f", k)) + " kHz"
+            S.t(R.string.pl_eq_khz, if (k == Math.floor(k)) k.toInt().toString() else String.format("%.1f", k))
         } else {
-            "$hz Hz"
+            S.t(R.string.pl_eq_hz, hz)
         }
 
     private fun decibelText(millibel: Int): String {
         val db = millibel / 100
-        return (if (db > 0) "+$db" else "$db") + " dB"
+        return S.t(R.string.pl_eq_db, if (db > 0) "+$db" else "$db")
     }
 
     private fun build() {
@@ -78,7 +78,7 @@ class EqualizerActivity : AppCompatActivity() {
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         container.addView(TextView(this).apply {
-            text = "Equalizer"
+            text = S.t(R.string.pl_eq_title)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
@@ -90,8 +90,7 @@ class EqualizerActivity : AppCompatActivity() {
         }
         if (caps == null || caps.optInt("bands") <= 0) {
             container.addView(TextView(this).apply {
-                text = "The equalizer is not ready yet. Play a radio for a moment, then open this screen again. " +
-                    "If it never becomes ready, this phone does not offer an equalizer to apps."
+                text = S.t(R.string.pl_eq_not_ready)
                 textSize = 16f * ui.textScale
             }, params())
             setScroll(container)
@@ -105,7 +104,7 @@ class EqualizerActivity : AppCompatActivity() {
         val presets = caps.getJSONArray("presets")
 
         container.addView(CheckBox(this).apply {
-            text = "Equalizer on"
+            text = S.t(R.string.pl_eq_on)
             textSize = 16f * ui.textScale
             minHeight = dp(56)
             isChecked = prefs.getBoolean(Prefs.EQ_ENABLED, false)
@@ -116,7 +115,7 @@ class EqualizerActivity : AppCompatActivity() {
 
         fun presetLabel(): String {
             val index = prefs.getInt(Prefs.EQ_PRESET, -1)
-            return "Preset: " + if (index in 0 until presets.length()) presets.getString(index) else "Custom"
+            return S.t(R.string.pl_eq_preset_label, if (index in 0 until presets.length()) presets.getString(index) else S.t(R.string.pl_eq_custom))
         }
 
         val presetButton = button(presetLabel()) { }
@@ -149,7 +148,7 @@ class EqualizerActivity : AppCompatActivity() {
                 this.max = steps
                 progress = ((levels[band] - lo) / 100).coerceIn(0, steps)
                 minimumHeight = dp(48)
-                contentDescription = "$name band"
+                contentDescription = S.t(R.string.pl_eq_band, name)
                 ViewCompat.setStateDescription(this, decibelText(levels[band]))
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
@@ -168,20 +167,20 @@ class EqualizerActivity : AppCompatActivity() {
         }
 
         presetButton.setOnClickListener {
-            val names = (0 until presets.length()).map { presets.getString(it) } + "Custom"
+            val names = (0 until presets.length()).map { presets.getString(it) } + S.t(R.string.pl_eq_custom)
             AlertDialog.Builder(this)
-                .setTitle("Preset")
+                .setTitle(S.t(R.string.pl_eq_preset_title))
                 .setItems(names.toTypedArray()) { _, which ->
                     val index = if (which < presets.length()) which else -1
                     prefs.edit().putInt(Prefs.EQ_PRESET, index).putBoolean(Prefs.EQ_ENABLED, true).apply()
                     presetButton.text = presetLabel()
                     recreate()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(S.t(R.string.pl_cancel), null)
                 .show()
         }
 
-        container.addView(button("Reset to flat") {
+        container.addView(button(S.t(R.string.pl_eq_reset)) {
             for (i in 0 until bands) {
                 levels[i] = 0.coerceIn(lo, hi)
                 seekBars[i].progress = ((levels[i] - lo) / 100).coerceIn(0, steps)
@@ -191,7 +190,7 @@ class EqualizerActivity : AppCompatActivity() {
         }, params(ui.margin * 3))
 
         container.addView(TextView(this).apply {
-            text = "Moving a slider switches to Custom. Bass boost, surround and loudness are in Settings > Sound and effects."
+            text = S.t(R.string.pl_eq_hint)
             textSize = 14f * ui.textScale
         }, params(ui.margin * 2))
 

@@ -34,20 +34,20 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Prev" />
+            android:text="@string/m_widget_btn_prev" />
 
         <Button
             android:id="@+id/widget_toggle"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Play" />
+            android:text="@string/m_widget_play" />
 
         <Button
             android:id="@+id/widget_next"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Next" />
+            android:text="@string/m_widget_btn_next" />
     </LinearLayout>
 </LinearLayout>

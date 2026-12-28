@@ -36,6 +36,8 @@ class AccountActivity : AppCompatActivity() {
     private lateinit var statusText: TextView
 
     private var loginId = 0          // changes to cancel a sign-in that is still waiting
+    @Volatile private var pollNow = false   // set to check GitHub at once (the user came back from the GitHub page)
+    @Volatile private var loginWaiting = false
     private var busy = false
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -43,7 +45,7 @@ class AccountActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Account and cloud backup"
+        title = S.t(R.string.ac_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         prefs = Prefs.of(this)
@@ -53,7 +55,7 @@ class AccountActivity : AppCompatActivity() {
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         container.addView(TextView(this).apply {
-            text = "Account and cloud backup"
+            text = S.t(R.string.ac_title)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
@@ -77,8 +79,14 @@ class AccountActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Back from the GitHub page: ask GitHub at once instead of waiting for the next turn.
+        if (loginWaiting) pollNow = true
+    }
+
     override fun onDestroy() {
-        loginId++    // stops a sign-in that is still waiting
+        if (isFinishing) loginId++    // stops a sign-in that is still waiting (not on a rotation)
         super.onDestroy()
     }
 
@@ -150,11 +158,7 @@ class AccountActivity : AppCompatActivity() {
         area.removeAllViews()
         when {
             !CloudConfig.isConfigured(this) -> {
-                area.addView(text(
-                    "The cloud backup is not set up in this version of the app yet. " +
-                        "The owner of the app has to add the GitHub app settings first. " +
-                        "You can still use Settings > Account and backup > Export settings to save a backup file."
-                ))
+                area.addView(text(S.t(R.string.ac_not_configured)))
             }
             CloudSync.isSignedIn(this) -> renderSignedIn()
             else -> renderSignedOut()
@@ -162,37 +166,31 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private fun renderSignedOut() {
-        area.addView(text(
-            "An account is optional. The app works fully without one.\n\n" +
-                "With an account, your favorites, settings, layout and sound choices are saved as an encrypted " +
-                "backup in your own GitHub account, so you can get them back on a new phone or share them between phones.\n\n" +
-                "You need a free GitHub account. If you do not have one, create it at github.com first. " +
-                "The app has no server: the backup is encrypted on this phone with a password only you know."
-        ))
-        area.addView(button("Sign in with GitHub") { startLogin() }, params(ui.margin * 2))
-        area.addView(button("Use the app without an account") { finish() }, params())
+        area.addView(text(S.t(R.string.ac_intro)))
+        area.addView(button(S.t(R.string.ac_sign_in_github)) { startLogin() }, params(ui.margin * 2))
+        area.addView(button(S.t(R.string.ac_no_account)) { finish() }, params())
     }
 
     private fun renderSignedIn() {
         val login = prefs.getString(Prefs.CLOUD_LOGIN, "").orEmpty()
         area.addView(text(
-            "Signed in as $login\nAccount ID: ${CloudSync.accountId(this)}\n" +
-                (prefs.getString(Prefs.CLOUD_GIST_ID, null)?.let { "Backup ID: $it\n" } ?: "") +
+            S.t(R.string.ac_signed_in_info, login, CloudSync.accountId(this)) +
+                (prefs.getString(Prefs.CLOUD_GIST_ID, null)?.let { S.t(R.string.ac_backup_id_line, it) } ?: "") +
                 "\n" + CloudSync.statusText(this)
         ))
 
         if (CloudSync.password(this) == null) {
             area.addView(text(
-                "The backup password is not saved on this phone. Set it to back up or restore."
+                S.t(R.string.ac_password_missing)
             ), params(ui.margin * 2))
-            area.addView(button("Enter the backup password") {
+            area.addView(button(S.t(R.string.ac_enter_password)) {
                 askPassword(prefs.getString(Prefs.CLOUD_GIST_ID, null) != null)
             }, params())
         } else {
-            area.addView(button("Back up now") { backupFlow() }, params(ui.margin * 2))
-            area.addView(button("Restore from the cloud") { restoreFlow() }, params())
+            area.addView(button(S.t(R.string.ac_backup_now)) { backupFlow() }, params(ui.margin * 2))
+            area.addView(button(S.t(R.string.ac_restore)) { restoreFlow() }, params())
             area.addView(CheckBox(this).apply {
-                text = "Sync automatically"
+                text = S.t(R.string.ac_sync_auto)
                 textSize = 16f * ui.textScale
                 minHeight = dp(56)
                 isChecked = prefs.getBoolean(Prefs.CLOUD_AUTO_SYNC, false)
@@ -201,18 +199,17 @@ class AccountActivity : AppCompatActivity() {
                         confirmAutoSync(box as CheckBox)
                     } else if (!checked) {
                         prefs.edit().putBoolean(Prefs.CLOUD_AUTO_SYNC, false).apply()
-                        say("Automatic sync is off.")
+                        say(S.t(R.string.ac_auto_off))
                     }
                 }
             }, params())
-            area.addView(button("Change the backup password") { changePasswordFlow() }, params())
+            area.addView(button(S.t(R.string.ac_change_password)) { changePasswordFlow() }, params())
         }
-        area.addView(button("Renew the token") { renewFlow() }, params())
-        area.addView(button("Sign out on this phone") { confirmSignOut() }, params())
-        area.addView(button("Delete my cloud backup and sign out") { confirmDelete() }, params())
+        area.addView(button(S.t(R.string.ac_renew_token)) { renewFlow() }, params())
+        area.addView(button(S.t(R.string.ac_sign_out_phone)) { confirmSignOut() }, params())
+        area.addView(button(S.t(R.string.ac_delete_signout)) { confirmDelete() }, params())
         area.addView(text(
-            "Signing out removes the account from this phone only. The backup stays in your GitHub. " +
-                "To remove this app's access completely, open GitHub > Settings > Applications and revoke Online Radios.",
+            S.t(R.string.ac_signout_note),
             14f
         ), params(ui.margin * 2))
     }
@@ -222,24 +219,48 @@ class AccountActivity : AppCompatActivity() {
     private fun startLogin() {
         val clientId = CloudConfig.clientId(this)
         val me = ++loginId
-        say("Contacting GitHub...")
+        pollNow = false
+        loginWaiting = false
+        say(S.t(R.string.ac_contacting))
         val app = applicationContext
         thread(name = "github-login") {
             try {
-                val code = GitHubApi.requestDeviceCode(clientId)
+                val code = try {
+                    GitHubApi.requestDeviceCode(clientId)
+                } catch (e: java.io.IOException) {
+                    Thread.sleep(1500)
+                    GitHubApi.requestDeviceCode(clientId)
+                }
                 CloudSync.onMain { if (me == loginId && alive()) showCode(code) }
                 var interval = code.interval.coerceAtLeast(5)
                 val deadline = System.currentTimeMillis() + code.expiresIn * 1000L
+                var networkFailures = 0
+                loginWaiting = true
                 while (me == loginId && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(interval * 1000L)
+                    // Waits in short steps, so a request to check at once is answered quickly.
+                    var waited = 0
+                    while (waited < interval * 1000 && !pollNow && me == loginId) {
+                        Thread.sleep(250)
+                        waited += 250
+                    }
+                    pollNow = false
                     if (me != loginId) return@thread
-                    when (val poll = GitHubApi.pollToken(clientId, code.deviceCode)) {
+                    val result = try {
+                        GitHubApi.pollToken(clientId, code.deviceCode).also { networkFailures = 0 }
+                    } catch (e: java.io.IOException) {
+                        // A short loss of the network (for example while the browser is in front) must not end
+                        // the sign-in. GitHub keeps the code valid, so just try again.
+                        networkFailures++
+                        if (networkFailures >= 12) throw e
+                        continue
+                    }
+                    when (val poll = result) {
                         is GitHubApi.Poll.Done -> {
                             finishLogin(app, me, poll.tokens)
                             return@thread
                         }
                         is GitHubApi.Poll.Pending -> {}
-                        is GitHubApi.Poll.SlowDown -> interval = poll.interval
+                        is GitHubApi.Poll.SlowDown -> interval = maxOf(poll.interval, interval + 5)
                         is GitHubApi.Poll.Failed -> {
                             CloudSync.onMain { if (me == loginId && alive()) { say(poll.message); render() } }
                             return@thread
@@ -248,7 +269,7 @@ class AccountActivity : AppCompatActivity() {
                 }
                 CloudSync.onMain {
                     if (me == loginId && alive()) {
-                        say("The code expired. Start the sign-in again.")
+                        say(S.t(R.string.ac_code_expired))
                         render()
                     }
                 }
@@ -261,41 +282,49 @@ class AccountActivity : AppCompatActivity() {
     private fun showCode(code: GitHubApi.DeviceCode) {
         area.removeAllViews()
         val spelled = code.userCode.toCharArray().joinToString(" ")
-        say("Your sign-in code is $spelled. Open github.com/login/device and enter it. Waiting for you to approve on GitHub.")
-        area.addView(text("Open github.com/login/device and enter this code:"))
+        say(S.t(R.string.ac_code_status, spelled))
+        area.addView(text(S.t(R.string.ac_open_enter_code)))
         area.addView(TextView(this).apply {
             text = code.userCode
             textSize = 32f * ui.textScale
             typeface = android.graphics.Typeface.MONOSPACE
-            contentDescription = "Code $spelled"
+            contentDescription = S.t(R.string.ac_code_desc, spelled)
             setTextIsSelectable(true)
             setPadding(0, dp(12), 0, dp(12))
         })
-        // The page opens inside the app, so the browser stays closed.
-        area.addView(button("Open the GitHub page here and enter the code") {
-            startActivity(
-                Intent(this, WebPageActivity::class.java)
-                    .putExtra(WebPageActivity.EXTRA_URL, code.verificationUri)
-                    .putExtra(WebPageActivity.EXTRA_TITLE, "GitHub sign-in")
-            )
-        }, params())
-        area.addView(button("Open it in the browser instead") {
+        // A Custom Tab opens over the app and uses the browser's own sign-in, so GitHub is already signed in there.
+        area.addView(button(S.t(R.string.ac_open_github_here)) {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code.verificationUri)))
+                androidx.browser.customtabs.CustomTabsIntent.Builder().build()
+                    .launchUrl(this, Uri.parse(code.verificationUri))
             } catch (e: Exception) {
-                Toast.makeText(this, "Could not open the link", Toast.LENGTH_LONG).show()
+                openBuiltInPage(code)
             }
         }, params())
-        area.addView(button("Copy the code") {
+        area.addView(button(S.t(R.string.ac_open_builtin)) { openBuiltInPage(code) }, params())
+        area.addView(button(S.t(R.string.ac_check_now)) {
+            pollNow = true
+            say(S.t(R.string.ac_checking_github))
+        }, params())
+        area.addView(button(S.t(R.string.ac_copy_code)) {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("code", code.userCode))
-            say("Code copied.")
+            say(S.t(R.string.ac_code_copied))
         }, params())
-        area.addView(button("Cancel") {
+        area.addView(button(S.t(R.string.ac_cancel)) {
             loginId++
-            say("Sign-in cancelled.")
+            loginWaiting = false
+            say(S.t(R.string.ac_signin_cancelled))
             render()
         }, params())
+    }
+
+    private fun openBuiltInPage(code: GitHubApi.DeviceCode) {
+        startActivity(
+            Intent(this, WebPageActivity::class.java)
+                .putExtra(WebPageActivity.EXTRA_URL, code.verificationUri)
+                .putExtra(WebPageActivity.EXTRA_TITLE, S.t(R.string.ac_web_title))
+        )
     }
 
     /** Runs on the sign-in thread, after GitHub approved. */
@@ -311,7 +340,7 @@ class AccountActivity : AppCompatActivity() {
                 .apply()
             CloudSync.onMain {
                 if (me == loginId && alive()) {
-                    say("Signed in as ${user.login}.")
+                    say(S.t(R.string.ac_signed_in_as, user.login))
                     render()
                     askPassword(gist != null)
                 }
@@ -326,43 +355,42 @@ class AccountActivity : AppCompatActivity() {
     /** [existing]: a backup is already in the cloud, so the password of that backup is needed. */
     private fun askPassword(existing: Boolean) {
         val (box, fields) = if (existing) {
-            passwordFields("Backup password")
+            passwordFields(S.t(R.string.ac_hint_password))
         } else {
-            passwordFields("New backup password", "Repeat the password")
+            passwordFields(S.t(R.string.ac_hint_new_password), S.t(R.string.ac_hint_repeat))
         }
         val message = if (existing) {
-            "A backup was found in your GitHub. Enter its backup password."
+            S.t(R.string.ac_msg_existing)
         } else {
-            "Create a backup password (at least ${CryptoBox.MIN_PASSWORD_LENGTH} characters). It encrypts your backup " +
-                "on this phone before it is uploaded. Nobody can reset it: if you forget it, the backup cannot be opened."
+            S.t(R.string.ac_msg_create, CryptoBox.MIN_PASSWORD_LENGTH)
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(if (existing) "Backup password" else "Create a backup password")
+            .setTitle(if (existing) S.t(R.string.ac_title_existing) else S.t(R.string.ac_title_create))
             .setMessage(message)
             .setView(box)
-            .setPositiveButton("Continue", null)
+            .setPositiveButton(S.t(R.string.ac_continue), null)
             .also { builder ->
                 // GitHub may not show this app the backup of another phone, so it can be entered by hand.
-                if (!existing) builder.setNeutralButton("I already have a backup") { _, _ -> askBackupId() }
+                if (!existing) builder.setNeutralButton(S.t(R.string.ac_have_backup)) { _, _ -> askBackupId() }
             }
-            .setNegativeButton("Cancel") { _, _ -> cancelPassword() }
+            .setNegativeButton(S.t(R.string.ac_cancel)) { _, _ -> cancelPassword() }
             .setOnCancelListener { cancelPassword() } // the Back button and a touch outside the dialog
             .create()
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val password = fields[0].text.toString()
             if (password.length < CryptoBox.MIN_PASSWORD_LENGTH) {
-                fields[0].error = "Use at least ${CryptoBox.MIN_PASSWORD_LENGTH} characters"
+                fields[0].error = S.t(R.string.ac_min_chars, CryptoBox.MIN_PASSWORD_LENGTH)
                 return@setOnClickListener
             }
             if (!existing && fields[1].text.toString() != password) {
-                fields[1].error = "The two passwords are not the same"
+                fields[1].error = S.t(R.string.ac_mismatch)
                 return@setOnClickListener
             }
             dialog.dismiss()
             if (existing) checkExistingPassword(password) else {
                 CloudSync.setPassword(this, password)
-                say("Password saved.")
+                say(S.t(R.string.ac_password_saved))
                 render()
                 backupFlow()
             }
@@ -373,9 +401,9 @@ class AccountActivity : AppCompatActivity() {
     private fun cancelPassword() {
         if (CloudSync.password(this) == null) {
             CloudSync.signOut(this)
-            say("Cancelled. No backup password was set and you are signed out.")
+            say(S.t(R.string.ac_cancelled_signed_out))
         } else {
-            say("Cancelled. Nothing was changed.")
+            say(S.t(R.string.ac_cancelled_nothing))
         }
         render()
     }
@@ -383,7 +411,7 @@ class AccountActivity : AppCompatActivity() {
     /** The Backup ID is shown on the Account screen of the phone that made the backup. */
     private fun askBackupId() {
         val input = EditText(this).apply {
-            hint = "Backup ID"
+            hint = S.t(R.string.ac_backup_id)
             inputType = InputType.TYPE_CLASS_TEXT
             setSingleLine()
             minimumHeight = dp(48)
@@ -394,26 +422,26 @@ class AccountActivity : AppCompatActivity() {
             addView(input)
         }
         AlertDialog.Builder(this)
-            .setTitle("Backup ID")
-            .setMessage("Enter the Backup ID shown on the Account screen of the phone that made the backup.")
+            .setTitle(S.t(R.string.ac_backup_id))
+            .setMessage(S.t(R.string.ac_backup_id_msg))
             .setView(box)
-            .setPositiveButton("Continue") { _, _ ->
+            .setPositiveButton(S.t(R.string.ac_continue)) { _, _ ->
                 val id = input.text.toString().trim().lowercase()
                 if (Regex("[0-9a-f]{20,40}").matches(id)) {
                     prefs.edit().putString(Prefs.CLOUD_GIST_ID, id).apply()
                     askPassword(true)
                 } else {
-                    say("That is not a valid Backup ID.")
+                    say(S.t(R.string.ac_invalid_id))
                     askPassword(false)
                 }
             }
-            .setNegativeButton("Cancel") { _, _ -> askPassword(false) }
+            .setNegativeButton(S.t(R.string.ac_cancel)) { _, _ -> askPassword(false) }
             .show()
     }
 
     private fun checkExistingPassword(password: String) {
         busy = true
-        say("Checking the password...")
+        say(S.t(R.string.ac_checking_password))
         val app = applicationContext
         CloudSync.background {
             try {
@@ -423,7 +451,7 @@ class AccountActivity : AppCompatActivity() {
                     busy = false
                     if (remote == null) {
                         // The backup disappeared: treat as a new account.
-                        say("No backup was found. Create a new backup password.")
+                        say(S.t(R.string.ac_no_backup_found))
                         askPassword(false)
                     } else {
                         CloudSync.setPassword(this, password)
@@ -435,7 +463,7 @@ class AccountActivity : AppCompatActivity() {
                 CloudSync.onMain {
                     if (!alive()) return@onMain
                     busy = false
-                    say("Wrong password. Try again.")
+                    say(S.t(R.string.ac_wrong_password_retry))
                     askPassword(true)
                 }
             } catch (e: Exception) {
@@ -445,23 +473,23 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private fun changePasswordFlow() {
-        val (box, fields) = passwordFields("New backup password", "Repeat the password")
+        val (box, fields) = passwordFields(S.t(R.string.ac_hint_new_password), S.t(R.string.ac_hint_repeat))
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Change the backup password")
-            .setMessage("The cloud backup is encrypted again with the new password. Your other phones will need the new password.")
+            .setTitle(S.t(R.string.ac_change_pw_title))
+            .setMessage(S.t(R.string.ac_change_pw_msg))
             .setView(box)
-            .setPositiveButton("Change", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(S.t(R.string.ac_change), null)
+            .setNegativeButton(S.t(R.string.ac_cancel), null)
             .create()
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val password = fields[0].text.toString()
             if (password.length < CryptoBox.MIN_PASSWORD_LENGTH) {
-                fields[0].error = "Use at least ${CryptoBox.MIN_PASSWORD_LENGTH} characters"
+                fields[0].error = S.t(R.string.ac_min_chars, CryptoBox.MIN_PASSWORD_LENGTH)
                 return@setOnClickListener
             }
             if (fields[1].text.toString() != password) {
-                fields[1].error = "The two passwords are not the same"
+                fields[1].error = S.t(R.string.ac_mismatch)
                 return@setOnClickListener
             }
             dialog.dismiss()
@@ -474,7 +502,7 @@ class AccountActivity : AppCompatActivity() {
     private fun backupFlow() {
         if (busy) return
         busy = true
-        say("Checking the cloud...")
+        say(S.t(R.string.ac_checking_cloud))
         val app = applicationContext
         CloudSync.background {
             try {
@@ -484,10 +512,10 @@ class AccountActivity : AppCompatActivity() {
                     busy = false
                     if (exists) {
                         AlertDialog.Builder(this)
-                            .setTitle("Replace the cloud backup?")
-                            .setMessage("A backup is already in your cloud. It will be replaced with the settings of this phone.")
-                            .setPositiveButton("Replace it") { _, _ -> doBackup() }
-                            .setNegativeButton("Cancel") { _, _ -> say("Nothing was changed.") }
+                            .setTitle(S.t(R.string.ac_replace_title))
+                            .setMessage(S.t(R.string.ac_replace_msg))
+                            .setPositiveButton(S.t(R.string.ac_replace_btn)) { _, _ -> doBackup() }
+                            .setNegativeButton(S.t(R.string.ac_cancel)) { _, _ -> say(S.t(R.string.ac_nothing_changed)) }
                             .show()
                     } else {
                         doBackup()
@@ -503,14 +531,14 @@ class AccountActivity : AppCompatActivity() {
     private fun doBackup(newPassword: String? = null) {
         if (busy) return
         busy = true
-        say("Backing up...")
+        say(S.t(R.string.ac_backing_up))
         val app = applicationContext
         CloudSync.background {
             val result = CloudSync.backupNow(app, newPassword)
             CloudSync.onMain {
                 busy = false
                 if (alive()) {
-                    say(if (result.ok) "Backup finished. " + CloudSync.statusText(this) else "Backup failed. " + result.message)
+                    say(if (result.ok) S.t(R.string.ac_backup_finished_status, CloudSync.statusText(this)) else S.t(R.string.ac_backup_failed_status, result.message))
                     render()
                 }
             }
@@ -521,7 +549,7 @@ class AccountActivity : AppCompatActivity() {
         if (busy) return
         val password = CloudSync.password(this) ?: return
         busy = true
-        say("Downloading the backup...")
+        say(S.t(R.string.ac_downloading))
         val app = applicationContext
         CloudSync.background {
             try {
@@ -530,7 +558,7 @@ class AccountActivity : AppCompatActivity() {
                     if (!alive()) return@onMain
                     busy = false
                     if (remote == null) {
-                        say("There is no backup in your cloud yet.")
+                        say(S.t(R.string.ac_no_backup_yet))
                     } else {
                         offerRestore(remote)
                     }
@@ -543,11 +571,11 @@ class AccountActivity : AppCompatActivity() {
 
     private fun offerRestore(remote: CloudSync.RemoteInfo) {
         val date = DateFormat.getDateTimeInstance().format(Date(remote.updatedAt))
-        val device = remote.deviceName.ifBlank { "another phone" }
+        val device = remote.deviceName.ifBlank { S.t(R.string.ac_another_phone) }
         AlertDialog.Builder(this)
-            .setTitle("Restore this backup?")
-            .setMessage("Backup from $device, made on $date. The settings, favorites and layout on this phone will be replaced by it.")
-            .setPositiveButton("Replace my settings") { _, _ ->
+            .setTitle(S.t(R.string.ac_restore_title))
+            .setMessage(S.t(R.string.ac_restore_msg, device, date))
+            .setPositiveButton(S.t(R.string.ac_replace_settings)) { _, _ ->
                 CloudSync.restoreAsync(this, remote) { result ->
                     if (!alive()) return@restoreAsync
                     say(result.message)
@@ -557,22 +585,21 @@ class AccountActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("Not now") { _, _ ->
-                say("Nothing was changed. Your next backup will replace the one in the cloud.")
+            .setNegativeButton(S.t(R.string.ac_not_now)) { _, _ ->
+                say(S.t(R.string.ac_not_now_msg))
             }
             .show()
     }
 
     private fun confirmAutoSync(box: CheckBox) {
         AlertDialog.Builder(this)
-            .setTitle("Sync automatically?")
-            .setMessage("When you leave the app, changed settings are saved to the cloud backup and replace it. " +
-                "When the app opens, a newer backup from another phone is offered to you, and nothing is replaced without asking.")
-            .setPositiveButton("Turn on") { _, _ ->
+            .setTitle(S.t(R.string.ac_autosync_title))
+            .setMessage(S.t(R.string.ac_autosync_msg))
+            .setPositiveButton(S.t(R.string.ac_turn_on)) { _, _ ->
                 prefs.edit().putBoolean(Prefs.CLOUD_AUTO_SYNC, true).putBoolean(Prefs.CLOUD_DIRTY, true).apply()
-                say("Automatic sync is on.")
+                say(S.t(R.string.ac_autosync_on))
             }
-            .setNegativeButton("Cancel") { _, _ -> box.isChecked = false }
+            .setNegativeButton(S.t(R.string.ac_cancel)) { _, _ -> box.isChecked = false }
             .setOnCancelListener { box.isChecked = false }
             .show()
     }
@@ -582,14 +609,14 @@ class AccountActivity : AppCompatActivity() {
     private fun renewFlow() {
         if (busy) return
         busy = true
-        say("Renewing the token...")
+        say(S.t(R.string.ac_renewing))
         val app = applicationContext
         CloudSync.background {
             try {
                 CloudAuth.renew(app)
                 CloudSync.onMain {
                     busy = false
-                    if (alive()) say("A new token was made and the old one no longer works.")
+                    if (alive()) say(S.t(R.string.ac_token_renewed))
                 }
             } catch (e: Exception) {
                 CloudSync.onMain { if (alive()) fail(e) }
@@ -599,24 +626,24 @@ class AccountActivity : AppCompatActivity() {
 
     private fun confirmSignOut() {
         AlertDialog.Builder(this)
-            .setTitle("Sign out?")
-            .setMessage("The account and the backup password are removed from this phone. The backup stays in your GitHub.")
-            .setPositiveButton("Sign out") { _, _ ->
+            .setTitle(S.t(R.string.ac_signout_title))
+            .setMessage(S.t(R.string.ac_signout_msg))
+            .setPositiveButton(S.t(R.string.ac_signout_btn)) { _, _ ->
                 CloudSync.signOut(this)
-                say("Signed out.")
+                say(S.t(R.string.ac_signed_out))
                 render()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.ac_cancel), null)
             .show()
     }
 
     private fun confirmDelete() {
         AlertDialog.Builder(this)
-            .setTitle("Delete the cloud backup?")
-            .setMessage("The backup is deleted from your GitHub for good, and you are signed out. The settings on this phone stay.")
-            .setPositiveButton("Delete it") { _, _ ->
+            .setTitle(S.t(R.string.ac_delete_title))
+            .setMessage(S.t(R.string.ac_delete_msg))
+            .setPositiveButton(S.t(R.string.ac_delete_btn)) { _, _ ->
                 busy = true
-                say("Deleting...")
+                say(S.t(R.string.ac_deleting))
                 val app = applicationContext
                 CloudSync.background {
                     val result = CloudSync.deleteCloudAndSignOut(app)
@@ -629,7 +656,7 @@ class AccountActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.ac_cancel), null)
             .show()
     }
 

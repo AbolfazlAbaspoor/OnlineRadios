@@ -16,7 +16,7 @@ import javax.crypto.spec.SecretKeySpec
  */
 object CryptoBox {
 
-    class WrongPasswordException : Exception("Wrong password, or the backup is damaged")
+    class WrongPasswordException : Exception(S.t(R.string.ac_err_wrong_or_damaged))
 
     private const val ITERATIONS = 150_000
     private val random = SecureRandom()

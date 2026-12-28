@@ -22,14 +22,21 @@ data class Alarm(
     fun timeText(): String = String.format("%02d:%02d", hour, minute)
 
     fun daysText(): String {
-        if (days == 0) return "once"
-        if (days == 127) return "every day"
-        val names = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return names.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(" ")
+        if (days == 0) return S.t(R.string.pl_once)
+        if (days == 127) return S.t(R.string.pl_every_day)
+        val names = listOf(
+            S.t(R.string.pl_day_mon_s), S.t(R.string.pl_day_tue_s), S.t(R.string.pl_day_wed_s), S.t(R.string.pl_day_thu_s),
+            S.t(R.string.pl_day_fri_s), S.t(R.string.pl_day_sat_s), S.t(R.string.pl_day_sun_s)
+        )
+        return names.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(S.t(R.string.pl_day_sep))
     }
 
-    fun description(): String =
-        "${timeText()}, ${daysText()}, $name, " + (if (stopAfter > 0) "stops after $stopAfter minutes, " else "") + if (enabled) "on" else "off"
+    fun description(): String {
+        val parts = mutableListOf(timeText(), daysText(), name)
+        if (stopAfter > 0) parts.add(S.t(R.string.pl_stops_after, stopAfter))
+        parts.add(S.t(if (enabled) R.string.pl_on else R.string.pl_off))
+        return parts.joinToString(S.t(R.string.pl_sep))
+    }
 
     /** The next moment this alarm rings, after [from]. */
     fun nextTime(from: Long = System.currentTimeMillis()): Long {

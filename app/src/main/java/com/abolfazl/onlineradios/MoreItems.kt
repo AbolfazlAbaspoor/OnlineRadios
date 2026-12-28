@@ -5,25 +5,25 @@ import android.content.Context
 /** The shortcuts of the More options screen. The user chooses which ones are shown. Settings is always there. */
 enum class MoreItem(
     val key: String,
-    val title: String,
+    val titleRes: Int,  // string resource of the text shown; shown with S.t(titleRes)
     val canHide: Boolean,
     val defaultVisible: Boolean
 ) {
-    SETTINGS("settings", "Settings", false, true),
-    ACCOUNT("account", "Account and cloud backup", true, true),
-    BACKUP_NOW("backup_now", "Back up to the cloud now", true, false),
-    EQUALIZER("equalizer", "Equalizer and sound effects", true, true),
-    LANGUAGES("languages", "Radio languages", true, false),
-    SONGS("songs", "Saved songs", true, true),
-    FAV_ORDER("fav_order", "Order of favorites", true, false),
-    MY_LINKS("my_links", "My links", true, true),
-    CHANGES("changes", "What is new", true, true),
-    ALARM("alarm", "Radio alarm clock", true, true),
-    HISTORY("history", "Listening history", true, true),
-    HOME_LAYOUT("home_layout", "Home screen layout", true, false),
-    SUGGEST("suggest", "Suggest a radio", true, true),
-    REVIEW("review", "Review radio suggestions (owner)", true, true),
-    JOIN("join", "Join the author channel", true, true)
+    SETTINGS("settings", R.string.settings, false, true),
+    ACCOUNT("account", R.string.m_more_account, true, true),
+    BACKUP_NOW("backup_now", R.string.m_more_backup_now, true, false),
+    EQUALIZER("equalizer", R.string.m_more_equalizer, true, true),
+    LANGUAGES("languages", R.string.m_more_languages, true, false),
+    SONGS("songs", R.string.m_more_songs, true, true),
+    FAV_ORDER("fav_order", R.string.m_more_fav_order, true, false),
+    MY_LINKS("my_links", R.string.m_my_links, true, true),
+    CHANGES("changes", R.string.m_more_changes, true, true),
+    ALARM("alarm", R.string.m_more_alarm, true, true),
+    HISTORY("history", R.string.m_more_history, true, true),
+    HOME_LAYOUT("home_layout", R.string.m_more_home_layout, true, false),
+    SUGGEST("suggest", R.string.m_more_suggest, true, true),
+    REVIEW("review", R.string.m_more_review, true, true),
+    JOIN("join", R.string.m_more_join, true, true)
 }
 
 object MoreItems {

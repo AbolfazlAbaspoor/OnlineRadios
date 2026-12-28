@@ -93,7 +93,7 @@ object UpdateManager {
                     }
                     if (isNewer(version, current)) {
                         val body = o.optString("body").trim()
-                        if (body.isNotEmpty()) notes.append("Version ").append(version).append(":\n").append(body).append("\n\n")
+                        if (body.isNotEmpty()) notes.append(S.t(R.string.up_version_heading, version)).append("\n").append(body).append("\n\n")
                     }
                 }
                 latest?.let { Info(it.version, it.url, it.size, notes.toString().trim()) }
@@ -108,7 +108,7 @@ object UpdateManager {
         val st = state(context)
         val version = st.getString("newer_version", null) ?: return null
         if (!isNewer(version, currentVersion(context))) return null
-        return Pair(version, st.getString("newer_notes", "").orEmpty().ifEmpty { "A new version is ready." })
+        return Pair(version, st.getString("newer_notes", "").orEmpty().ifEmpty { S.t(R.string.up_notes_fallback) })
     }
 
     private fun apkFile(context: Context, version: String): File =
@@ -140,17 +140,13 @@ object UpdateManager {
 
     private fun askFirst(activity: AppCompatActivity) {
         AlertDialog.Builder(activity)
-            .setTitle("New versions of the app")
-            .setMessage(
-                "Do you want the app to look for a new version when it opens? " +
-                    "If there is one, it asks you before it downloads anything. " +
-                    "You can change this later in Settings, Other."
-            )
-            .setPositiveButton("Yes, look for updates") { _, _ ->
+            .setTitle(S.t(R.string.up_ask_title))
+            .setMessage(S.t(R.string.up_ask_message))
+            .setPositiveButton(S.t(R.string.up_ask_yes)) { _, _ ->
                 Prefs.of(activity).edit().putBoolean(Prefs.UPDATE_ASKED, true).putBoolean(Prefs.UPDATE_CHECK, true).apply()
                 check(activity, manual = false)
             }
-            .setNegativeButton("No") { _, _ ->
+            .setNegativeButton(S.t(R.string.up_ask_no)) { _, _ ->
                 Prefs.of(activity).edit().putBoolean(Prefs.UPDATE_ASKED, true).putBoolean(Prefs.UPDATE_CHECK, false).apply()
             }
             .setCancelable(false)
@@ -161,7 +157,7 @@ object UpdateManager {
 
     fun check(activity: AppCompatActivity, manual: Boolean) {
         val app = activity.applicationContext
-        if (manual) Toast.makeText(app, "Looking for a new version...", Toast.LENGTH_SHORT).show()
+        if (manual) Toast.makeText(app, S.t(R.string.up_looking), Toast.LENGTH_SHORT).show()
         CloudSync.background {
             val info = fetchLatest(currentVersion(app))
             CloudSync.onMain {
@@ -175,9 +171,9 @@ object UpdateManager {
                 if (activity.isFinishing || activity.isDestroyed) return@onMain
                 val current = currentVersion(app)
                 when {
-                    info == null -> if (manual) Toast.makeText(app, "Could not check now. Try again later.", Toast.LENGTH_LONG).show()
+                    info == null -> if (manual) Toast.makeText(app, S.t(R.string.up_check_failed), Toast.LENGTH_LONG).show()
                     !isNewer(info.version, current) ->
-                        if (manual) Toast.makeText(app, "You have the newest version, $current.", Toast.LENGTH_LONG).show()
+                        if (manual) Toast.makeText(app, S.t(R.string.up_newest, current), Toast.LENGTH_LONG).show()
                     readyFile(app) != null && state(app).getString("ready_version", null) == info.version ->
                         offerInstall(activity)
                     !manual && state(app).getString("skip_version", null) == info.version -> Unit
@@ -190,20 +186,20 @@ object UpdateManager {
         }
     }
 
-    private fun sizeText(bytes: Long) = if (bytes > 0) " (${bytes / (1024 * 1024) + 1} MB)" else ""
+    private fun sizeText(bytes: Long) = if (bytes > 0) " " + S.t(R.string.up_size, bytes / (1024 * 1024) + 1) else ""
 
     private fun offer(activity: AppCompatActivity, info: Info) {
         AlertDialog.Builder(activity)
-            .setTitle("New version ${info.version}")
+            .setTitle(S.t(R.string.up_offer_title, info.version))
             .setMessage(
-                (if (info.notes.isNotEmpty()) info.notes.take(900) + "\n\n" else "") +
-                    "Version ${info.version}${sizeText(info.size)} downloads in the background. You get a notification when it is ready."
+                (if (info.notes.isNotEmpty()) info.notes + "\n\n" else "") +
+                    S.t(R.string.up_offer_message, info.version, sizeText(info.size))
             )
-            .setPositiveButton("Download") { _, _ -> startDownload(activity.applicationContext, info) }
-            .setNeutralButton("Skip this version") { _, _ ->
+            .setPositiveButton(S.t(R.string.up_download)) { _, _ -> startDownload(activity.applicationContext, info) }
+            .setNeutralButton(S.t(R.string.up_skip)) { _, _ ->
                 state(activity).edit().putString("skip_version", info.version).apply()
             }
-            .setNegativeButton("Later", null)
+            .setNegativeButton(S.t(R.string.up_later), null)
             .show()
     }
 
@@ -215,8 +211,8 @@ object UpdateManager {
         val wifiOnly = Prefs.of(app).getBoolean(Prefs.UPDATE_WIFI_ONLY, false)
         try {
             val request = DownloadManager.Request(Uri.parse(info.url))
-                .setTitle("Online Radios ${info.version}")
-                .setDescription("Downloading the update")
+                .setTitle(S.t(R.string.up_app_version, info.version))
+                .setDescription(S.t(R.string.up_dl_desc))
                 .setMimeType("application/vnd.android.package-archive")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setAllowedOverMetered(!wifiOnly)
@@ -225,11 +221,11 @@ object UpdateManager {
             state(app).edit().putLong("download_id", id).putString("pending_version", info.version).apply()
             Toast.makeText(
                 app,
-                if (wifiOnly) "Download started. It waits for Wi-Fi if needed." else "Download started in the background.",
+                if (wifiOnly) S.t(R.string.up_dl_wifi) else S.t(R.string.up_dl_started),
                 Toast.LENGTH_LONG
             ).show()
         } catch (e: Exception) {
-            Toast.makeText(app, "Could not start the download.", Toast.LENGTH_LONG).show()
+            Toast.makeText(app, S.t(R.string.up_dl_failed), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -244,10 +240,10 @@ object UpdateManager {
 
     private fun offerInstall(activity: AppCompatActivity) {
         AlertDialog.Builder(activity)
-            .setTitle("Update is ready")
-            .setMessage("The new version is downloaded. Install it now? Android will ask you to confirm.")
-            .setPositiveButton("Install") { _, _ -> install(activity) }
-            .setNegativeButton("Later", null)
+            .setTitle(S.t(R.string.up_ready_title))
+            .setMessage(S.t(R.string.up_ready_message))
+            .setPositiveButton(S.t(R.string.up_install)) { _, _ -> install(activity) }
+            .setNegativeButton(S.t(R.string.up_later), null)
             .show()
     }
 
@@ -255,13 +251,13 @@ object UpdateManager {
     fun install(activity: AppCompatActivity) {
         val file = readyFile(activity)
         if (file == null) {
-            Toast.makeText(activity, "No downloaded update is waiting.", Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, S.t(R.string.up_no_file), Toast.LENGTH_LONG).show()
             return
         }
         try {
             activity.startActivity(installIntent(activity, file))
         } catch (e: Exception) {
-            Toast.makeText(activity, "Could not open the installer.", Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, S.t(R.string.up_installer_failed), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -281,7 +277,7 @@ object UpdateManager {
 
         val notifications = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
-            notifications.createNotificationChannel(NotificationChannel(CHANNEL, "Updates", NotificationManager.IMPORTANCE_DEFAULT))
+            notifications.createNotificationChannel(NotificationChannel(CHANNEL, S.t(R.string.up_channel_name), NotificationManager.IMPORTANCE_DEFAULT))
         }
         val open = PendingIntent.getActivity(
             context, 7, installIntent(context, file),
@@ -289,8 +285,8 @@ object UpdateManager {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("Online Radios $version is ready")
-            .setContentText("Tap to install the update.")
+            .setContentTitle(S.t(R.string.up_notif_title, version))
+            .setContentText(S.t(R.string.up_notif_text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

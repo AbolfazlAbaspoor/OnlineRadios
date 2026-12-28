@@ -26,7 +26,7 @@ class SongsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Saved songs"
+        title = S.t(R.string.ls_saved_songs)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         container = LinearLayout(this).apply {
@@ -69,36 +69,36 @@ class SongsActivity : AppCompatActivity() {
     private fun build() {
         container.removeAllViews()
         container.addView(TextView(this).apply {
-            text = "Saved songs"
+            text = S.t(R.string.ls_saved_songs)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
         val list = SongStore.load(this)
         if (list.isEmpty()) {
             container.addView(TextView(this).apply {
-                text = "No saved songs yet. While a radio shows a song title, press Save this song on the main screen."
+                text = S.t(R.string.ls_songs_empty)
                 textSize = 16f * ui.textScale
             }, params())
             return
         }
         for (song in list) {
-            container.addView(button("${song.title}, on ${song.radio}, ${whenText(song.time)}") { options(song) }, params())
+            container.addView(button(S.t(R.string.ls_song_row, song.title, song.radio, whenText(song.time))) { options(song) }, params())
         }
-        container.addView(button("Share the whole list") { shareAll(list) }, params())
-        container.addView(button("Delete all songs") {
+        container.addView(button(S.t(R.string.ls_share_all)) { shareAll(list) }, params())
+        container.addView(button(S.t(R.string.ls_delete_all_songs)) {
             AlertDialog.Builder(this)
-                .setTitle("Delete all ${list.size} songs?")
-                .setPositiveButton("Delete all") { _, _ ->
+                .setTitle(S.t(R.string.ls_delete_all_title, list.size))
+                .setPositiveButton(S.t(R.string.ls_delete_all)) { _, _ ->
                     SongStore.save(this, emptyList())
                     build()
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(S.t(R.string.ls_cancel), null)
                 .show()
         }, params())
     }
 
     private fun options(song: Song) {
-        val items = arrayOf("Copy the title", "Share", "Delete")
+        val items = arrayOf(S.t(R.string.ls_copy_title), S.t(R.string.ls_share), S.t(R.string.ls_delete))
         AlertDialog.Builder(this)
             .setTitle(song.title)
             .setItems(items) { _, which ->
@@ -106,29 +106,29 @@ class SongsActivity : AppCompatActivity() {
                     0 -> {
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("song", song.title))
-                        Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, S.t(R.string.ls_copied), Toast.LENGTH_SHORT).show()
                     }
                     1 -> {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                            .putExtra(Intent.EXTRA_TEXT, "${song.title} (heard on ${song.radio})")
-                        startActivity(Intent.createChooser(send, "Share the song"))
+                            .putExtra(Intent.EXTRA_TEXT, S.t(R.string.ls_song_share_text, song.title, song.radio))
+                        startActivity(Intent.createChooser(send, S.t(R.string.ls_share_song)))
                     }
                     2 -> {
                         val all = SongStore.load(this)
                         all.removeAll { it.title == song.title && it.radio == song.radio && it.time == song.time }
                         SongStore.save(this, all)
                         build()
-                        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, S.t(R.string.ls_deleted_short), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(S.t(R.string.ls_close), null)
             .show()
     }
 
     private fun shareAll(list: List<Song>) {
         val text = list.joinToString("\n") { "${it.title} (${it.radio})" }
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        startActivity(Intent.createChooser(send, "Share the list"))
+        startActivity(Intent.createChooser(send, S.t(R.string.ls_share_list)))
     }
 }

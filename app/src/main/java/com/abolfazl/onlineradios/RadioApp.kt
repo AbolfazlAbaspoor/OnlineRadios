@@ -9,6 +9,7 @@ class RadioApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         // true = also give the settings added by newer versions their default value.
         Prefs.setDefaults(this)
         migrateDefaults()
@@ -36,6 +37,9 @@ class RadioApp : Application() {
     }
 
     companion object {
+        lateinit var instance: RadioApp
+            private set
+
         /** Sets the app language from the setting: system, en or fa. */
         fun applyLanguage(context: Context) {
             val tag = Prefs.of(context).getString("app_language", "system") ?: "system"

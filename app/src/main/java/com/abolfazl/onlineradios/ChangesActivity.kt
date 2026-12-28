@@ -25,7 +25,7 @@ class ChangesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "What is new"
+        title = S.t(R.string.up_wn_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         seenAtOpen = Changes.lastSeen(this)
@@ -79,19 +79,19 @@ class ChangesActivity : AppCompatActivity() {
     private fun build() {
         container.removeAllViews()
         val current = UpdateManager.currentVersion(this)
-        container.addView(heading("What is new in $current"))
+        container.addView(heading(S.t(R.string.up_wn_in, current)))
 
         // A newer version on GitHub, found by the last update check.
         val waiting = UpdateManager.waitingNotes(this)
         if (waiting != null) {
-            container.addView(heading("Waiting for you: ${waiting.first}"), params())
+            container.addView(heading(S.t(R.string.up_wn_waiting, waiting.first)), params())
             container.addView(line(waiting.second), params())
-            container.addView(button("Download it") { UpdateManager.check(this, manual = true) }, params())
+            container.addView(button(S.t(R.string.up_wn_download)) { UpdateManager.check(this, manual = true) }, params())
         }
 
         val tips = Changes.tips(this)
         if (tips.isNotEmpty()) {
-            container.addView(heading("Tips for you"), params())
+            container.addView(heading(S.t(R.string.up_wn_tips)), params())
             for (tip in tips) {
                 val action = tip.action
                 if (action != null) container.addView(button(tip.text) { Changes.open(this, action) }, params())
@@ -99,12 +99,12 @@ class ChangesActivity : AppCompatActivity() {
             }
         }
 
-        val releases = if (showAll) Changes.all(this) else Changes.since(this, seenAtOpen).ifEmpty { Changes.all(this).take(1) }
-        if (!showAll && seenAtOpen != null && Changes.since(this, seenAtOpen).isNotEmpty()) {
-            container.addView(heading("Since version $seenAtOpen"), params())
+        val releases = if (showAll) Changes.all(this) else Changes.since(this, seenAtOpen ?: "2.2").ifEmpty { Changes.all(this).take(1) }
+        if (!showAll && Changes.since(this, seenAtOpen ?: "2.2").isNotEmpty()) {
+            container.addView(heading(if (seenAtOpen != null) S.t(R.string.up_wn_since, seenAtOpen) else S.t(R.string.up_wn_latest)), params())
         }
         for (release in releases) {
-            container.addView(heading("Version ${release.version}"), params())
+            container.addView(heading(S.t(R.string.up_version_h, release.version)), params())
             for (item in release.items) {
                 val action = item.action
                 if (action != null) container.addView(button(item.text) { Changes.open(this, action) }, params())
@@ -112,7 +112,7 @@ class ChangesActivity : AppCompatActivity() {
             }
         }
         container.addView(
-            button(if (showAll) "Show less" else "Show all versions") {
+            button(if (showAll) S.t(R.string.up_wn_less) else S.t(R.string.up_wn_all)) {
                 showAll = !showAll
                 build()
             },
