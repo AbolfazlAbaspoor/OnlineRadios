@@ -101,6 +101,16 @@
             android:label="All versions"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".HealthActivity"
+            android:exported="false"
+            android:label="Test all radios"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".PlaylistActivity"
+            android:exported="false"
+            android:label="Playlist"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".MyLinksActivity"
             android:exported="false"
             android:label="My links"

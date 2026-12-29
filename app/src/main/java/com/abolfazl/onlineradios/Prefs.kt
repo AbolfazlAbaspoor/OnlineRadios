@@ -61,6 +61,8 @@ object Prefs {
     const val DEFAULTS_VERSION = "defaults_version"
     const val SLEEP_DEADLINE = "sleep_deadline"
     const val FAVORITES = "favorites"          // set of channel links
+    const val SONG_VOICE = "song_voice"
+    const val RESUME_AFTER_UPDATE = "resume_after_update"
     const val REC_MAX_MINUTES = "rec_max_minutes"
     const val REC_WIFI_ONLY = "rec_wifi_only"
     const val REC_KEEP_DAYS = "rec_keep_days"

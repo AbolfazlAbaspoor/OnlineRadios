@@ -1,3 +1,8 @@
+## 2.12
+- Playlists: a link to a playlist file with several links opens a list. Play this, suggest this link, save it or copy it. {my_links}
+- If a radio was playing when the app was updated, it plays again after the update.
+- Song titles are read aloud with the phone's voice, also when the screen is off. Settings, Accessibility.
+- Test all radios: finds the radios of the list that do not work. More options.
 ## 2.11
 - Record the radio you are listening to. Press Record this radio on the main screen. Recordings: More options. Settings, Recording.
 - All versions: open Changes, then All versions. Read what each version changed, and update to it or go back to it, with warnings.

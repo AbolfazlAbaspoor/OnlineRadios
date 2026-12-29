@@ -11,5 +11,6 @@
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="pause_on_noisy" app:title="@string/p_pause_on_noisy_t" />
     <ListPreference app:defaultValue="10" app:entries="@array/skip_entries" app:entryValues="@array/skip_values" app:iconSpaceReserved="false" app:key="skip_seconds" app:title="@string/p_skip_seconds_t" app:useSimpleSummaryProvider="true" />
     <SwitchPreferenceCompat app:iconSpaceReserved="false" app:key="sleep_fade" app:title="@string/p_sleep_fade_t" app:defaultValue="true" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="resume_after_update" app:title="@string/p_resume_after_update_t" />
     <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="@string/p_alarm_open_t" />
 </PreferenceScreen>

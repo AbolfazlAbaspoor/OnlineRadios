@@ -101,11 +101,14 @@ class MyLinksActivity : AppCompatActivity() {
     }
 
     private fun play(name: String, url: String) {
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_PLAY_NAME, name)
-                .putExtra(MainActivity.EXTRA_PLAY_URL, url)
-        )
+        // A playlist file with several links opens as a list first.
+        PlaylistActivity.playOrList(this, url) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_PLAY_NAME, name)
+                    .putExtra(MainActivity.EXTRA_PLAY_URL, url)
+            )
+        }
     }
 
     private fun playFromClipboard() {

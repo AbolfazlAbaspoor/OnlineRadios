@@ -84,7 +84,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
             }
             // After a restart, a time change or an update the alarms are set again.
-            else -> AlarmScheduler.scheduleAll(app)
+            else -> {
+                AlarmScheduler.scheduleAll(app)
+                // A radio that was playing when the app was updated starts again.
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) ResumeState.resumeIfNeeded(app)
+            }
         }
     }
 }

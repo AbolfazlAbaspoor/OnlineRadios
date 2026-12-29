@@ -254,12 +254,8 @@ class MainActivity : AppCompatActivity() {
         }
         ViewCompat.setAccessibilityLiveRegion(statusText, statusMode)
 
-        val songMode = if (prefs.getBoolean(Prefs.ANNOUNCE_SONG, false)) {
-            ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE
-        } else {
-            ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE
-        }
-        ViewCompat.setAccessibilityLiveRegion(songText, songMode)
+        // The song title is announced in refreshSong(), which also works when the text has just appeared.
+        ViewCompat.setAccessibilityLiveRegion(songText, ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE)
 
         if (prefs.getBoolean(Prefs.KEEP_SCREEN_ON, false)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -761,8 +757,14 @@ class MainActivity : AppCompatActivity() {
         // The plain song title is kept for the logic; the shown text may be in any language.
         currentSongTitle = if (showSong) song.orEmpty() else ""
         val text = if (showSong) S.t(R.string.m_now_playing, song) else ""
-        if (songText.text.toString() != text) songText.text = text
+        val changed = songText.text.toString() != text
+        if (changed) songText.text = text
         songText.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        // TalkBack reads the new title, unless the phone's voice is already doing it.
+        if (changed && text.isNotEmpty() && prefs.getBoolean(Prefs.ANNOUNCE_SONG, false) &&
+            !prefs.getBoolean(Prefs.SONG_VOICE, true)) {
+            songText.announceForAccessibility(text)
+        }
         if (::songButton.isInitialized) songButton.visibility = songText.visibility
     }
 
@@ -999,7 +1001,7 @@ class MainActivity : AppCompatActivity() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
         if (text != null && text.startsWith("http")) {
-            playUrl(S.t(R.string.m_custom_link), text)
+            PlaylistActivity.playOrList(this, text) { playUrl(S.t(R.string.m_custom_link), text) }
         } else {
             setStatus(S.t(R.string.m_no_link_clipboard))
         }

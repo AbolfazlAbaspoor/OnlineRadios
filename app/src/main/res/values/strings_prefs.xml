@@ -102,7 +102,7 @@
     <string name="p_announce_status_t">Announce the connection status</string>
     <string name="p_announce_status_d">TalkBack says connecting, playing and lost connection.</string>
     <string name="p_announce_song_t">Announce song titles</string>
-    <string name="p_announce_song_d">TalkBack reads out the song title when the radio sends it.</string>
+    <string name="p_announce_song_d">TalkBack reads out the song title while the app is on the screen.</string>
     <string name="p_cloud_open_t">Account and cloud backup</string>
     <string name="p_cloud_open_d">Sign in, back up, restore and sync between phones. Optional.</string>
     <string name="p_cloud_auto_sync_t">Sync automatically</string>
@@ -151,4 +151,8 @@
     <string name="p_rec_keep_days_d">Recordings older than this are deleted by themselves.</string>
     <string name="p_rec_announce_t">Announce recording</string>
     <string name="p_rec_announce_d">TalkBack says when a recording starts and when it is saved.</string>
+    <string name="p_song_voice_t">Speak song titles with the phone\'s voice</string>
+    <string name="p_song_voice_d">Reads the song title aloud, even when the screen is off or another app is open. The radio gets quieter while it speaks. When this is on, the option below is not used.</string>
+    <string name="p_resume_after_update_t">Keep playing after an update</string>
+    <string name="p_resume_after_update_d">If a radio was playing when the app was updated, it starts again after the update. Some phones block this. Then it starts when you open the app.</string>
 </resources>

@@ -15,7 +15,7 @@ import androidx.appcompat.app.AlertDialog
  */
 object SuggestDialog {
 
-    fun show(context: Context) {
+    fun show(context: Context, presetName: String = "", presetLink: String = "") {
         fun field(hint: String, type: Int): EditText = EditText(context).apply {
             this.hint = hint
             inputType = type
@@ -24,6 +24,8 @@ object SuggestDialog {
 
         val name = field(S.t(R.string.up_sg_name), InputType.TYPE_CLASS_TEXT)
         val link = field(S.t(R.string.up_sg_link), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        name.setText(presetName)
+        link.setText(presetLink)
         val language = field(S.t(R.string.up_sg_language), InputType.TYPE_CLASS_TEXT)
         val category = field(S.t(R.string.up_sg_category), InputType.TYPE_CLASS_TEXT)
 

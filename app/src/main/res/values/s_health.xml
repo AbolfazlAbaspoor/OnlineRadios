@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="h_more_health">Test all radios</string>
+    <string name="h_title">Test all radios</string>
+    <string name="h_intro">Tries every radio of the list and shows the ones that do not work. It uses some internet and takes a few minutes. Nothing is sent anywhere.</string>
+    <string name="h_start">Start the test</string>
+    <string name="h_stop">Stop the test</string>
+    <string name="h_progress">Tested %1$d of %2$d. Not working: %3$d</string>
+    <string name="h_done">Done. Tested %1$d radios. Not working: %2$d.</string>
+    <string name="h_all_ok">Every radio answered.</string>
+    <string name="h_share">Share the list of broken radios</string>
+    <string name="h_item">%1$s: %2$s</string>
+    <string name="h_detail">%1$s\n\n%2$s</string>
+    <string name="h_again">Test again</string>
+    <string name="h_err_code">the server refused</string>
+    <string name="h_err_page">it is a web page, not a radio</string>
+    <string name="h_err_empty">no sound came</string>
+    <string name="h_err_slow">it did not answer in time</string>
+    <string name="h_err_connect">could not connect</string>
+</resources>

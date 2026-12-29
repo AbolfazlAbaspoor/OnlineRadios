@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="h_more_health">تست همهٔ رادیوها</string>
+    <string name="h_title">تست همهٔ رادیوها</string>
+    <string name="h_intro">همهٔ رادیوهای فهرست را امتحان می‌کند و آن‌هایی را که کار نمی‌کنند نشان می‌دهد. مقداری اینترنت مصرف می‌کند و چند دقیقه طول می‌کشد. چیزی به جایی فرستاده نمی‌شود.</string>
+    <string name="h_start">شروع تست</string>
+    <string name="h_stop">توقف تست</string>
+    <string name="h_progress">%1$d از %2$d تست شد. خراب: %3$d</string>
+    <string name="h_done">تمام شد. %1$d رادیو تست شد. خراب: %2$d.</string>
+    <string name="h_all_ok">همهٔ رادیوها جواب دادند.</string>
+    <string name="h_share">اشتراک فهرست رادیوهای خراب</string>
+    <string name="h_item">%1$s: %2$s</string>
+    <string name="h_detail">%1$s\n\n%2$s</string>
+    <string name="h_again">تست دوباره</string>
+    <string name="h_err_code">سرور قبول نکرد</string>
+    <string name="h_err_page">صفحهٔ وب است، نه رادیو</string>
+    <string name="h_err_empty">صدایی نیامد</string>
+    <string name="h_err_slow">به‌موقع جواب نداد</string>
+    <string name="h_err_connect">وصل نشد</string>
+</resources>

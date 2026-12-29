@@ -16,6 +16,7 @@ enum class MoreItem(
     LANGUAGES("languages", R.string.m_more_languages, true, true),
     SONGS("songs", R.string.m_more_songs, true, true),
     RECORDINGS("recordings", R.string.r_more_recordings, true, true),
+    HEALTH("health", R.string.h_more_health, true, true),
     FAV_ORDER("fav_order", R.string.m_more_fav_order, true, true),
     MY_LINKS("my_links", R.string.m_my_links, true, true),
     CHANGES("changes", R.string.m_more_changes, true, true),
@@ -34,7 +35,7 @@ object MoreItems {
         val keys = saved?.split(",")?.filter { it.isNotEmpty() }?.toSet()
         // A shortcut that was added after the user chose their list is shown, until they decide about it.
         val seen = Prefs.of(context).getString(Prefs.MORE_ITEMS_SEEN, null)?.split(",")?.toSet()
-            ?: MoreItem.values().filter { it.key != "recordings" }.map { it.key }.toSet()
+            ?: MoreItem.values().filter { it.key != "recordings" && it.key != "health" }.map { it.key }.toSet()
         return MoreItem.values().filter { item ->
             (item != MoreItem.REVIEW || Review.isOwner(context)) &&
                 (!item.canHide || (
