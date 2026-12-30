@@ -55,17 +55,26 @@ class RadioWidget : AppWidgetProvider() {
         private fun build(context: Context): RemoteViews {
             val file = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             val state = file.getString("state", "stopped") ?: "stopped"
-            val name = file.getString("name", "").orEmpty().ifEmpty { "No radio chosen yet" }
+            val name = file.getString("name", "").orEmpty().ifEmpty { S.t(R.string.m_widget_no_radio) }
             val playing = state != "stopped"
+            // "state" is a stored code ("playing", "connecting", "stopped"); only its shown text is translated.
+            val stateText = when (state) {
+                "playing" -> S.t(R.string.m_state_playing)
+                "connecting" -> S.t(R.string.m_state_connecting)
+                "stopped" -> S.t(R.string.m_state_stopped)
+                else -> state
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_radio)
             views.setTextViewText(R.id.widget_title, name)
-            views.setTextViewText(R.id.widget_status, state)
-            views.setTextViewText(R.id.widget_toggle, if (playing) "Stop" else "Play")
-            views.setContentDescription(R.id.widget_title, "Radio: $name. Status: $state")
-            views.setContentDescription(R.id.widget_toggle, if (playing) "Stop the radio" else "Play the radio")
-            views.setContentDescription(R.id.widget_previous, "Previous radio")
-            views.setContentDescription(R.id.widget_next, "Next radio")
+            views.setTextViewText(R.id.widget_status, stateText)
+            views.setTextViewText(R.id.widget_previous, S.t(R.string.m_widget_btn_prev))
+            views.setTextViewText(R.id.widget_next, S.t(R.string.m_widget_btn_next))
+            views.setTextViewText(R.id.widget_toggle, if (playing) S.t(R.string.m_widget_stop) else S.t(R.string.m_widget_play))
+            views.setContentDescription(R.id.widget_title, S.t(R.string.m_widget_cd_title, name, stateText))
+            views.setContentDescription(R.id.widget_toggle, if (playing) S.t(R.string.m_widget_cd_stop) else S.t(R.string.m_widget_cd_play))
+            views.setContentDescription(R.id.widget_previous, S.t(R.string.m_widget_prev))
+            views.setContentDescription(R.id.widget_next, S.t(R.string.m_widget_next))
             views.setOnClickPendingIntent(R.id.widget_toggle, command(context, "toggle", 1))
             views.setOnClickPendingIntent(R.id.widget_previous, command(context, "previous", 2))
             views.setOnClickPendingIntent(R.id.widget_next, command(context, "next", 3))

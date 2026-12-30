@@ -17,19 +17,27 @@ data class Alarm(
     val name: String,
     val url: String,
     val enabled: Boolean,
-    val stopAfter: Int = 0 // minutes; 0 = keep playing
+    val stopAfter: Int = 0, // minutes; 0 = keep playing. For a recording alarm: how long to record
+    val record: Boolean = false // true = record the radio instead of playing it
 ) {
     fun timeText(): String = String.format("%02d:%02d", hour, minute)
 
     fun daysText(): String {
-        if (days == 0) return "once"
-        if (days == 127) return "every day"
-        val names = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return names.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(" ")
+        if (days == 0) return S.t(R.string.pl_once)
+        if (days == 127) return S.t(R.string.pl_every_day)
+        val names = listOf(
+            S.t(R.string.pl_day_mon_s), S.t(R.string.pl_day_tue_s), S.t(R.string.pl_day_wed_s), S.t(R.string.pl_day_thu_s),
+            S.t(R.string.pl_day_fri_s), S.t(R.string.pl_day_sat_s), S.t(R.string.pl_day_sun_s)
+        )
+        return names.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(S.t(R.string.pl_day_sep))
     }
 
-    fun description(): String =
-        "${timeText()}, ${daysText()}, $name, " + (if (stopAfter > 0) "stops after $stopAfter minutes, " else "") + if (enabled) "on" else "off"
+    fun description(): String {
+        val parts = mutableListOf(timeText(), daysText(), name)
+        if (record) parts.add(S.t(R.string.sr_records_for, stopAfter)) else if (stopAfter > 0) parts.add(S.t(R.string.pl_stops_after, stopAfter))
+        parts.add(S.t(if (enabled) R.string.pl_on else R.string.pl_off))
+        return parts.joinToString(S.t(R.string.pl_sep))
+    }
 
     /** The next moment this alarm rings, after [from]. */
     fun nextTime(from: Long = System.currentTimeMillis()): Long {
@@ -60,7 +68,7 @@ object AlarmStore {
                 val o = array.getJSONObject(i)
                 Alarm(
                     o.getInt("id"), o.getInt("hour"), o.getInt("minute"), o.optInt("days", 0),
-                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true), o.optInt("stopAfter", 0)
+                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true), o.optInt("stopAfter", 0), o.optBoolean("record", false)
                 )
             }
         } catch (e: Exception) {
@@ -73,7 +81,7 @@ object AlarmStore {
         for (a in alarms) {
             array.put(
                 JSONObject().put("id", a.id).put("hour", a.hour).put("minute", a.minute)
-                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled).put("stopAfter", a.stopAfter)
+                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled).put("stopAfter", a.stopAfter).put("record", a.record)
             )
         }
         Prefs.of(context).edit().putString(Prefs.ALARMS, array.toString()).apply()

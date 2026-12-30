@@ -34,20 +34,20 @@ object MyLinksStore {
 
     /** A name for a link written without one: the address of the site. */
     fun nameFor(url: String): String =
-        url.substringAfter("://").substringBefore('/').substringBefore(':').removePrefix("www.").ifEmpty { "My link" }
+        url.substringAfter("://").substringBefore('/').substringBefore(':').removePrefix("www.").ifEmpty { S.t(R.string.ls_default_link_name) }
 
     /**
      * Checks a link before it is saved. Returns the reason in words, or null when it is fine.
      * [except] is the position of the link being edited, which does not count as a duplicate of itself.
      */
     fun problem(context: Context, url: String, except: Int = -1): String? {
-        if (!url.startsWith("http://") && !url.startsWith("https://")) return "The link must start with http:// or https://"
-        if (url.length > 500 || url.any { it.isWhitespace() }) return "The link has spaces or is too long"
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return S.t(R.string.ls_link_bad_start)
+        if (url.length > 500 || url.any { it.isWhitespace() }) return S.t(R.string.ls_link_bad_form)
         val key = ChannelStore.normalize(url)
         load(context).forEachIndexed { i, l ->
-            if (i != except && ChannelStore.normalize(l.url) == key) return "You already saved this link as ${l.name}"
+            if (i != except && ChannelStore.normalize(l.url) == key) return S.t(R.string.ls_link_duplicate, l.name)
         }
-        if (ChannelStore.isKnown(context, url)) return "This radio is already in the list of the app. Play it from there"
+        if (ChannelStore.isKnown(context, url)) return S.t(R.string.ls_link_known)
         return null
     }
 }

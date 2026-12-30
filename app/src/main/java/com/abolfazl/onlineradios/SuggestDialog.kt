@@ -15,17 +15,19 @@ import androidx.appcompat.app.AlertDialog
  */
 object SuggestDialog {
 
-    fun show(context: Context) {
+    fun show(context: Context, presetName: String = "", presetLink: String = "") {
         fun field(hint: String, type: Int): EditText = EditText(context).apply {
             this.hint = hint
             inputType = type
             minimumHeight = (48 * context.resources.displayMetrics.density).toInt()
         }
 
-        val name = field("Radio name", InputType.TYPE_CLASS_TEXT)
-        val link = field("Stream link (starts with http)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-        val language = field("Language, for example Persian", InputType.TYPE_CLASS_TEXT)
-        val category = field("Category, for example Music", InputType.TYPE_CLASS_TEXT)
+        val name = field(S.t(R.string.up_sg_name), InputType.TYPE_CLASS_TEXT)
+        val link = field(S.t(R.string.up_sg_link), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        name.setText(presetName)
+        link.setText(presetLink)
+        val language = field(S.t(R.string.up_sg_language), InputType.TYPE_CLASS_TEXT)
+        val category = field(S.t(R.string.up_sg_category), InputType.TYPE_CLASS_TEXT)
 
         val pad = (20 * context.resources.displayMetrics.density).toInt()
         val content = LinearLayout(context).apply {
@@ -37,27 +39,27 @@ object SuggestDialog {
         }
 
         val dialog = AlertDialog.Builder(context)
-            .setTitle("Suggest a radio")
+            .setTitle(S.t(R.string.up_sg_title))
             .setView(content)
-            .setPositiveButton("Send", null)
-            .setNeutralButton("Share", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(S.t(R.string.up_sg_send), null)
+            .setNeutralButton(S.t(R.string.up_sg_share), null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .create()
         dialog.show()
 
         // Set here, so the dialog stays open when something is missing.
         fun valid(): Boolean {
             if (name.text.isBlank()) {
-                name.error = "Write the name of the radio"
+                name.error = S.t(R.string.up_sg_err_name)
                 return false
             }
             val address = link.text.toString().trim()
             if (!address.startsWith("http://") && !address.startsWith("https://")) {
-                link.error = "The link must start with http:// or https://"
+                link.error = S.t(R.string.up_sg_err_link)
                 return false
             }
             if (ChannelStore.isKnown(context, address)) {
-                link.error = "This radio is already in the list"
+                link.error = S.t(R.string.up_sg_err_dup)
                 return false
             }
             return true
@@ -69,7 +71,7 @@ object SuggestDialog {
             if (!CloudAuth.isSignedIn(app)) {
                 Toast.makeText(
                     context,
-                    "To send it from here, sign in with GitHub in More options, Account and cloud backup. Or use Share.",
+                    S.t(R.string.up_sg_signin),
                     Toast.LENGTH_LONG
                 ).show()
                 return@setOnClickListener
@@ -80,16 +82,18 @@ object SuggestDialog {
             val cat = category.text.toString().trim()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
             CloudSync.background {
+                var sent = false
                 val message = try {
                     GitHubApi.createSuggestion(CloudAuth.accessToken(app), n, l, lang, cat)
-                    "Sent. Thank you. The owner will listen and decide."
+                    sent = true
+                    S.t(R.string.up_sg_sent)
                 } catch (e: Exception) {
                     val code = (e as? GitHubApi.ApiException)?.code
-                    if (code == 403 || code == 404) "GitHub did not allow sending from the app. Use Share instead." else CloudSync.describe(e)
+                    if (code == 403 || code == 404) S.t(R.string.up_sg_refused) else CloudSync.describe(e)
                 }
                 CloudSync.onMain {
                     Toast.makeText(app, message, Toast.LENGTH_LONG).show()
-                    if (message.startsWith("Sent")) {
+                    if (sent) {
                         try { dialog.dismiss() } catch (e: Exception) { }
                     } else {
                         try { dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true } catch (e: Exception) { }
@@ -110,7 +114,7 @@ object SuggestDialog {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             }
-            context.startActivity(Intent.createChooser(send, "Share suggestion"))
+            context.startActivity(Intent.createChooser(send, S.t(R.string.up_sg_chooser)))
             dialog.dismiss()
         }
     }

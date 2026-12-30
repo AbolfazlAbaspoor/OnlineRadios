@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sr_kind_title">What should this alarm do?</string>
+    <string name="sr_kind_play">Play the radio</string>
+    <string name="sr_kind_record">Record the radio</string>
+    <string name="sr_len_title">How long should it record?</string>
+    <string name="sr_len_15">15 minutes</string>
+    <string name="sr_len_30">30 minutes</string>
+    <string name="sr_len_60">1 hour</string>
+    <string name="sr_len_120">2 hours</string>
+    <string name="sr_len_180">3 hours</string>
+    <string name="sr_records_for">records for %1$d minutes</string>
+    <string name="sr_notif_recording">Recording %1$s</string>
+    <string name="sr_notif_saved">Recording saved: %1$s</string>
+    <string name="sr_notif_failed">The scheduled recording failed: %1$s</string>
+    <string name="bt_perm_denied">Bluetooth permission is needed to see which device connects.</string>
+    <string name="bt_none_paired">No paired Bluetooth devices were found.</string>
+    <string name="bt_pick_title">Devices that start the radio</string>
+    <string name="p_bt_autoplay_t">Play when Bluetooth audio connects</string>
+    <string name="p_bt_autoplay_d">When headphones, a speaker or a car connect, the last radio starts by itself. Some phones block this while the app is closed.</string>
+    <string name="p_bt_devices_t">Bluetooth devices for auto-play</string>
+    <string name="p_bt_devices_d">Choose which paired devices start the radio. If you choose none, any Bluetooth audio device starts it.</string>
+    <string name="sc_toggle_s">Play or stop</string>
+    <string name="sc_toggle_l">Play or stop the radio</string>
+    <string name="sc_next_s">Next radio</string>
+    <string name="sc_next_l">Play the next radio</string>
+    <string name="sc_prev_s">Previous radio</string>
+    <string name="sc_prev_l">Play the previous radio</string>
+</resources>

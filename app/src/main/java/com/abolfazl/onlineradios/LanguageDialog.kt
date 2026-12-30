@@ -13,18 +13,18 @@ object LanguageDialog {
         val checked = BooleanArray(languages.size) { languages[it].lowercase() in chosen }
 
         AlertDialog.Builder(context)
-            .setTitle("Which languages of radios do you want to see?")
+            .setTitle(S.t(R.string.m_lang_title))
             .setMultiChoiceItems(languages.toTypedArray(), checked) { _, which, isChecked ->
                 checked[which] = isChecked
             }
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(S.t(R.string.m_save)) { _, _ ->
                 val set = languages.filterIndexed { i, _ -> checked[i] }.toSet()
                 prefs.edit()
                     .putStringSet(Prefs.LANGUAGES, set)
                     .putBoolean(Prefs.ALL_LANGUAGES, false)
                     .apply()
             }
-            .setNegativeButton(if (firstTime) "Show all languages" else "Cancel") { _, _ ->
+            .setNegativeButton(if (firstTime) S.t(R.string.m_show_all_languages) else S.t(R.string.m_cancel)) { _, _ ->
                 if (firstTime) {
                     prefs.edit().putStringSet(Prefs.LANGUAGES, emptySet()).apply()
                 }

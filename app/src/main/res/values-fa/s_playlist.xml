@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pls_title">فهرست پخش</string>
+    <string name="pls_loading">در حال خواندن فهرست پخش...</string>
+    <string name="pls_failed">خواندن این فهرست پخش ممکن نشد.</string>
+    <string name="pls_count">%1$d لینک در این فهرست پخش</string>
+    <string name="pls_item">%1$d. %2$s</string>
+    <string name="pls_unnamed">رادیو %1$d</string>
+    <string name="pls_play">پخش این</string>
+    <string name="pls_suggest">پیشنهاد این لینک</string>
+    <string name="pls_save">ذخیره در لینک‌های من</string>
+    <string name="pls_copy">کپی لینک</string>
+    <string name="pls_saved">در لینک‌های من ذخیره شد.</string>
+    <string name="pls_copied">لینک کپی شد.</string>
+</resources>

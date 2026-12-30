@@ -43,7 +43,7 @@ class ReviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Radio suggestions"
+        title = S.t(R.string.up_rv_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         container = LinearLayout(this).apply {
@@ -94,8 +94,8 @@ class ReviewActivity : AppCompatActivity() {
                 p.addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
                         stopListening(false)
-                        if (alive()) show("This link does not play. Reject it, or ask the sender for a better link.") {
-                            container.addView(button("Back to the suggestions") { load() }, params())
+                        if (alive()) show(S.t(R.string.up_rv_noplay)) {
+                            container.addView(button(S.t(R.string.up_rv_back)) { load() }, params())
                         }
                     }
                 })
@@ -149,19 +149,19 @@ class ReviewActivity : AppCompatActivity() {
 
     private fun show(vararg lines: String, extra: (() -> Unit)? = null) {
         container.removeAllViews()
-        container.addView(heading("Radio suggestions"))
+        container.addView(heading(S.t(R.string.up_rv_title)))
         for (line in lines) container.addView(message(line), params())
         extra?.invoke()
     }
 
     private fun load() {
         if (!Review.isOwner(this)) {
-            show("This screen is only for the owner of the project, signed in with his GitHub account.")
+            show(S.t(R.string.up_rv_owner_only))
             return
         }
         if (busy) return
         busy = true
-        show("Loading the suggestions...")
+        show(S.t(R.string.up_rv_loading))
         val app = applicationContext
         CloudSync.background {
             try {
@@ -173,7 +173,7 @@ class ReviewActivity : AppCompatActivity() {
                 CloudSync.onMain {
                     if (alive()) {
                         busy = false
-                        show(text) { container.addView(button("Try again") { load() }, params()) }
+                        show(text) { container.addView(button(S.t(R.string.up_rv_retry)) { load() }, params()) }
                     }
                 }
             }
@@ -183,88 +183,87 @@ class ReviewActivity : AppCompatActivity() {
     private fun render(list: List<GitHubApi.Suggestion>) {
         lastList = list
         container.removeAllViews()
-        container.addView(heading("Radio suggestions"))
+        container.addView(heading(S.t(R.string.up_rv_title)))
         val now = listening
         if (now != null) {
-            container.addView(message("Listening to $now"), params())
-            container.addView(button("Stop listening") { stopListening(true) }, params())
+            container.addView(message(S.t(R.string.up_rv_listening, now)), params())
+            container.addView(button(S.t(R.string.up_rv_stop)) { stopListening(true) }, params())
         }
         if (list.isEmpty()) {
-            container.addView(message("There are no open suggestions."), params())
+            container.addView(message(S.t(R.string.up_rv_none)), params())
         } else {
-            container.addView(message("${list.size} suggestions. Choose one to listen, approve or reject it."), params())
+            container.addView(message(S.t(R.string.up_rv_count, list.size)), params())
         }
         for (s in list) {
             val details = listOf(s.language, s.category).filter { it.isNotEmpty() }.joinToString(", ")
             val duplicate = ChannelStore.isKnown(this, s.link)
-            val label = s.name.ifEmpty { "Without a name" } + (if (details.isEmpty()) "" else ", $details") +
-                ", from ${s.author}" + (if (duplicate) ", already in the list" else "")
+            val label = s.name.ifEmpty { S.t(R.string.up_rv_noname) } + (if (details.isEmpty()) "" else ", $details") +
+                S.t(R.string.up_rv_from, s.author) + (if (duplicate) S.t(R.string.up_rv_dup_label) else "")
             container.addView(button(label) { options(s) }, params())
         }
-        container.addView(button("Refresh") { load() }, params())
+        container.addView(button(S.t(R.string.up_rv_refresh)) { load() }, params())
     }
 
     private fun options(s: GitHubApi.Suggestion) {
         val valid = s.name.isNotEmpty() && s.link.startsWith("http")
         val duplicate = ChannelStore.isKnown(this, s.link)
-        val text = "Name: ${s.name}\nLink: ${s.link}\nLanguage: ${s.language.ifEmpty { "-" }}\n" +
-            "Category: ${s.category.ifEmpty { "-" }}\nFrom: ${s.author}" +
-            (if (duplicate) "\n\nThis link is already in the list." else "")
+        val text = S.t(
+            R.string.up_rv_details, s.name, s.link, s.language.ifEmpty { "-" }, s.category.ifEmpty { "-" }, s.author
+        ) + (if (duplicate) "\n\n" + S.t(R.string.up_rv_dup_note) else "")
         AlertDialog.Builder(this)
-            .setTitle("Suggestion ${s.number}")
+            .setTitle(S.t(R.string.up_rv_item_title, s.number))
             .setMessage(text)
-            .setPositiveButton("Approve") { _, _ ->
+            .setPositiveButton(S.t(R.string.up_rv_approve)) { _, _ ->
                 when {
-                    !valid -> show("This suggestion has no valid name or link. Reject it.") {
-                        container.addView(button("Back to the suggestions") { load() }, params())
+                    !valid -> show(S.t(R.string.up_rv_invalid)) {
+                        container.addView(button(S.t(R.string.up_rv_back)) { load() }, params())
                     }
-                    duplicate -> show("This radio is already in the list. Reject it.") {
-                        container.addView(button("Back to the suggestions") { load() }, params())
+                    duplicate -> show(S.t(R.string.up_rv_dup_msg)) {
+                        container.addView(button(S.t(R.string.up_rv_back)) { load() }, params())
                     }
                     else -> confirmApprove(s)
                 }
             }
-            .setNeutralButton("Listen first") { _, _ ->
+            .setNeutralButton(S.t(R.string.up_rv_listen_first)) { _, _ ->
                 if (valid) listen(s)
             }
-            .setNegativeButton("Reject") { _, _ -> confirmReject(s) }
+            .setNegativeButton(S.t(R.string.up_rv_reject)) { _, _ -> confirmReject(s) }
             .show()
     }
 
     private fun confirmApprove(s: GitHubApi.Suggestion) {
         AlertDialog.Builder(this)
-            .setTitle("Add ${s.name} for everybody?")
-            .setMessage("It will be added to channels.txt in a minute and appear in the app of all users at their next update.")
-            .setPositiveButton("Approve") { _, _ -> run(s, true) }
-            .setNegativeButton("Cancel", null)
+            .setTitle(S.t(R.string.up_rv_approve_title, s.name))
+            .setMessage(S.t(R.string.up_rv_approve_msg))
+            .setPositiveButton(S.t(R.string.up_rv_approve)) { _, _ -> run(s, true) }
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun confirmReject(s: GitHubApi.Suggestion) {
         AlertDialog.Builder(this)
-            .setTitle("Reject ${s.name}?")
-            .setMessage("The suggestion is closed and a thank-you comment is written.")
-            .setPositiveButton("Reject") { _, _ -> run(s, false) }
-            .setNegativeButton("Cancel", null)
+            .setTitle(S.t(R.string.up_rv_reject_title, s.name))
+            .setMessage(S.t(R.string.up_rv_reject_msg))
+            .setPositiveButton(S.t(R.string.up_rv_reject)) { _, _ -> run(s, false) }
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun run(s: GitHubApi.Suggestion, approve: Boolean) {
         if (busy) return
         busy = true
-        show(if (approve) "Approving..." else "Rejecting...")
+        show(if (approve) S.t(R.string.up_rv_approving) else S.t(R.string.up_rv_rejecting))
         val app = applicationContext
         CloudSync.background {
             val result = try {
                 val token = CloudAuth.accessToken(app)
                 if (approve) GitHubApi.approveSuggestion(token, s.number) else GitHubApi.rejectSuggestion(token, s.number)
-                if (approve) "Approved. In about a minute the radio is added to channels.txt and the suggestion closes."
-                else "Rejected and closed."
+                if (approve) S.t(R.string.up_rv_approved)
+                else S.t(R.string.up_rv_rejected)
             } catch (e: Exception) {
                 val code = (e as? GitHubApi.ApiException)?.code
                 if (code == 403 || code == 404) {
-                    "GitHub refused. The GitHub App needs the permission Issues: Read and write, and must be installed on the repository. " +
-                        "After that, sign out and sign in again in the app."
+                    S.t(R.string.up_rv_refused)
                 } else {
                     CloudSync.describe(e)
                 }
@@ -272,7 +271,7 @@ class ReviewActivity : AppCompatActivity() {
             CloudSync.onMain {
                 if (alive()) {
                     busy = false
-                    show(result) { container.addView(button("Back to the suggestions") { load() }, params()) }
+                    show(result) { container.addView(button(S.t(R.string.up_rv_back)) { load() }, params()) }
                 }
             }
         }

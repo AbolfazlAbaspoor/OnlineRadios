@@ -19,12 +19,19 @@ object Changes {
 
     private fun state(context: Context) = context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
 
-    /** The list from assets/changelog.txt, newest version first. */
+    private fun readAsset(context: Context, name: String): String =
+        context.assets.open(name).bufferedReader().use { it.readText() }
+
+    /** The list from assets/changelog.txt (changelog_fa.txt in Persian), newest version first. */
     fun all(context: Context): List<ChangeRelease> {
         val text = try {
-            context.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+            readAsset(context, if (S.isPersian()) "changelog_fa.txt" else "changelog.txt")
         } catch (e: Exception) {
-            return emptyList()
+            try {
+                readAsset(context, "changelog.txt")
+            } catch (e2: Exception) {
+                return emptyList()
+            }
         }
         val result = ArrayList<ChangeRelease>()
         var version: String? = null
@@ -72,15 +79,19 @@ object Changes {
             markSeen(activity)
             return
         }
-        val releases = if (seen == null) all(activity).take(1) else since(activity, seen)
+        // Versions before 2.4 did not remember the version. Such a phone is shown everything since 2.2.
+        val releases = since(activity, seen ?: "2.2")
         markSeen(activity)
         if (releases.isEmpty()) return
-        val lines = releases.flatMap { it.items }.take(6).joinToString("\n") { "• " + it.text }
+        // Every version between the old one and this one, newest first, each with its own heading.
+        val lines = releases.joinToString("\n\n") { release ->
+            S.t(R.string.up_version_h, release.version) + "\n" + release.items.joinToString("\n") { "• " + it.text }
+        }
         AlertDialog.Builder(activity)
-            .setTitle("Updated to $current")
+            .setTitle(S.t(R.string.up_updated_to, current))
             .setMessage(lines)
-            .setPositiveButton("See all and tips") { _, _ -> activity.startActivity(Intent(activity, ChangesActivity::class.java)) }
-            .setNegativeButton("Close", null)
+            .setPositiveButton(S.t(R.string.up_see_all)) { _, _ -> activity.startActivity(Intent(activity, ChangesActivity::class.java)) }
+            .setNegativeButton(S.t(R.string.up_close), null)
             .show()
     }
 
@@ -89,13 +100,13 @@ object Changes {
         val prefs = Prefs.of(context)
         val list = ArrayList<Tip>()
         if ((prefs.getStringSet(Prefs.FAVORITES, emptySet()) ?: emptySet()).isEmpty()) {
-            list.add(Tip("Long-press a radio to make it a favorite. Favorites come first.", null))
+            list.add(Tip(S.t(R.string.up_tip_fav), null))
         }
-        if (AlarmStore.load(context).isEmpty()) list.add(Tip("Wake up to a radio. Set an alarm.", "alarm"))
-        if (!prefs.getBoolean(Prefs.EQ_ENABLED, false)) list.add(Tip("Try the equalizer and bass boost.", "equalizer"))
-        if (!CloudAuth.isSignedIn(context)) list.add(Tip("Keep your settings safe. Back up with GitHub.", "account"))
-        if (!prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) list.add(Tip("Turn on history to sort recently played first.", "history"))
-        list.add(Tip("Know a good radio? Suggest it.", "suggest"))
+        if (AlarmStore.load(context).isEmpty()) list.add(Tip(S.t(R.string.up_tip_alarm), "alarm"))
+        if (!prefs.getBoolean(Prefs.EQ_ENABLED, false)) list.add(Tip(S.t(R.string.up_tip_eq), "equalizer"))
+        if (!CloudAuth.isSignedIn(context)) list.add(Tip(S.t(R.string.up_tip_backup), "account"))
+        if (!prefs.getBoolean(Prefs.HISTORY_ENABLED, false)) list.add(Tip(S.t(R.string.up_tip_history), "history"))
+        list.add(Tip(S.t(R.string.up_tip_suggest), "suggest"))
         return list.take(3)
     }
 

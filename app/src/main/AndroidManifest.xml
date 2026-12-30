@@ -10,7 +10,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- usesCleartextTraffic is needed because the radio links start with http:// -->
@@ -39,7 +42,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <activity
+            android:name=".ShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
             android:name=".SettingsActivity"
@@ -90,6 +102,26 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".RecordingsActivity"
+            android:exported="false"
+            android:label="Recordings"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".VersionsActivity"
+            android:exported="false"
+            android:label="All versions"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".HealthActivity"
+            android:exported="false"
+            android:label="Test all radios"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".PlaylistActivity"
+            android:exported="false"
+            android:label="Playlist"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".MyLinksActivity"
             android:exported="false"
             android:label="My links"
@@ -126,6 +158,14 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".BluetoothReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
             </intent-filter>
         </receiver>
 

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v_title">All versions</string>
+    <string name="v_open">All versions and switching version</string>
+    <string name="v_installed">Version %1$s, installed</string>
+    <string name="v_version">Version %1$s</string>
+    <string name="v_this">This is the version you are using.</string>
+    <string name="v_changes">What changed in this version</string>
+    <string name="v_switch">Switch to this version</string>
+    <string name="v_checking">Checking if this version can be installed...</string>
+    <string name="v_unavailable">This version cannot be installed. Only versions published on GitHub can be installed.</string>
+    <string name="v_check_failed">Could not check this version. Check the internet and try again.</string>
+    <string name="v_update_to">Update to version %1$s</string>
+    <string name="v_go_back_to">Go back to version %1$s</string>
+    <string name="v_warn_title">Go back to an older version?</string>
+    <string name="v_warn_message">Android does not let an older app replace a newer one. To go back, you must uninstall the app first. That deletes everything stored on this phone: settings, favorites, history, saved songs, my links, alarms and recordings.\n\nBefore that, back up to your cloud account and remember your backup password. An older version may not understand a backup made by a newer one, and it does not have the newer features.\n\nThe file is saved in your Downloads folder as %1$s.</string>
+    <string name="v_download_file">Download the file</string>
+    <string name="v_steps_title">Next steps</string>
+    <string name="v_steps_message">1. Wait until the download is finished.\n2. Back up now, if you have not.\n3. Uninstall this app.\n4. Open Downloads and tap %1$s to install it.</string>
+    <string name="v_backup_now">Back up now</string>
+    <string name="v_uninstall">Uninstall this app</string>
+    <string name="v_open_downloads">Open Downloads</string>
+    <string name="v_dl_started">The download started.</string>
+    <string name="v_dl_failed">Could not start the download.</string>
+</resources>

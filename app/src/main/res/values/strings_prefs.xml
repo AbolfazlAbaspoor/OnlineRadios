@@ -102,7 +102,7 @@
     <string name="p_announce_status_t">Announce the connection status</string>
     <string name="p_announce_status_d">TalkBack says connecting, playing and lost connection.</string>
     <string name="p_announce_song_t">Announce song titles</string>
-    <string name="p_announce_song_d">TalkBack reads out the song title when the radio sends it.</string>
+    <string name="p_announce_song_d">TalkBack reads out the song title while the app is on the screen.</string>
     <string name="p_cloud_open_t">Account and cloud backup</string>
     <string name="p_cloud_open_d">Sign in, back up, restore and sync between phones. Optional.</string>
     <string name="p_cloud_auto_sync_t">Sync automatically</string>
@@ -135,4 +135,24 @@
     <string name="pref_updating">Updating...</string>
     <string name="desc_action">Description</string>
     <string name="ok">OK</string>
+    <string name="p_update_background_t">Download updates in the background</string>
+    <string name="p_update_background_d">Off: a screen shows the percent and the time left, and the installer opens when it is done. On: only Android\'s own notification shows it.</string>
+    <string name="p_update_progress_t">Show the download progress</string>
+    <string name="p_update_progress_d">Open the download screen. You can move the download to the background there.</string>
+    <string name="p_page_recording_t">Recording</string>
+    <string name="p_page_recording_d">Time limit, Wi-Fi only, automatic cleanup and the list of recordings.</string>
+    <string name="p_rec_open_t">Recordings</string>
+    <string name="p_rec_open_d">Open the list: play, share, rename, delete.</string>
+    <string name="p_rec_max_minutes_t">Longest recording</string>
+    <string name="p_rec_max_minutes_d">A recording stops by itself after this time.</string>
+    <string name="p_rec_wifi_only_t">Record only on Wi-Fi</string>
+    <string name="p_rec_wifi_only_d">Do not record over mobile data.</string>
+    <string name="p_rec_keep_days_t">Delete old recordings</string>
+    <string name="p_rec_keep_days_d">Recordings older than this are deleted by themselves.</string>
+    <string name="p_rec_announce_t">Announce recording</string>
+    <string name="p_rec_announce_d">TalkBack says when a recording starts and when it is saved.</string>
+    <string name="p_song_voice_t">Speak song titles with the phone\'s voice</string>
+    <string name="p_song_voice_d">Reads the song title aloud, even when the screen is off or another app is open. The radio gets quieter while it speaks. When this is on, the option below is not used.</string>
+    <string name="p_resume_after_update_t">Keep playing after an update</string>
+    <string name="p_resume_after_update_d">If a radio was playing when the app was updated, it starts again after the update. Some phones block this. Then it starts when you open the app.</string>
 </resources>

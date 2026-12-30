@@ -73,7 +73,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 val alarm = AlarmScheduler.afterRing(app, intent.getIntExtra(AlarmScheduler.EXTRA_ID, -1)) ?: return
                 if (!alarm.enabled) return
                 val start = Intent(app, PlaybackService::class.java)
-                    .setAction(PlaybackService.ACTION_ALARM_PLAY)
+                    .setAction(if (alarm.record) PlaybackService.ACTION_RECORD_SCHEDULED else PlaybackService.ACTION_ALARM_PLAY)
                     .putExtra(PlaybackService.EXTRA_NAME, alarm.name)
                     .putExtra(PlaybackService.EXTRA_URL, alarm.url)
                     .putExtra(PlaybackService.EXTRA_STOP_AFTER, alarm.stopAfter)
@@ -84,7 +84,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
             }
             // After a restart, a time change or an update the alarms are set again.
-            else -> AlarmScheduler.scheduleAll(app)
+            else -> {
+                AlarmScheduler.scheduleAll(app)
+                // A radio that was playing when the app was updated starts again.
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) ResumeState.resumeIfNeeded(app)
+            }
         }
     }
 }

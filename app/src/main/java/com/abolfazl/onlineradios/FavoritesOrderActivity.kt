@@ -48,7 +48,7 @@ class FavoritesOrderActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Order of favorites"
+        title = S.t(R.string.ls_fav_order)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         container = LinearLayout(this).apply {
@@ -96,7 +96,7 @@ class FavoritesOrderActivity : AppCompatActivity() {
     private fun build(message: String = "") {
         container.removeAllViews()
         container.addView(TextView(this).apply {
-            text = "Order of favorites"
+            text = S.t(R.string.ls_fav_order)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
@@ -108,26 +108,26 @@ class FavoritesOrderActivity : AppCompatActivity() {
         val list = current()
         if (list.isEmpty()) {
             container.addView(TextView(this).apply {
-                text = "You have no favorites yet. Long-press a radio on the main screen to add one."
+                text = S.t(R.string.ls_fav_empty)
                 textSize = 16f * ui.textScale
             }, params())
             return
         }
         list.forEachIndexed { i, channel ->
-            container.addView(button("${channel.name}, ${i + 1} of ${list.size}") { options(list, i) }, params())
+            container.addView(button(S.t(R.string.ls_position_of, channel.name, i + 1, list.size)) { options(list, i) }, params())
         }
     }
 
     private fun options(list: List<Channel>, index: Int) {
         val items = ArrayList<Pair<String, () -> Unit>>()
-        if (index > 0) items.add("Move up" to { move(list, index, index - 1) })
-        if (index < list.size - 1) items.add("Move down" to { move(list, index, index + 1) })
-        if (index > 0) items.add("Move to the top" to { move(list, index, 0) })
-        if (index < list.size - 1) items.add("Move to the bottom" to { move(list, index, list.size - 1) })
+        if (index > 0) items.add(S.t(R.string.ls_move_up) to { move(list, index, index - 1) })
+        if (index < list.size - 1) items.add(S.t(R.string.ls_move_down) to { move(list, index, index + 1) })
+        if (index > 0) items.add(S.t(R.string.ls_move_top) to { move(list, index, 0) })
+        if (index < list.size - 1) items.add(S.t(R.string.ls_move_bottom) to { move(list, index, list.size - 1) })
         AlertDialog.Builder(this)
             .setTitle(list[index].name)
             .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(S.t(R.string.ls_close), null)
             .show()
     }
 
@@ -136,6 +136,6 @@ class FavoritesOrderActivity : AppCompatActivity() {
         val url = urls.removeAt(from)
         urls.add(to, url)
         FavoritesOrder.save(this, urls)
-        build("${list[from].name} is now number ${to + 1} of ${list.size}.")
+        build(S.t(R.string.ls_moved_to, list[from].name, to + 1, list.size))
     }
 }

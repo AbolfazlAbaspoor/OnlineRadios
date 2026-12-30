@@ -1,7 +1,8 @@
 name: Build APK
 
 # One build per change to the app. Editing the channel list, the docs or the suggestion forms
-# does NOT start a build, and a newer push cancels a build that is still running.
+# does NOT start a build. Uploading a zip into "incoming" does not start one either: the
+# "Import project zip" workflow unpacks it and then starts exactly one build itself.
 on:
   push:
     branches: [main]
@@ -11,12 +12,15 @@ on:
       - "**.md"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/add-radio.yml"
+      - ".github/workflows/**"
       - "tools/**"
+      - "incoming/**"
   workflow_dispatch:
 
+# A build that is running is never cancelled. A newer request waits its turn, so the newest version is always built.
 concurrency:
   group: build-apk
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -91,9 +95,13 @@ jobs:
           tag="v$ver"
           file="OnlineRadios-$ver.apk"
           cp app/build/outputs/apk/release/app-release.apk "$file"
+          # The notes come from the same list the app shows: the part of changelog.txt for this version.
+          notes=$(awk -v v="$ver" '/^## /{p=(($2"")==(v""))} p' app/src/main/assets/changelog.txt | sed '1d; s/ *{[a-z_]*}$//')
+          if [ -z "$notes" ]; then notes="Online Radios $ver"; fi
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "$file" --clobber
+            gh release edit "$tag" --notes "$notes"
           else
-            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Online Radios $ver" --notes "Online Radios $ver"
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Online Radios $ver" --notes "$notes"
           fi
           echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"

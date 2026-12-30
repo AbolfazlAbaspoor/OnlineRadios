@@ -102,7 +102,7 @@
     <string name="p_announce_status_t">اعلام وضعیت اتصال</string>
     <string name="p_announce_status_d">TalkBack وضعیت اتصال، پخش و قطعی را می‌گوید.</string>
     <string name="p_announce_song_t">اعلام نام آهنگ</string>
-    <string name="p_announce_song_d">وقتی رادیو نام آهنگ را می‌فرستد TalkBack آن را می‌خواند.</string>
+    <string name="p_announce_song_d">TalkBack وقتی برنامه روی صفحه است نام آهنگ را می‌خواند.</string>
     <string name="p_cloud_open_t">حساب و پشتیبان ابری</string>
     <string name="p_cloud_open_d">ورود، پشتیبان‌گیری، بازیابی و همگام‌سازی بین گوشی‌ها. اختیاری است.</string>
     <string name="p_cloud_auto_sync_t">همگام‌سازی خودکار</string>
@@ -135,4 +135,24 @@
     <string name="pref_updating">در حال به‌روزرسانی...</string>
     <string name="desc_action">توضیح</string>
     <string name="ok">باشه</string>
+    <string name="p_update_background_t">دانلود نسخهٔ جدید در پس‌زمینه</string>
+    <string name="p_update_background_d">خاموش: یک صفحه درصد و زمان باقی‌مانده را نشان می‌دهد و بعد از دانلود صفحهٔ نصب باز می‌شود. روشن: فقط اعلان خود اندروید پیشرفت را نشان می‌دهد.</string>
+    <string name="p_update_progress_t">نمایش پیشرفت دانلود</string>
+    <string name="p_update_progress_d">صفحهٔ دانلود را باز می‌کند. از آنجا می‌توانی دانلود را به پس‌زمینه ببری.</string>
+    <string name="p_page_recording_t">ضبط</string>
+    <string name="p_page_recording_d">محدودیت زمان، فقط وای‌فای، پاک‌سازی خودکار و فهرست ضبط‌ها.</string>
+    <string name="p_rec_open_t">ضبط‌ها</string>
+    <string name="p_rec_open_d">فهرست را باز می‌کند: پخش، اشتراک‌گذاری، تغییر نام و حذف.</string>
+    <string name="p_rec_max_minutes_t">بیشترین طول ضبط</string>
+    <string name="p_rec_max_minutes_d">ضبط بعد از این مدت خودش تمام می‌شود.</string>
+    <string name="p_rec_wifi_only_t">ضبط فقط با وای‌فای</string>
+    <string name="p_rec_wifi_only_d">با اینترنت همراه ضبط نمی‌شود.</string>
+    <string name="p_rec_keep_days_t">حذف ضبط‌های قدیمی</string>
+    <string name="p_rec_keep_days_d">ضبط‌های قدیمی‌تر از این مدت خودکار حذف می‌شوند.</string>
+    <string name="p_rec_announce_t">اعلام ضبط</string>
+    <string name="p_rec_announce_d">TalkBack شروع و ذخیره شدن ضبط را می‌گوید.</string>
+    <string name="p_song_voice_t">خواندن نام آهنگ با صدای گوشی</string>
+    <string name="p_song_voice_d">نام آهنگ را بلند می‌خواند، حتی وقتی صفحه خاموش است یا برنامهٔ دیگری باز است. موقع خواندن، صدای رادیو کم می‌شود. وقتی روشن است، گزینهٔ پایین استفاده نمی‌شود.</string>
+    <string name="p_resume_after_update_t">ادامهٔ پخش بعد از به‌روزرسانی</string>
+    <string name="p_resume_after_update_d">اگر موقع به‌روزرسانی رادیویی پخش می‌شد، بعد از آن دوباره شروع می‌شود. بعضی گوشی‌ها این را مسدود می‌کنند؛ آن‌وقت با باز کردن برنامه شروع می‌شود.</string>
 </resources>

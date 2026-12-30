@@ -98,4 +98,17 @@
         <item>English</item>
         <item>فارسی</item>
     </string-array>
+    <string-array name="rec_max_entries">
+        <item>بدون محدودیت</item>
+        <item>۳۰ دقیقه</item>
+        <item>۱ ساعت</item>
+        <item>۲ ساعت</item>
+        <item>۴ ساعت</item>
+    </string-array>
+    <string-array name="rec_keep_entries">
+        <item>هرگز</item>
+        <item>بعد از ۷ روز</item>
+        <item>بعد از ۳۰ روز</item>
+        <item>بعد از ۹۰ روز</item>
+    </string-array>
 </resources>

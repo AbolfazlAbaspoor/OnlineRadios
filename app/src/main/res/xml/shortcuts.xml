@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="toggle"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_toggle_s"
+        android:shortcutLongLabel="@string/sc_toggle_l">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.abolfazl.onlineradios"
+            android:targetClass="com.abolfazl.onlineradios.ShortcutActivity">
+            <extra android:name="command" android:value="toggle" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="next"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_next_s"
+        android:shortcutLongLabel="@string/sc_next_l">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.abolfazl.onlineradios"
+            android:targetClass="com.abolfazl.onlineradios.ShortcutActivity">
+            <extra android:name="command" android:value="next" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="previous"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_prev_s"
+        android:shortcutLongLabel="@string/sc_prev_l">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.abolfazl.onlineradios"
+            android:targetClass="com.abolfazl.onlineradios.ShortcutActivity">
+            <extra android:name="command" android:value="previous" />
+        </intent>
+    </shortcut>
+</shortcuts>

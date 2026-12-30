@@ -69,12 +69,12 @@ object CloudSync {
     fun statusText(context: Context): String {
         val prefs = Prefs.of(context)
         val time = prefs.getLong(Prefs.CLOUD_LAST_TIME, 0L)
-        if (time == 0L) return "No backup has been made yet."
+        if (time == 0L) return S.t(R.string.ac_status_none)
         val whenText = DateFormat.getDateTimeInstance().format(Date(time))
         return if (prefs.getBoolean(Prefs.CLOUD_LAST_OK, false)) {
-            "Last backup: $whenText, succeeded."
+            S.t(R.string.ac_status_ok, whenText)
         } else {
-            "Last backup attempt: $whenText, failed. " + prefs.getString(Prefs.CLOUD_LAST_MESSAGE, "").orEmpty()
+            S.t(R.string.ac_status_failed, whenText, prefs.getString(Prefs.CLOUD_LAST_MESSAGE, "").orEmpty())
         }
     }
 
@@ -90,14 +90,14 @@ object CloudSync {
     fun describe(e: Exception): String =
         when (e) {
             is GitHubApi.ApiException -> when {
-                e.code == 401 -> e.message ?: "Your sign-in is no longer valid. Sign in again."
-                e.code == 403 || e.code == 429 -> "GitHub is limiting requests or access was refused. Try again in a few minutes."
-                e.code >= 500 -> "GitHub has a problem on its side. Try again later."
-                else -> e.message ?: "GitHub error ${e.code}"
+                e.code == 401 -> e.message ?: S.t(R.string.ac_signin_invalid)
+                e.code == 403 || e.code == 429 -> S.t(R.string.ac_err_limited)
+                e.code >= 500 -> S.t(R.string.ac_err_server)
+                else -> e.message ?: S.t(R.string.ac_err_github_error, e.code)
             }
-            is CryptoBox.WrongPasswordException -> "Wrong backup password."
-            is java.io.IOException -> "No connection to GitHub. Check the internet and try again."
-            else -> "Something went wrong (${e.javaClass.simpleName})."
+            is CryptoBox.WrongPasswordException -> S.t(R.string.ac_err_wrong_password)
+            is java.io.IOException -> S.t(R.string.ac_err_no_connection)
+            else -> S.t(R.string.ac_err_generic, e.javaClass.simpleName)
         }
 
     // ------------------------------------------------------------ Backup and restore
@@ -123,7 +123,7 @@ object CloudSync {
     fun backupNow(context: Context, newPassword: String? = null): Result {
         val app = context.applicationContext
         return try {
-            val password = newPassword ?: password(app) ?: return Result(false, "No backup password is saved on this phone.")
+            val password = newPassword ?: password(app) ?: return Result(false, S.t(R.string.ac_no_saved_password))
             val token = CloudAuth.accessToken(app)
             val plain = BackupData.collect(app)
             val updatedAt = JSONObject(plain).getLong("updatedAt")
@@ -141,7 +141,7 @@ object CloudSync {
             // A new password is kept only now that the upload with it has worked.
             if (newPassword != null) setPassword(app, newPassword)
             recordStatus(app, true, "")
-            Result(true, "Backup finished.")
+            Result(true, S.t(R.string.ac_backup_done))
         } catch (e: Exception) {
             val message = describe(e)
             recordStatus(app, false, message)
@@ -174,9 +174,9 @@ object CloudSync {
                 .putLong(Prefs.CLOUD_LAST_SYNC, remote.updatedAt)
                 .putBoolean(Prefs.CLOUD_DIRTY, false)
                 .apply()
-            Result(true, "Restored $count settings.")
+            Result(true, S.t(R.string.ac_restored, count))
         } catch (e: Exception) {
-            Result(false, "Could not restore: " + describe(e))
+            Result(false, S.t(R.string.ac_restore_failed, describe(e)))
         } finally {
             // Posted to the main thread, so it runs after the settings change notifications.
             main.post {
@@ -263,9 +263,9 @@ object CloudSync {
             val id = gistId(app, token, true)
             if (id != null) GitHubApi.deleteBackup(token, id)
             signOut(app)
-            Result(true, "The cloud backup was deleted and you are signed out.")
+            Result(true, S.t(R.string.ac_cloud_deleted))
         } catch (e: Exception) {
-            Result(false, "Could not delete the backup: " + describe(e))
+            Result(false, S.t(R.string.ac_delete_failed, describe(e)))
         }
     }
 }

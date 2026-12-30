@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v_title">همهٔ نسخه‌ها</string>
+    <string name="v_open">همهٔ نسخه‌ها و تغییر نسخه</string>
+    <string name="v_installed">نسخهٔ %1$s، نصب‌شده</string>
+    <string name="v_version">نسخهٔ %1$s</string>
+    <string name="v_this">این همان نسخه‌ای است که استفاده می‌کنی.</string>
+    <string name="v_changes">تغییرات این نسخه</string>
+    <string name="v_switch">تغییر به این نسخه</string>
+    <string name="v_checking">در حال بررسی امکان نصب این نسخه...</string>
+    <string name="v_unavailable">این نسخه قابل نصب نیست. فقط نسخه‌هایی که در GitHub منتشر شده‌اند قابل نصب‌اند.</string>
+    <string name="v_check_failed">بررسی این نسخه ممکن نشد. اینترنت را بررسی کن و دوباره امتحان کن.</string>
+    <string name="v_update_to">به‌روزرسانی به نسخهٔ %1$s</string>
+    <string name="v_go_back_to">بازگشت به نسخهٔ %1$s</string>
+    <string name="v_warn_title">بازگشت به نسخهٔ قدیمی‌تر؟</string>
+    <string name="v_warn_message">اندروید اجازه نمی‌دهد نسخهٔ قدیمی‌تر روی نسخهٔ جدیدتر نصب شود. برای برگشتن باید اول برنامه را حذف کنی. با حذف، هر چه روی این گوشی ذخیره شده پاک می‌شود: تنظیمات، علاقه‌مندی‌ها، تاریخچه، آهنگ‌های ذخیره‌شده، لینک‌های من، زنگ‌ها و ضبط‌ها.\n\nقبل از آن در حساب ابری پشتیبان بگیر و رمز پشتیبان را یادت نرود. نسخهٔ قدیمی‌تر ممکن است پشتیبانِ نسخهٔ جدیدتر را نفهمد و قابلیت‌های جدید را ندارد.\n\nفایل با نام %1$s در پوشهٔ دانلودها ذخیره می‌شود.</string>
+    <string name="v_download_file">دانلود فایل</string>
+    <string name="v_steps_title">مراحل بعدی</string>
+    <string name="v_steps_message">۱. صبر کن دانلود تمام شود.\n۲. اگر پشتیبان نگرفته‌ای، الان بگیر.\n۳. این برنامه را حذف کن.\n۴. دانلودها را باز کن و روی %1$s بزن تا نصب شود.</string>
+    <string name="v_backup_now">پشتیبان‌گیری</string>
+    <string name="v_uninstall">حذف این برنامه</string>
+    <string name="v_open_downloads">باز کردن دانلودها</string>
+    <string name="v_dl_started">دانلود شروع شد.</string>
+    <string name="v_dl_failed">شروع دانلود ممکن نشد.</string>
+</resources>

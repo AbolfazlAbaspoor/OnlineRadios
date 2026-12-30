@@ -27,7 +27,7 @@ class HomeLayoutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "Home screen"
+        title = S.t(R.string.m_home_screen_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         items = HomeLayout.load(this)
@@ -41,8 +41,7 @@ class HomeLayoutActivity : AppCompatActivity() {
         setContentView(scroll)
 
         container.addView(TextView(this).apply {
-            text = "Tick what the main screen should show. Use Up and Down to change the order. " +
-                "Changes are saved at once."
+            text = S.t(R.string.m_home_intro)
             textSize = 16f
             setPadding(0, 0, 0, dp(8))
         })
@@ -55,10 +54,10 @@ class HomeLayoutActivity : AppCompatActivity() {
 
         container.addView(
             MaterialButton(this).apply {
-                text = "Reset to the default order"
+                text = S.t(R.string.m_reset_order)
                 setOnClickListener {
                     HomeLayout.reset(this@HomeLayoutActivity)
-                    Toast.makeText(this@HomeLayoutActivity, "Back to the default order", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@HomeLayoutActivity, S.t(R.string.m_reset_done), Toast.LENGTH_SHORT).show()
                     recreate()
                 }
             },
@@ -69,7 +68,7 @@ class HomeLayoutActivity : AppCompatActivity() {
     }
 
     private fun buildRow(item: HomeItem): View {
-        val title = item.section.title
+        val title = S.t(item.section.titleRes)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
@@ -90,13 +89,13 @@ class HomeLayoutActivity : AppCompatActivity() {
         row.addView(check, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         val up = MaterialButton(this).apply {
-            text = "Up"
-            contentDescription = "Move $title up"
+            text = S.t(R.string.m_up)
+            contentDescription = S.t(R.string.m_move_up, title)
             setOnClickListener { move(item, -1) }
         }
         val down = MaterialButton(this).apply {
-            text = "Down"
-            contentDescription = "Move $title down"
+            text = S.t(R.string.m_down)
+            contentDescription = S.t(R.string.m_move_down, title)
             setOnClickListener { move(item, 1) }
         }
         row.addView(up)
@@ -108,7 +107,7 @@ class HomeLayoutActivity : AppCompatActivity() {
         val from = items.indexOf(item)
         val to = from + delta
         if (to < 0 || to >= items.size) {
-            Toast.makeText(this, if (delta < 0) "Already first" else "Already last", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (delta < 0) S.t(R.string.m_already_first) else S.t(R.string.m_already_last), Toast.LENGTH_SHORT).show()
             return
         }
         items.removeAt(from)
@@ -120,7 +119,7 @@ class HomeLayoutActivity : AppCompatActivity() {
         container.addView(row, to + 1)   // child 0 is the explanation text
 
         HomeLayout.save(this, items)
-        Toast.makeText(this, "${item.section.title}: number ${to + 1} of ${items.size}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, S.t(R.string.m_item_position, S.t(item.section.titleRes), to + 1, items.size), Toast.LENGTH_SHORT).show()
     }
 
     override fun onSupportNavigateUp(): Boolean {

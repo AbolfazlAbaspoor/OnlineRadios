@@ -24,10 +24,10 @@ android {
         applicationId = "com.abolfazl.onlineradios"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.8"
-        // The app is in English only; this drops the translations that libraries bring along.
-        resourceConfigurations += listOf("en")
+        versionCode = 27
+        versionName = "2.13"
+        // English and Persian; this drops the other translations that libraries bring along.
+        resourceConfigurations += listOf("en", "fa")
     }
 
     signingConfigs {
@@ -75,6 +75,7 @@ dependencies {
     implementation("com.google.guava:guava:33.2.1-android")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.work:work-runtime:2.9.1")
+    implementation("androidx.browser:browser:1.8.0")
     // For the cloud backup: GitHub needs the PATCH request, which Android's built-in HTTP class cannot send.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

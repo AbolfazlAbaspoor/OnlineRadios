@@ -70,6 +70,52 @@ class SettingsRootFragment : DescribedPrefsFragment() {
 /** One settings page. Which page is given in the arguments. */
 class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private val btPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                findPreference<androidx.preference.SwitchPreferenceCompat>("bt_autoplay")?.isChecked = true
+            } else {
+                Toast.makeText(requireContext(), S.t(R.string.bt_perm_denied), Toast.LENGTH_LONG).show()
+            }
+        }
+
+    private fun hasBluetoothPermission(): Boolean =
+        android.os.Build.VERSION.SDK_INT < 31 ||
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                requireContext(), android.Manifest.permission.BLUETOOTH_CONNECT
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** The paired devices; the ones ticked start the radio. None ticked means any Bluetooth audio device. */
+    private fun chooseBluetoothDevices() {
+        if (!hasBluetoothPermission()) {
+            btPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+            return
+        }
+        val devices = try {
+            val manager = requireContext().getSystemService(android.bluetooth.BluetoothManager::class.java)
+            manager?.adapter?.bondedDevices?.toList().orEmpty()
+        } catch (e: SecurityException) {
+            emptyList()
+        }
+        if (devices.isEmpty()) {
+            Toast.makeText(requireContext(), S.t(R.string.bt_none_paired), Toast.LENGTH_LONG).show()
+            return
+        }
+        val prefs = Prefs.of(requireContext())
+        val saved = prefs.getStringSet(Prefs.BT_DEVICES, emptySet()) ?: emptySet()
+        val labels = devices.map { it.name ?: it.address }.toTypedArray()
+        val checked = BooleanArray(devices.size) { devices[it].address in saved }
+        AlertDialog.Builder(requireContext())
+            .setTitle(S.t(R.string.bt_pick_title))
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton(S.t(R.string.pl_save)) { _, _ ->
+                val set = devices.filterIndexed { i, _ -> checked[i] }.map { it.address }.toSet()
+                prefs.edit().putStringSet(Prefs.BT_DEVICES, set).apply()
+            }
+            .setNegativeButton(S.t(R.string.pl_cancel), null)
+            .show()
+    }
+
     private val exportLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri != null) exportSettings(uri)
@@ -99,7 +145,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Could not open the link", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), S.t(R.string.up_link_failed), Toast.LENGTH_LONG).show()
             }
         }
         click("home_layout_open") { startActivity(Intent(requireContext(), HomeLayoutActivity::class.java)) }
@@ -109,10 +155,22 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         click("review_open") { startActivity(Intent(requireContext(), ReviewActivity::class.java)) }
         (activity as? androidx.appcompat.app.AppCompatActivity)?.let { host ->
             findPreference<Preference>("update_install")?.isVisible = UpdateManager.readyFile(host) != null
+            findPreference<Preference>("update_progress")?.isVisible = UpdateManager.isDownloading(host)
+            click("update_progress") { UpdateManager.showProgress(host) }
             click("update_now") { UpdateManager.check(host, manual = true) }
             click("update_install") { UpdateManager.install(host) }
         }
         click("changes_open") { startActivity(Intent(requireContext(), ChangesActivity::class.java)) }
+        click("rec_open") { startActivity(Intent(requireContext(), RecordingsActivity::class.java)) }
+        findPreference<androidx.preference.SwitchPreferenceCompat>("bt_autoplay")?.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue == true && !hasBluetoothPermission()) {
+                btPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+                false
+            } else {
+                true
+            }
+        }
+        click("bt_devices") { chooseBluetoothDevices() }
         click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }
@@ -126,7 +184,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         } catch (e: Exception) {
             ""
         }
-        findPreference<Preference>("about")?.summary = "Online Radios $version"
+        findPreference<Preference>("about")?.summary = S.t(R.string.up_app_version, version)
         updateLastSync()
     }
 
@@ -185,9 +243,9 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             context.contentResolver.openOutputStream(uri)?.use {
                 it.write(BackupData.collect(context).toByteArray(Charsets.UTF_8))
             }
-            Toast.makeText(context, "Settings exported", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_exported), Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
-            Toast.makeText(context, "Could not export: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_export_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -196,42 +254,42 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         val parsed = try {
             val text = context.contentResolver.openInputStream(uri)?.use {
                 it.readBytes().toString(Charsets.UTF_8)
-            } ?: throw IllegalStateException("empty file")
+            } ?: throw IllegalStateException(S.t(R.string.up_empty_file))
             BackupData.parse(text)
         } catch (e: Exception) {
-            Toast.makeText(context, "Could not import: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, S.t(R.string.up_import_failed, e.message), Toast.LENGTH_LONG).show()
             return
         }
         AlertDialog.Builder(context)
-            .setTitle("Replace your settings?")
-            .setMessage("The settings, favorites and layout in this file will replace the ones on this phone.")
-            .setPositiveButton("Replace") { _, _ ->
+            .setTitle(S.t(R.string.up_import_title))
+            .setMessage(S.t(R.string.up_import_msg))
+            .setPositiveButton(S.t(R.string.up_replace)) { _, _ ->
                 val count = BackupData.apply(context, parsed)
-                Toast.makeText(context, "Imported $count settings", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, S.t(R.string.up_imported, count), Toast.LENGTH_LONG).show()
                 requireActivity().recreate()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun confirmResetChannels() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Go back to the built-in channels?")
-            .setMessage("The downloaded channel list will be deleted. Update it again to get the full list.")
-            .setPositiveButton("Delete it") { _, _ ->
+            .setTitle(S.t(R.string.up_reset_ch_title))
+            .setMessage(S.t(R.string.up_reset_ch_msg))
+            .setPositiveButton(S.t(R.string.up_delete_it)) { _, _ ->
                 ChannelStore.resetRemote(requireContext())
                 updateLastSync()
-                Toast.makeText(requireContext(), "Using the built-in channels", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), S.t(R.string.up_using_builtin), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 
     private fun confirmResetAll() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Reset all settings?")
-            .setMessage("Every setting, your favorites and your history go back to the start. Your cloud account stays signed in.")
-            .setPositiveButton("Reset") { _, _ ->
+            .setTitle(S.t(R.string.up_reset_all_title))
+            .setMessage(S.t(R.string.up_reset_all_msg))
+            .setPositiveButton(S.t(R.string.up_reset)) { _, _ ->
                 val context = requireContext()
                 val prefs = Prefs.of(context)
                 val editor = prefs.edit()
@@ -244,7 +302,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
                 SyncScheduler.apply(context)
                 requireActivity().recreate()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()
     }
 }

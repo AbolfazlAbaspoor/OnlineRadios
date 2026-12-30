@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_sec_record">دکمهٔ ضبط</string>
+    <string name="r_more_recordings">ضبط‌ها</string>
+    <string name="r_record">ضبط این رادیو</string>
+    <string name="r_stop_record">توقف ضبط (%1$s)</string>
+    <string name="r_started">ضبط شروع شد.</string>
+    <string name="r_saved">ضبط ذخیره شد: %1$s</string>
+    <string name="r_too_short">چیزی ضبط نشد.</string>
+    <string name="r_err_hls">این رادیو قابل ضبط نیست. جریان آن از تکه‌های کوچک ساخته شده است.</string>
+    <string name="r_err_wifi">ضبط فقط با وای‌فای تنظیم شده است.</string>
+    <string name="r_err_connect">برای ضبط به رادیو وصل نشد.</string>
+    <string name="r_err_space">ضبط متوقف شد: فضای گوشی تقریباً تمام است.</string>
+    <string name="r_limit">ضبط متوقف شد: به حد زمانی رسید.</string>
+    <string name="r_title">ضبط‌ها</string>
+    <string name="r_empty">هنوز ضبطی نداری. یک رادیو پخش کن و «ضبط این رادیو» را بزن.</string>
+    <string name="r_item">%1$s، %2$s مگابایت، %3$s</string>
+    <string name="r_play">پخش</string>
+    <string name="r_share">اشتراک‌گذاری</string>
+    <string name="r_rename">تغییر نام</string>
+    <string name="r_delete">حذف</string>
+    <string name="r_rename_hint">نام جدید</string>
+    <string name="r_rename_exists">ضبطی با این نام وجود دارد.</string>
+    <string name="r_delete_confirm">«%1$s» حذف شود؟</string>
+    <string name="r_deleted">حذف شد.</string>
+    <string name="r_delete_all">حذف همهٔ ضبط‌ها</string>
+    <string name="r_delete_all_confirm">همهٔ %1$d ضبط حذف شود؟ این کار برگشت‌پذیر نیست.</string>
+    <string name="r_total">%1$d ضبط، %2$s مگابایت</string>
+    <string name="r_share_failed">اشتراک‌گذاری فایل ممکن نشد.</string>
+</resources>

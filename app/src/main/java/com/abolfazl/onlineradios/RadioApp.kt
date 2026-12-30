@@ -9,12 +9,15 @@ class RadioApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         // true = also give the settings added by newer versions their default value.
         Prefs.setDefaults(this)
         migrateDefaults()
         applyTheme(this)
         applyLanguage(this)
         SyncScheduler.apply(this)
+        UpdateScheduler.apply(this)
+        Thread { Recorder.cleanOld(this) }.start()
         AlarmScheduler.scheduleAll(this)
         // Notices when a setting that goes into the backup changes (for automatic cloud sync).
         Prefs.of(this).registerOnSharedPreferenceChangeListener(CloudSync.dirtyListener)
@@ -36,6 +39,9 @@ class RadioApp : Application() {
     }
 
     companion object {
+        lateinit var instance: RadioApp
+            private set
+
         /** Sets the app language from the setting: system, en or fa. */
         fun applyLanguage(context: Context) {
             val tag = Prefs.of(context).getString("app_language", "system") ?: "system"

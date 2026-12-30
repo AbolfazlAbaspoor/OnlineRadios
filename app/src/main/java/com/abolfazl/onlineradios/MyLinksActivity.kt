@@ -27,7 +27,7 @@ class MyLinksActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        title = "My links"
+        title = S.t(R.string.ls_my_links)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = UiStyle(this)
         container = LinearLayout(this).apply {
@@ -69,7 +69,7 @@ class MyLinksActivity : AppCompatActivity() {
     private fun build(message: String = "") {
         container.removeAllViews()
         container.addView(TextView(this).apply {
-            text = "My links"
+            text = S.t(R.string.ls_my_links)
             textSize = 20f * ui.textScale
             ViewCompat.setAccessibilityHeading(this, true)
         })
@@ -79,18 +79,18 @@ class MyLinksActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         }
         container.addView(status, params())
-        container.addView(button("Play a link from the clipboard") { playFromClipboard() }, params())
-        container.addView(button("Save a new link") { edit(-1) }, params())
+        container.addView(button(S.t(R.string.ls_links_play_clipboard)) { playFromClipboard() }, params())
+        container.addView(button(S.t(R.string.ls_links_save_new)) { edit(-1) }, params())
 
         val list = MyLinksStore.load(this)
         if (list.isEmpty()) {
             container.addView(TextView(this).apply {
-                text = "You have no saved links yet. Links here are only yours. To add a radio for everybody, suggest it in More options."
+                text = S.t(R.string.ls_links_empty)
                 textSize = 16f * ui.textScale
             }, params())
         }
         list.forEachIndexed { i, link ->
-            container.addView(button("${link.name}, ${i + 1} of ${list.size}") { options(i) }, params())
+            container.addView(button(S.t(R.string.ls_position_of, link.name, i + 1, list.size)) { options(i) }, params())
         }
     }
 
@@ -101,17 +101,20 @@ class MyLinksActivity : AppCompatActivity() {
     }
 
     private fun play(name: String, url: String) {
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_PLAY_NAME, name)
-                .putExtra(MainActivity.EXTRA_PLAY_URL, url)
-        )
+        // A playlist file with several links opens as a list first.
+        PlaylistActivity.playOrList(this, url) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_PLAY_NAME, name)
+                    .putExtra(MainActivity.EXTRA_PLAY_URL, url)
+            )
+        }
     }
 
     private fun playFromClipboard() {
         val url = clipboardLink()
         if (url == null) {
-            build("There is no link in the clipboard. Copy a link that starts with http first.")
+            build(S.t(R.string.ls_links_no_clip))
             return
         }
         // A link that is already saved plays under its own name.
@@ -123,20 +126,20 @@ class MyLinksActivity : AppCompatActivity() {
         val list = MyLinksStore.load(this)
         val link = list.getOrNull(index) ?: return
         val items = ArrayList<Pair<String, () -> Unit>>()
-        items.add("Play" to { play(link.name, link.url) })
-        if (index > 0) items.add("Move up" to { move(index, -1) })
-        if (index < list.size - 1) items.add("Move down" to { move(index, 1) })
-        if (index > 0) items.add("Move to the top" to { moveTo(index, 0) })
-        items.add("Edit" to { edit(index) })
-        items.add("Share" to {
+        items.add(S.t(R.string.ls_play) to { play(link.name, link.url) })
+        if (index > 0) items.add(S.t(R.string.ls_move_up) to { move(index, -1) })
+        if (index < list.size - 1) items.add(S.t(R.string.ls_move_down) to { move(index, 1) })
+        if (index > 0) items.add(S.t(R.string.ls_move_top) to { moveTo(index, 0) })
+        items.add(S.t(R.string.ls_edit) to { edit(index) })
+        items.add(S.t(R.string.ls_share) to {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${link.name}\n${link.url}")
-            startActivity(Intent.createChooser(send, "Share the link"))
+            startActivity(Intent.createChooser(send, S.t(R.string.ls_share_link)))
         })
-        items.add("Delete" to { confirmDelete(index) })
+        items.add(S.t(R.string.ls_delete) to { confirmDelete(index) })
         AlertDialog.Builder(this)
             .setTitle(link.name)
             .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(S.t(R.string.ls_close), null)
             .show()
     }
 
@@ -148,20 +151,20 @@ class MyLinksActivity : AppCompatActivity() {
         val link = list.removeAt(from)
         list.add(to, link)
         MyLinksStore.save(this, list)
-        build("${link.name} is now number ${to + 1} of ${list.size}.")
+        build(S.t(R.string.ls_moved_to, link.name, to + 1, list.size))
     }
 
     private fun confirmDelete(index: Int) {
         val list = MyLinksStore.load(this)
         val link = list.getOrNull(index) ?: return
         AlertDialog.Builder(this)
-            .setTitle("Delete ${link.name}?")
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(S.t(R.string.ls_delete_title, link.name))
+            .setPositiveButton(S.t(R.string.ls_delete)) { _, _ ->
                 list.removeAt(index)
                 MyLinksStore.save(this, list)
-                build("${link.name} deleted.")
+                build(S.t(R.string.ls_deleted, link.name))
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(S.t(R.string.ls_cancel), null)
             .show()
     }
 
@@ -169,13 +172,13 @@ class MyLinksActivity : AppCompatActivity() {
     private fun edit(index: Int) {
         val old = MyLinksStore.load(this).getOrNull(index)
         val name = EditText(this).apply {
-            hint = "Name (optional)"
+            hint = S.t(R.string.ls_hint_name)
             inputType = InputType.TYPE_CLASS_TEXT
             setText(old?.name.orEmpty())
             minimumHeight = dp(48)
         }
         val link = EditText(this).apply {
-            hint = "Link, starts with http"
+            hint = S.t(R.string.ls_hint_link)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setText(old?.url ?: clipboardLink().orEmpty())
             minimumHeight = dp(48)
@@ -187,10 +190,10 @@ class MyLinksActivity : AppCompatActivity() {
             addView(link, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(if (old == null) "Save a link" else "Edit the link")
+            .setTitle(if (old == null) S.t(R.string.ls_save_link_title) else S.t(R.string.ls_edit_link_title))
             .setView(content)
-            .setPositiveButton("Save", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(S.t(R.string.ls_save), null)
+            .setNegativeButton(S.t(R.string.ls_cancel), null)
             .create()
         dialog.show()
         // Set here, so the dialog stays open when something is wrong.
@@ -206,7 +209,7 @@ class MyLinksActivity : AppCompatActivity() {
             if (index in list.indices) list[index] = saved else list.add(saved)
             MyLinksStore.save(this, list)
             dialog.dismiss()
-            build("${saved.name} saved as number ${if (index in list.indices) index + 1 else list.size}.")
+            build(S.t(R.string.ls_saved_as, saved.name, if (index in list.indices) index + 1 else list.size))
         }
     }
 }

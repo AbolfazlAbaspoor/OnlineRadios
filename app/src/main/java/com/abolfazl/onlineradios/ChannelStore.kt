@@ -112,9 +112,9 @@ object ChannelStore {
     fun lastSyncSummary(context: Context): String {
         val prefs = Prefs.of(context)
         val time = prefs.getLong(Prefs.LAST_SYNC_TIME, 0L)
-        if (time == 0L) return "Never updated. Using the built-in channels."
+        if (time == 0L) return S.t(R.string.ls_sync_never)
         val whenText = DateFormat.getDateTimeInstance().format(Date(time))
-        return "$whenText, ${prefs.getInt(Prefs.LAST_SYNC_COUNT, 0)} channels downloaded"
+        return S.t(R.string.ls_sync_summary, whenText, prefs.getInt(Prefs.LAST_SYNC_COUNT, 0))
     }
 
     fun isConnectionMetered(context: Context): Boolean {
@@ -128,7 +128,7 @@ object ChannelStore {
     fun sync(context: Context): SyncResult {
         val sources = Prefs.SOURCES
         val merged = LinkedHashMap<String, Channel>()   // the same link is kept only once
-        var lastError = "No channels were found on that page"
+        var lastError = S.t(R.string.ls_sync_none_found)
         var failedSources = 0
         for (source in sources) {
             var found = false
@@ -140,7 +140,7 @@ object ChannelStore {
                     found = true
                     break
                 } catch (e: Exception) {
-                    lastError = "Could not update the list: ${e.message ?: e.javaClass.simpleName}"
+                    lastError = S.t(R.string.ls_sync_error, e.message ?: e.javaClass.simpleName)
                 }
             }
             if (!found) failedSources++
@@ -153,8 +153,8 @@ object ChannelStore {
             .putLong(Prefs.LAST_SYNC_TIME, System.currentTimeMillis())
             .putInt(Prefs.LAST_SYNC_COUNT, channels.size)
             .apply()
-        val note = if (failedSources > 0) " ($failedSources of ${sources.size} addresses failed)" else ""
-        return SyncResult(true, "Channel list updated: ${channels.size} channels$note", channels.size)
+        val note = if (failedSources > 0) " " + S.t(R.string.ls_sync_failed_note, failedSources, sources.size) else ""
+        return SyncResult(true, S.t(R.string.ls_sync_ok, channels.size, note), channels.size)
     }
 
     /** Runs [sync] on a background thread and calls [onDone] on the main thread. */
@@ -221,17 +221,17 @@ object ChannelStore {
                 val code = connection.responseCode
                 if (code in 300..399) {
                     val location = connection.getHeaderField("Location")
-                        ?: throw Exception("the server redirected without an address")
+                        ?: throw Exception(S.t(R.string.ls_err_redirect))
                     current = URL(URL(current), location).toString()
                     continue
                 }
-                if (code != 200) throw Exception("the server answered with code $code")
+                if (code != 200) throw Exception(S.t(R.string.ls_err_code, code))
                 return readLimited(connection.inputStream)
             } finally {
                 connection.disconnect()
             }
         }
-        throw Exception("too many redirects")
+        throw Exception(S.t(R.string.ls_err_redirects))
     }
 
     private fun readLimited(input: InputStream): String {
@@ -242,7 +242,7 @@ object ChannelStore {
                 val n = it.read(buffer)
                 if (n < 0) break
                 out.write(buffer, 0, n)
-                if (out.size() > MAX_BYTES) throw Exception("the page is too large")
+                if (out.size() > MAX_BYTES) throw Exception(S.t(R.string.ls_err_large))
             }
         }
         return out.toString("UTF-8")

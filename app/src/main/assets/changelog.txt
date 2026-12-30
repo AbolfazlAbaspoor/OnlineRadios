@@ -1,3 +1,27 @@
+## 2.13
+- Scheduled recording: in Radio alarm clock, choose "Record the radio" and a length. It records at that time, even when the app is closed. Recordings: More options.
+- Bluetooth auto-play: when headphones, a speaker or a car connect, the last radio starts. Choose the devices. Settings, Playback.
+- App shortcuts: press and hold the app icon for Play or stop, Next radio and Previous radio.
+- Fixed a name error in the update download.
+## 2.12
+- Playlists: a link to a playlist file with several links opens a list. Play this, suggest this link, save it or copy it. {my_links}
+- If a radio was playing when the app was updated, it plays again after the update.
+- Song titles are read aloud with the phone's voice, also when the screen is off. Settings, Accessibility.
+- Test all radios: finds the radios of the list that do not work. More options.
+## 2.11
+- Record the radio you are listening to. Press Record this radio on the main screen. Recordings: More options. Settings, Recording.
+- All versions: open Changes, then All versions. Read what each version changed, and update to it or go back to it, with warnings.
+- Every feature is now shown by default. Hide what you do not need in Home screen layout and Customize More options. {changes}
+## 2.10
+- More options is now the standard menu at the top right of the main screen.
+- Updates: a screen shows the percent, the size and the time left, and the installer opens by itself when it is done. Move it to the background any time.
+- New versions are found within a minute while the app is open, and about every 15 minutes while it is closed. Failures say nothing.
+- Settings, Updates and news: download in the background, and show the download progress.
+## 2.9
+- Every text in the app is now in Persian too. Choose the language in Settings, Appearance and language.
+- GitHub sign-in is steadier: a short network loss no longer ends it, and there is a Check now button.
+- The GitHub page opens over the app and uses your browser sign-in, so you do not sign in twice.
+- After an update, you see the changes of every version in between, not only the last one.
 ## 2.8
 - Audio files now have a Pause and Resume button, and the speed is a combo box.
 - App language: English or Persian. Settings, Appearance and language.

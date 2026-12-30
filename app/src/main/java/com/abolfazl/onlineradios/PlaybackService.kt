@@ -165,6 +165,30 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         )
         session = MediaLibrarySession.Builder(this, player, libraryCallback).setSessionActivity(openApp).build()
 
+        // Remembers what is playing, to start it again after an update. Only the user's own stop clears it.
+        player.addListener(object : Player.Listener {
+            private fun remember() {
+                val item = player.currentMediaItem ?: return
+                val url = item.mediaId
+                if (!url.startsWith("http")) return
+                ResumeState.set(this@PlaybackService, true, item.mediaMetadata.title?.toString().orEmpty(), url)
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (playWhenReady) remember()
+                else if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) ResumeState.set(this@PlaybackService, false)
+            }
+
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                lastSpokenSong = ""
+                if (player.playWhenReady) remember()
+            }
+
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                speakSong(mediaMetadata.title?.toString())
+            }
+        })
+
         // Keeps the home screen widget in step with the radio.
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) = updateWidget()
@@ -181,6 +205,67 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         applyVolume()
         prefs.registerOnSharedPreferenceChangeListener(this)
         scheduleSleep()
+    }
+
+    // ------------------------------------------------------------ Song titles read aloud
+
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var ttsReady = false
+    private var ttsPending: String? = null
+    private var lastSpokenSong = ""
+
+    @Suppress("DEPRECATION")
+    private fun speakSong(song: String?) {
+        if (!prefs.getBoolean(Prefs.SONG_VOICE, true)) return
+        val channel = player.currentMediaItem?.mediaMetadata?.title?.toString()
+        if (song.isNullOrBlank() || song == channel || song == lastSpokenSong) return
+        lastSpokenSong = song
+        val text = S.t(R.string.m_now_playing, song)
+        if (tts == null) {
+            tts = android.speech.tts.TextToSpeech(this) { status ->
+                if (status != android.speech.tts.TextToSpeech.SUCCESS) return@TextToSpeech
+                val engine = tts ?: return@TextToSpeech
+                val wanted = if (S.isPersian()) java.util.Locale("fa") else java.util.Locale.getDefault()
+                val result = engine.setLanguage(wanted)
+                if (result == android.speech.tts.TextToSpeech.LANG_MISSING_DATA ||
+                    result == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+                    engine.setLanguage(java.util.Locale.getDefault())
+                }
+                engine.setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                engine.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) = giveBackFocus()
+                    override fun onError(utteranceId: String?) = giveBackFocus()
+                })
+                ttsReady = true
+                ttsPending?.let {
+                    ttsPending = null
+                    speakNow(it)
+                }
+            }
+        }
+        if (ttsReady) speakNow(text) else ttsPending = text
+    }
+
+    private val focusListener = android.media.AudioManager.OnAudioFocusChangeListener { }
+
+    @Suppress("DEPRECATION")
+    private fun speakNow(text: String) {
+        // The radio gets quieter while the title is spoken.
+        val audio = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        audio.requestAudioFocus(focusListener, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "song")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun giveBackFocus() {
+        val audio = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        audio.abandonAudioFocus(focusListener)
     }
 
     // Settings that can change while the radio is playing.
@@ -341,17 +426,114 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         val result = super.onStartCommand(intent, flags, startId)
         if (intent?.action == ACTION_ALARM_PLAY) {
             val url = intent.getStringExtra(EXTRA_URL)
-            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { "Radio" }
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { S.t(R.string.pl_default_radio) }
             if (url != null) {
                 startAlarmPlayback(name, url)
                 val minutes = intent.getIntExtra(EXTRA_STOP_AFTER, 0)
                 handler.removeCallbacks(alarmStopRunnable)
                 if (minutes > 0) handler.postDelayed(alarmStopRunnable, minutes * 60_000L)
             }
+        } else if (intent?.action == ACTION_RECORD_SCHEDULED) {
+            val url = intent.getStringExtra(EXTRA_URL)
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { S.t(R.string.pl_default_radio) }
+            if (url != null) {
+                startScheduledRecording(name, url, intent.getIntExtra(EXTRA_STOP_AFTER, 30).coerceAtLeast(1))
+            } else {
+                stopSelf()
+            }
+        } else if (intent?.action == ACTION_BT_PLAY) {
+            val url = intent.getStringExtra(EXTRA_URL)
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { S.t(R.string.pl_default_radio) }
+            // A radio that is already playing is left alone.
+            if (url != null && !player.isPlaying && player.playbackState != Player.STATE_BUFFERING) {
+                startAlarmPlayback(name, url, getString(R.string.app_name))
+            }
+        } else if (intent?.action == ACTION_RESUME) {
+            val url = intent.getStringExtra(EXTRA_URL)
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifEmpty { S.t(R.string.pl_default_radio) }
+            if (url != null) startAlarmPlayback(name, url, getString(R.string.app_name))
         } else if (intent?.action == RadioWidget.ACTION_COMMAND) {
             widgetCommand(intent.getStringExtra(RadioWidget.EXTRA_COMMAND).orEmpty())
         }
         return result
+    }
+
+    // ------------------------------------------------------------ Scheduled recording
+
+    private fun noteChannel() {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+            manager.createNotificationChannel(
+                android.app.NotificationChannel(ALARM_CHANNEL, S.t(R.string.pl_alarm_notif), android.app.NotificationManager.IMPORTANCE_HIGH)
+            )
+        }
+    }
+
+    private fun note(text: String, ongoing: Boolean): android.app.Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return androidx.core.app.NotificationCompat.Builder(this, ALARM_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(text)
+            .setContentIntent(open)
+            .setOngoing(ongoing)
+            .setAutoCancel(!ongoing)
+            .build()
+    }
+
+    private fun postNote(text: String) {
+        try {
+            val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+            manager.notify(RECORD_RESULT_ID, note(text, false))
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun finishRecordingService() {
+        val idle = !player.isPlaying && player.playbackState != Player.STATE_BUFFERING
+        if (idle) {
+            try {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } catch (e: Exception) {
+            }
+            stopSelf()
+        }
+    }
+
+    /** A recording set in the alarm clock. A foreground notice is shown at once, then the recording starts. */
+    private fun startScheduledRecording(name: String, url: String, minutes: Int) {
+        noteChannel()
+        try {
+            val notice = note(S.t(R.string.sr_notif_recording, name), true)
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                startForeground(RECORD_NOTIFICATION_ID, notice, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            } else {
+                startForeground(RECORD_NOTIFICATION_ID, notice)
+            }
+        } catch (e: Exception) {
+            // Without the notice Android may stop the recording; it is still tried.
+        }
+        if (Recorder.isRecording()) {
+            finishRecordingService()
+            return
+        }
+        val problem = Recorder.start(this, name, url, minutes) { session ->
+            val file = Recorder.fileOf(this, session)
+            if (file != null) {
+                postNote(S.t(R.string.sr_notif_saved, file.name))
+            } else {
+                val reason = if (session.error != 0) S.t(session.error) else S.t(R.string.r_err_connect)
+                postNote(S.t(R.string.sr_notif_failed, reason))
+            }
+            finishRecordingService()
+        }
+        if (problem != 0) {
+            postNote(S.t(R.string.sr_notif_failed, S.t(problem)))
+            finishRecordingService()
+        }
     }
 
     // Ends an alarm that was set to stop by itself.
@@ -401,11 +583,11 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         startAlarmPlayback(target.name, target.url, "Online Radios")
     }
 
-    private fun startAlarmPlayback(name: String, url: String, title: String = "Radio alarm") {
+    private fun startAlarmPlayback(name: String, url: String, title: String = S.t(R.string.pl_alarm_notif)) {
         val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
-                android.app.NotificationChannel(ALARM_CHANNEL, "Radio alarm", android.app.NotificationManager.IMPORTANCE_HIGH)
+                android.app.NotificationChannel(ALARM_CHANNEL, S.t(R.string.pl_alarm_notif), android.app.NotificationManager.IMPORTANCE_HIGH)
             )
         }
         val open = PendingIntent.getActivity(
@@ -451,6 +633,11 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         private const val FAVORITES_ID = "favorites"
         private const val ALL_ID = "all"
         const val ACTION_ALARM_PLAY = "com.abolfazl.onlineradios.ALARM_PLAY"
+        const val ACTION_RESUME = "com.abolfazl.onlineradios.RESUME"
+        const val ACTION_RECORD_SCHEDULED = "com.abolfazl.onlineradios.RECORD_SCHEDULED"
+        const val ACTION_BT_PLAY = "com.abolfazl.onlineradios.BT_PLAY"
+        private const val RECORD_NOTIFICATION_ID = 2002
+        private const val RECORD_RESULT_ID = 2003
         const val EXTRA_NAME = "play_name"
         const val EXTRA_URL = "play_url"
         const val EXTRA_STOP_AFTER = "stop_after"
@@ -519,7 +706,7 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             params: MediaLibraryService.LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             val list: List<MediaItem> = when (parentId) {
-                ROOT_ID -> listOf(folder(FAVORITES_ID, "Favorites"), folder(ALL_ID, "All radios"))
+                ROOT_ID -> listOf(folder(FAVORITES_ID, S.t(R.string.pl_folder_favorites)), folder(ALL_ID, S.t(R.string.pl_folder_all)))
                 FAVORITES_ID -> {
                     val favorites = prefs.getStringSet(Prefs.FAVORITES, emptySet()) ?: emptySet()
                     widgetChannels().filter { it.url in favorites }.map { radioItem(it) }
@@ -567,6 +754,8 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
     }
 
     override fun onDestroy() {
+        tts?.shutdown()
+        tts = null
         prefs.unregisterOnSharedPreferenceChangeListener(this)
         handler.removeCallbacks(retryRunnable)
         handler.removeCallbacks(sleepRunnable)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sr_kind_title">این زنگ چه کار کند؟</string>
+    <string name="sr_kind_play">رادیو را پخش کند</string>
+    <string name="sr_kind_record">رادیو را ضبط کند</string>
+    <string name="sr_len_title">ضبط چقدر طول بکشد؟</string>
+    <string name="sr_len_15">۱۵ دقیقه</string>
+    <string name="sr_len_30">۳۰ دقیقه</string>
+    <string name="sr_len_60">۱ ساعت</string>
+    <string name="sr_len_120">۲ ساعت</string>
+    <string name="sr_len_180">۳ ساعت</string>
+    <string name="sr_records_for">ضبط برای %1$d دقیقه</string>
+    <string name="sr_notif_recording">در حال ضبط %1$s</string>
+    <string name="sr_notif_saved">ضبط ذخیره شد: %1$s</string>
+    <string name="sr_notif_failed">ضبط زمان‌بندی‌شده شکست خورد: %1$s</string>
+    <string name="bt_perm_denied">برای دیدن دستگاه متصل، مجوز بلوتوث لازم است.</string>
+    <string name="bt_none_paired">دستگاه بلوتوث جفت‌شده‌ای پیدا نشد.</string>
+    <string name="bt_pick_title">دستگاه‌هایی که رادیو را شروع می‌کنند</string>
+    <string name="p_bt_autoplay_t">پخش با اتصال صدای بلوتوث</string>
+    <string name="p_bt_autoplay_d">وقتی هدفون، بلندگو یا ماشین وصل شود، آخرین رادیو خودکار شروع می‌شود. بعضی گوشی‌ها وقتی برنامه بسته است این را مسدود می‌کنند.</string>
+    <string name="p_bt_devices_t">دستگاه‌های بلوتوث برای پخش خودکار</string>
+    <string name="p_bt_devices_d">انتخاب کن کدام دستگاه‌های جفت‌شده رادیو را شروع کنند. اگر هیچ‌کدام را انتخاب نکنی، هر دستگاه صوتی بلوتوث آن را شروع می‌کند.</string>
+    <string name="sc_toggle_s">پخش یا توقف</string>
+    <string name="sc_toggle_l">پخش یا توقف رادیو</string>
+    <string name="sc_next_s">رادیوی بعدی</string>
+    <string name="sc_next_l">پخش رادیوی بعدی</string>
+    <string name="sc_prev_s">رادیوی قبلی</string>
+    <string name="sc_prev_l">پخش رادیوی قبلی</string>
+</resources>

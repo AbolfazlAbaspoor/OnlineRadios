@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pls_title">Playlist</string>
+    <string name="pls_loading">Reading the playlist...</string>
+    <string name="pls_failed">Could not read this playlist.</string>
+    <string name="pls_count">%1$d links in this playlist</string>
+    <string name="pls_item">%1$d. %2$s</string>
+    <string name="pls_unnamed">Radio %1$d</string>
+    <string name="pls_play">Play this</string>
+    <string name="pls_suggest">Suggest this link</string>
+    <string name="pls_save">Save to My links</string>
+    <string name="pls_copy">Copy the link</string>
+    <string name="pls_saved">Saved to My links.</string>
+    <string name="pls_copied">Link copied.</string>
+</resources>

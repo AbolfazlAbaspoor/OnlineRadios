@@ -208,4 +208,30 @@
         <item>en</item>
         <item>fa</item>
     </string-array>
+    <string-array name="rec_max_entries">
+        <item>No limit</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+        <item>2 hours</item>
+        <item>4 hours</item>
+    </string-array>
+    <string-array name="rec_max_values" translatable="false">
+        <item>0</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>240</item>
+    </string-array>
+    <string-array name="rec_keep_entries">
+        <item>Never</item>
+        <item>After 7 days</item>
+        <item>After 30 days</item>
+        <item>After 90 days</item>
+    </string-array>
+    <string-array name="rec_keep_values" translatable="false">
+        <item>0</item>
+        <item>7</item>
+        <item>30</item>
+        <item>90</item>
+    </string-array>
 </resources>
