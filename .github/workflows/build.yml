@@ -12,6 +12,7 @@ on:
       - "**.md"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/add-radio.yml"
+      - ".github/workflows/**"
       - "tools/**"
       - "incoming/**"
   workflow_dispatch:
