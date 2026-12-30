@@ -3,6 +3,7 @@ name: Import project zip
 # Phone-friendly update: upload OnlineRadiosApp.zip into the folder "incoming" of the repository
 # (GitHub website > Add file > Upload files). This workflow unpacks it into the project,
 # keeps your channels.txt and your workflow files untouched, deletes the zip, and starts the build.
+# The build workflow ignores the "incoming" folder, so uploading a zip starts exactly one build, after the import.
 on:
   push:
     branches: [main]
@@ -27,7 +28,8 @@ jobs:
       - name: Unpack the zip and copy it into the project
         run: |
           set -euo pipefail
-          zip=$(ls incoming/*.zip | head -n 1)
+          zip=$(ls incoming/*.zip 2>/dev/null | head -n 1 || true)
+          if [ -z "$zip" ]; then echo "No zip in incoming. Nothing to do."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
           echo "Using $zip"
           rm -rf /tmp/unpacked && mkdir /tmp/unpacked
           unzip -q "$zip" -d /tmp/unpacked
@@ -47,6 +49,7 @@ jobs:
           rm -f "$zip"
 
       - name: Commit
+        if: env.SKIP != '1'
         run: |
           set -euo pipefail
           git config user.name "github-actions"
@@ -55,6 +58,7 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed"; else git commit -q -m "Import project zip"; git push; fi
 
       - name: Start the build
+        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build.yml --ref main
