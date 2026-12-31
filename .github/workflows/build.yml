@@ -95,13 +95,26 @@ jobs:
           tag="v$ver"
           file="OnlineRadios-$ver.apk"
           cp app/build/outputs/apk/release/app-release.apk "$file"
-          # The notes come from the same list the app shows: the part of changelog.txt for this version.
-          notes=$(awk -v v="$ver" '/^## /{p=(($2"")==(v""))} p' app/src/main/assets/changelog.txt | sed '1d; s/ *{[a-z_]*}$//')
-          if [ -z "$notes" ]; then notes="Online Radios $ver"; fi
+          export LC_ALL=C.UTF-8
+          # The notes come from the same lists the app shows: English first, then Persian after a marker.
+          # The app picks the part in its own language.
+          notes_for() {
+            en=$(awk -v v="$1" '/^## /{p=(($2"")==(v""))} p' app/src/main/assets/changelog.txt | sed '1d; s/ *{[a-z_]*}$//')
+            fa=$(awk -v v="$1" '/^## /{p=(($2"")==(v""))} p' app/src/main/assets/changelog_fa.txt | sed '1d; s/ *{[a-z_]*}$//')
+            if [ -z "$en" ]; then en="Online Radios $1"; fi
+            if [ -n "$fa" ]; then printf '%s\n\n---\n\n<!--fa-->\n%s\n' "$en" "$fa"; else printf '%s\n' "$en"; fi
+          }
+          notes=$(notes_for "$ver")
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "$file" --clobber
             gh release edit "$tag" --notes "$notes"
           else
             gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Online Radios $ver" --notes "$notes"
           fi
+          # Older releases get the Persian text too (their notes were English only).
+          for v in $(grep -oP '^## \K\S+' app/src/main/assets/changelog.txt); do
+            if [ "$v" != "$ver" ] && gh release view "v$v" > /dev/null 2>&1; then
+              gh release edit "v$v" --notes "$(notes_for "$v")" || true
+            fi
+          done
           echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"
