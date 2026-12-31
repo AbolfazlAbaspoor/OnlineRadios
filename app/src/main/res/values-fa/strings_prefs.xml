@@ -108,9 +108,9 @@
     <string name="p_cloud_auto_sync_t">همگام‌سازی خودکار</string>
     <string name="p_cloud_auto_sync_d">هنگام خروج پشتیبان می‌گیرد و پشتیبان جدیدتر گوشی دیگر را پیشنهاد می‌دهد. حساب لازم است.</string>
     <string name="p_export_settings_t">خروجی گرفتن از تنظیمات</string>
-    <string name="p_export_settings_d">همهٔ تنظیمات، علاقه‌مندی‌ها و چیدمان صفحهٔ اصلی در یک فایل ذخیره می‌شود.</string>
+    <string name="p_export_settings_d">انتخاب کن چه چیزی ذخیره شود: تنظیمات، علاقه‌مندی‌ها، لینک‌ها، زنگ‌ها، تاریخچه، آهنگ‌ها و ضبط‌ها. یک فایل zip می‌گیری.</string>
     <string name="p_import_settings_t">ورود تنظیمات از فایل</string>
-    <string name="p_import_settings_d">تنظیمات از فایلی که قبلاً خروجی گرفته‌ای بارگذاری می‌شود.</string>
+    <string name="p_import_settings_d">فایل zip ذخیره‌شده را باز کن و انتخاب کن چه چیزی از آن برگردد.</string>
     <string name="p_update_check_t">بررسی نسخهٔ جدید برنامه</string>
     <string name="p_update_check_d">هنگام باز شدن برنامه دنبال نسخهٔ جدید می‌گردد.</string>
     <string name="p_update_auto_download_t">دانلود خودکار نسخهٔ جدید</string>

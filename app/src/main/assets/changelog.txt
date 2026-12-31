@@ -1,3 +1,7 @@
+## 2.14
+- Backup file is now a .zip. Settings, Backup: tick what to save (settings, favorites, links, alarms, history, songs, recordings). When you load it, tick what to restore.
+- Alarms have two boxes: play the radio and record the radio. Tick one or both.
+- The cloud build no longer cancels itself when you upload a zip.
 ## 2.13
 - Scheduled recording: in Radio alarm clock, choose "Record the radio" and a length. It records at that time, even when the app is closed. Recordings: More options.
 - Bluetooth auto-play: when headphones, a speaker or a car connect, the last radio starts. Choose the devices. Settings, Playback.

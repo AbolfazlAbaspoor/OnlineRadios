@@ -117,9 +117,13 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
     }
 
     private val exportLauncher =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
             if (uri != null) exportSettings(uri)
         }
+
+    // What the person ticked for the file that is being saved.
+    private var exportGroups: Set<String> = emptySet()
+    private var exportRecordings = false
 
     private val importLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -174,9 +178,9 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         click("alarm_open") { startActivity(Intent(requireContext(), AlarmActivity::class.java)) }
         click("history_open") { startActivity(Intent(requireContext(), HistoryActivity::class.java)) }
         click("cloud_open") { startActivity(Intent(requireContext(), AccountActivity::class.java)) }
-        click("export_settings") { exportLauncher.launch("online-radios-settings.json") }
+        click("export_settings") { chooseExportContents() }
         click("import_settings") {
-            importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+            importLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/json", "text/plain", "application/octet-stream"))
         }
 
         val version = try {
@@ -237,36 +241,114 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         }
     }
 
-    private fun exportSettings(uri: Uri) {
+    private fun groupLabel(group: String): String = S.t(when (group) {
+        BackupData.G_SETTINGS -> R.string.bk_settings
+        BackupData.G_FAVORITES -> R.string.bk_favorites
+        BackupData.G_LINKS -> R.string.bk_my_links
+        BackupData.G_ALARMS -> R.string.bk_alarms
+        BackupData.G_HISTORY -> R.string.bk_history
+        else -> R.string.bk_songs
+    })
+
+    private fun sizeText(bytes: Long): String =
+        if (bytes >= 1024L * 1024) String.format("%.1f MB", bytes / 1024.0 / 1024.0) else String.format("%d KB", (bytes / 1024).coerceAtLeast(1))
+
+    /** One list with a box for each thing the backup can hold. Ticked things go into the .zip file. */
+    private fun chooseExportContents() {
         val context = requireContext()
-        try {
-            context.contentResolver.openOutputStream(uri)?.use {
-                it.write(BackupData.collect(context).toByteArray(Charsets.UTF_8))
+        val files = BackupFile.recordingFiles(context)
+        val labels = mutableListOf<String>()
+        for (g in BackupData.GROUPS) labels.add(groupLabel(g))
+        labels.add(S.t(R.string.bk_recordings, files.size, sizeText(files.sumOf { it.length() })))
+        val checked = BooleanArray(labels.size) { true }
+        // Recordings are large, so they start unticked.
+        checked[labels.size - 1] = false
+        AlertDialog.Builder(context)
+            .setTitle(S.t(R.string.bk_export_title))
+            .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton(S.t(R.string.bk_make)) { _, _ ->
+                exportGroups = BackupData.GROUPS.filterIndexed { i, _ -> checked[i] }.toSet()
+                exportRecordings = checked[labels.size - 1] && files.isNotEmpty()
+                if (exportGroups.isEmpty() && !exportRecordings) {
+                    Toast.makeText(context, S.t(R.string.bk_choose_one), Toast.LENGTH_LONG).show()
+                    chooseExportContents()
+                } else {
+                    exportLauncher.launch("online-radios-backup.zip")
+                }
             }
-            Toast.makeText(context, S.t(R.string.up_exported), Toast.LENGTH_LONG).show()
-        } catch (e: Exception) {
-            Toast.makeText(context, S.t(R.string.up_export_failed, e.message), Toast.LENGTH_LONG).show()
-        }
+            .setNegativeButton(S.t(R.string.up_cancel), null)
+            .show()
+    }
+
+    private fun exportSettings(uri: Uri) {
+        val context = requireContext().applicationContext
+        val groups = exportGroups
+        val withRecordings = exportRecordings
+        val activity = requireActivity()
+        Toast.makeText(context, S.t(R.string.bk_saving), Toast.LENGTH_SHORT).show()
+        Thread {
+            val message = try {
+                context.contentResolver.openOutputStream(uri)?.use { BackupFile.write(context, it, groups, withRecordings) }
+                    ?: throw IllegalStateException(S.t(R.string.up_empty_file))
+                S.t(R.string.up_exported)
+            } catch (e: Exception) {
+                S.t(R.string.up_export_failed, e.message)
+            }
+            activity.runOnUiThread { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
+        }.start()
     }
 
     private fun importSettings(uri: Uri) {
+        val context = requireContext().applicationContext
+        val activity = requireActivity()
+        Thread {
+            val info = try {
+                BackupFile.inspect(context, uri)
+            } catch (e: Exception) {
+                activity.runOnUiThread { Toast.makeText(context, S.t(R.string.up_import_failed, e.message), Toast.LENGTH_LONG).show() }
+                return@Thread
+            }
+            activity.runOnUiThread { if (isAdded) chooseRestoreContents(uri, info) }
+        }.start()
+    }
+
+    /** Shows only what the file really holds, all ticked. Only the ticked things replace what is on this phone. */
+    private fun chooseRestoreContents(uri: Uri, info: BackupFile.Info) {
         val context = requireContext()
-        val parsed = try {
-            val text = context.contentResolver.openInputStream(uri)?.use {
-                it.readBytes().toString(Charsets.UTF_8)
-            } ?: throw IllegalStateException(S.t(R.string.up_empty_file))
-            BackupData.parse(text)
-        } catch (e: Exception) {
-            Toast.makeText(context, S.t(R.string.up_import_failed, e.message), Toast.LENGTH_LONG).show()
+        val present = BackupData.GROUPS.filter { it in info.parsed.groups() }
+        val labels = present.map { groupLabel(it) }.toMutableList()
+        if (info.recordings.isNotEmpty()) labels.add(S.t(R.string.bk_recordings_in, info.recordings.size))
+        if (labels.isEmpty()) {
+            Toast.makeText(context, S.t(R.string.bk_not_backup), Toast.LENGTH_LONG).show()
             return
         }
+        val checked = BooleanArray(labels.size) { true }
         AlertDialog.Builder(context)
-            .setTitle(S.t(R.string.up_import_title))
-            .setMessage(S.t(R.string.up_import_msg))
-            .setPositiveButton(S.t(R.string.up_replace)) { _, _ ->
-                val count = BackupData.apply(context, parsed)
-                Toast.makeText(context, S.t(R.string.up_imported, count), Toast.LENGTH_LONG).show()
-                requireActivity().recreate()
+            .setTitle(S.t(R.string.bk_restore_title))
+            .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton(S.t(R.string.bk_restore)) { _, _ ->
+                val groups = present.filterIndexed { i, _ -> checked[i] }.toSet()
+                val withRecordings = info.recordings.isNotEmpty() && checked[labels.size - 1]
+                if (groups.isEmpty() && !withRecordings) {
+                    Toast.makeText(context, S.t(R.string.bk_choose_one), Toast.LENGTH_LONG).show()
+                    chooseRestoreContents(uri, info)
+                    return@setPositiveButton
+                }
+                val app = context.applicationContext
+                val activity = requireActivity()
+                Toast.makeText(app, S.t(R.string.bk_restoring), Toast.LENGTH_SHORT).show()
+                Thread {
+                    val message = try {
+                        val (applied, copied) = BackupFile.restore(app, uri, info, groups, withRecordings)
+                        S.t(R.string.bk_restored, applied, copied)
+                    } catch (e: Exception) {
+                        S.t(R.string.up_import_failed, e.message)
+                    }
+                    activity.runOnUiThread {
+                        Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                        if (!activity.isFinishing) activity.recreate()
+                    }
+                }.start()
             }
             .setNegativeButton(S.t(R.string.up_cancel), null)
             .show()

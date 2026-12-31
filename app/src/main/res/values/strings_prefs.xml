@@ -108,9 +108,9 @@
     <string name="p_cloud_auto_sync_t">Sync automatically</string>
     <string name="p_cloud_auto_sync_d">Back up when you leave the app. Offers a newer backup from another phone. Needs an account.</string>
     <string name="p_export_settings_t">Export settings</string>
-    <string name="p_export_settings_d">Save all settings, favorites and the home screen layout to a file.</string>
+    <string name="p_export_settings_d">Choose what to save: settings, favorites, links, alarms, history, songs and recordings. You get one .zip file.</string>
     <string name="p_import_settings_t">Import settings</string>
-    <string name="p_import_settings_d">Load settings from a file you exported before.</string>
+    <string name="p_import_settings_d">Load a .zip file you saved before, and choose what to restore from it.</string>
     <string name="p_update_check_t">Check for app updates</string>
     <string name="p_update_check_d">Look for a new version of the app when it opens.</string>
     <string name="p_update_auto_download_t">Download updates automatically</string>

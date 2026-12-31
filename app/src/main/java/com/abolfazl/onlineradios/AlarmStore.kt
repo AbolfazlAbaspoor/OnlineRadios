@@ -18,7 +18,9 @@ data class Alarm(
     val url: String,
     val enabled: Boolean,
     val stopAfter: Int = 0, // minutes; 0 = keep playing. For a recording alarm: how long to record
-    val record: Boolean = false // true = record the radio instead of playing it
+    val record: Boolean = false, // also record the radio
+    val recordMinutes: Int = 30, // how long to record
+    val play: Boolean = true // play the radio (an alarm can play, record, or both)
 ) {
     fun timeText(): String = String.format("%02d:%02d", hour, minute)
 
@@ -34,7 +36,8 @@ data class Alarm(
 
     fun description(): String {
         val parts = mutableListOf(timeText(), daysText(), name)
-        if (record) parts.add(S.t(R.string.sr_records_for, stopAfter)) else if (stopAfter > 0) parts.add(S.t(R.string.pl_stops_after, stopAfter))
+        if (play && stopAfter > 0) parts.add(S.t(R.string.pl_stops_after, stopAfter))
+        if (record) parts.add(S.t(R.string.sr_records_for, recordMinutes))
         parts.add(S.t(if (enabled) R.string.pl_on else R.string.pl_off))
         return parts.joinToString(S.t(R.string.pl_sep))
     }
@@ -66,9 +69,17 @@ object AlarmStore {
             val array = JSONArray(text)
             (0 until array.length()).map { i ->
                 val o = array.getJSONObject(i)
+                val record = o.optBoolean("record", false)
+                // An alarm saved by the first recording version had "record" only, with the length in stopAfter.
+                val playsToo = o.optBoolean("play", !record)
+                val oldLength = o.optInt("stopAfter", 0)
                 Alarm(
                     o.getInt("id"), o.getInt("hour"), o.getInt("minute"), o.optInt("days", 0),
-                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true), o.optInt("stopAfter", 0), o.optBoolean("record", false)
+                    o.optString("name"), o.getString("url"), o.optBoolean("enabled", true),
+                    if (o.has("play") || !record) oldLength else 0,
+                    record,
+                    o.optInt("recordMinutes", if (record && !o.has("play")) oldLength.coerceAtLeast(15) else 30),
+                    playsToo
                 )
             }
         } catch (e: Exception) {
@@ -81,7 +92,7 @@ object AlarmStore {
         for (a in alarms) {
             array.put(
                 JSONObject().put("id", a.id).put("hour", a.hour).put("minute", a.minute)
-                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled).put("stopAfter", a.stopAfter).put("record", a.record)
+                    .put("days", a.days).put("name", a.name).put("url", a.url).put("enabled", a.enabled).put("stopAfter", a.stopAfter).put("record", a.record).put("recordMinutes", a.recordMinutes).put("play", a.play)
             )
         }
         Prefs.of(context).edit().putString(Prefs.ALARMS, array.toString()).apply()

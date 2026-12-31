@@ -29,7 +29,28 @@ object BackupData {
         val deviceId: String,
         val deviceName: String,
         val settings: JSONObject
-    )
+    ) {
+        /** The boxes this file has something in. */
+        fun groups(): Set<String> = settings.keys().asSequence().map { groupOf(it) }.toSet()
+    }
+
+    const val G_SETTINGS = "settings"
+    const val G_FAVORITES = "favorites"
+    const val G_LINKS = "my_links"
+    const val G_ALARMS = "alarms"
+    const val G_HISTORY = "history"
+    const val G_SONGS = "songs"
+    val GROUPS = listOf(G_SETTINGS, G_FAVORITES, G_LINKS, G_ALARMS, G_HISTORY, G_SONGS)
+
+    /** Which backup box a saved value belongs to. Anything that is not in a box of its own is a setting. */
+    fun groupOf(key: String): String = when (key) {
+        Prefs.FAVORITES, Prefs.FAV_ORDER -> G_FAVORITES
+        Prefs.MY_LINKS -> G_LINKS
+        Prefs.ALARMS -> G_ALARMS
+        Prefs.HISTORY -> G_HISTORY
+        Prefs.SONGS -> G_SONGS
+        else -> G_SETTINGS
+    }
 
     fun isBackedUp(key: String): Boolean = key !in EXCLUDED && !key.startsWith("cloud_")
 
@@ -44,12 +65,13 @@ object BackupData {
     }
 
     /** The whole backup as JSON text. */
-    fun collect(context: Context): String {
+    fun collect(context: Context, only: Set<String>? = null): String {
         val prefs = Prefs.of(context)
         val historyOn = prefs.getBoolean(Prefs.HISTORY_ENABLED, false)
         val settings = JSONObject()
         for ((key, value) in prefs.all) {
             if (!isBackedUp(key)) continue
+            if (only != null && groupOf(key) !in only) continue
             if (key == Prefs.HISTORY && !historyOn) continue   // history only while its switch is on
             val entry = JSONObject()
             when (value) {
@@ -87,11 +109,12 @@ object BackupData {
     }
 
     /** Puts the saved settings on this phone. Returns how many were applied. */
-    fun apply(context: Context, parsed: Parsed): Int {
+    fun apply(context: Context, parsed: Parsed, only: Set<String>? = null): Int {
         val editor = Prefs.of(context).edit()
         var count = 0
         for (key in parsed.settings.keys()) {
             if (!isBackedUp(key)) continue
+            if (only != null && groupOf(key) !in only) continue
             val entry = parsed.settings.optJSONObject(key) ?: continue
             when (entry.optString("type")) {
                 "boolean" -> editor.putBoolean(key, entry.getBoolean("value"))
@@ -110,6 +133,7 @@ object BackupData {
         editor.commit()
         RadioApp.applyTheme(context)
         SyncScheduler.apply(context)
+        AlarmScheduler.scheduleAll(context)
         return count
     }
 }

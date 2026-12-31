@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bk_export_title">پشتیبان شامل چه چیزهایی باشد؟</string>
+    <string name="bk_settings">تنظیمات و چیدمان</string>
+    <string name="bk_favorites">علاقه‌مندی‌ها و ترتیبشان</string>
+    <string name="bk_my_links">لینک‌های من</string>
+    <string name="bk_alarms">زنگ‌ها و ضبط‌های زمان‌بندی‌شده</string>
+    <string name="bk_history">تاریخچهٔ شنیدن</string>
+    <string name="bk_songs">دفترچهٔ آهنگ‌ها</string>
+    <string name="bk_recordings">ضبط‌ها (%1$d فایل، %2$s)</string>
+    <string name="bk_recordings_in">ضبط‌ها (%1$d فایل)</string>
+    <string name="bk_choose_one">حداقل یک مورد را تیک بزن.</string>
+    <string name="bk_make">ساخت پشتیبان</string>
+    <string name="bk_saving">در حال ذخیرهٔ پشتیبان. اگر ضبط‌ها هم باشند ممکن است کمی طول بکشد.</string>
+    <string name="bk_restore_title">چه چیزی برگردد؟ مواردی که تیک خورده‌اند جای موارد این گوشی را می‌گیرند.</string>
+    <string name="bk_restore">بازگردانی</string>
+    <string name="bk_restoring">در حال بازگردانی پشتیبان</string>
+    <string name="bk_restored">بازگردانی شد: %1$d تنظیم، %2$d ضبط</string>
+    <string name="bk_not_backup">این فایل پشتیبان Online Radios نیست.</string>
+    <string name="sr_kind_title">این زنگ چه کار کند؟ یکی یا هر دو را تیک بزن.</string>
+    <string name="sr_kind_none">حداقل یکی را تیک بزن: پخش یا ضبط.</string>
+</resources>

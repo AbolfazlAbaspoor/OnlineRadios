@@ -72,15 +72,29 @@ class AlarmReceiver : BroadcastReceiver() {
             AlarmScheduler.ACTION_RING -> {
                 val alarm = AlarmScheduler.afterRing(app, intent.getIntExtra(AlarmScheduler.EXTRA_ID, -1)) ?: return
                 if (!alarm.enabled) return
-                val start = Intent(app, PlaybackService::class.java)
-                    .setAction(if (alarm.record) PlaybackService.ACTION_RECORD_SCHEDULED else PlaybackService.ACTION_ALARM_PLAY)
-                    .putExtra(PlaybackService.EXTRA_NAME, alarm.name)
-                    .putExtra(PlaybackService.EXTRA_URL, alarm.url)
-                    .putExtra(PlaybackService.EXTRA_STOP_AFTER, alarm.stopAfter)
-                try {
-                    ContextCompat.startForegroundService(app, start)
-                } catch (e: Exception) {
-                    // Android refused to start the service from the background. Nothing more can be done here.
+                // An alarm can play, record, or do both. Each one is a command to the player service.
+                if (alarm.record) {
+                    val record = Intent(app, PlaybackService::class.java)
+                        .setAction(PlaybackService.ACTION_RECORD_SCHEDULED)
+                        .putExtra(PlaybackService.EXTRA_NAME, alarm.name)
+                        .putExtra(PlaybackService.EXTRA_URL, alarm.url)
+                        .putExtra(PlaybackService.EXTRA_STOP_AFTER, alarm.recordMinutes)
+                    try {
+                        ContextCompat.startForegroundService(app, record)
+                    } catch (e: Exception) {
+                        // Android refused to start the service from the background. Nothing more can be done here.
+                    }
+                }
+                if (alarm.play) {
+                    val play = Intent(app, PlaybackService::class.java)
+                        .setAction(PlaybackService.ACTION_ALARM_PLAY)
+                        .putExtra(PlaybackService.EXTRA_NAME, alarm.name)
+                        .putExtra(PlaybackService.EXTRA_URL, alarm.url)
+                        .putExtra(PlaybackService.EXTRA_STOP_AFTER, alarm.stopAfter)
+                    try {
+                        ContextCompat.startForegroundService(app, play)
+                    } catch (e: Exception) {
+                    }
                 }
             }
             // After a restart, a time change or an update the alarms are set again.

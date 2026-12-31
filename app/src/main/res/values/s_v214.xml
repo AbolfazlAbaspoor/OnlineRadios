@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bk_export_title">What should the backup contain?</string>
+    <string name="bk_settings">Settings and layout</string>
+    <string name="bk_favorites">Favorites and their order</string>
+    <string name="bk_my_links">My links</string>
+    <string name="bk_alarms">Alarms and scheduled recordings</string>
+    <string name="bk_history">Listening history</string>
+    <string name="bk_songs">Song notebook</string>
+    <string name="bk_recordings">Recordings (%1$d files, %2$s)</string>
+    <string name="bk_recordings_in">Recordings (%1$d files)</string>
+    <string name="bk_choose_one">Tick at least one thing.</string>
+    <string name="bk_make">Create the backup</string>
+    <string name="bk_saving">Saving the backup. This may take a while if recordings are included.</string>
+    <string name="bk_restore_title">Restore what? Ticked things replace the ones on this phone.</string>
+    <string name="bk_restore">Restore</string>
+    <string name="bk_restoring">Restoring the backup</string>
+    <string name="bk_restored">Restored: %1$d settings, %2$d recordings</string>
+    <string name="bk_not_backup">This file is not a backup of Online Radios.</string>
+    <string name="sr_kind_title">What should this alarm do? Tick one or both.</string>
+    <string name="sr_kind_none">Tick at least one: play or record.</string>
+</resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sr_kind_title">What should this alarm do?</string>
     <string name="sr_kind_play">Play the radio</string>
     <string name="sr_kind_record">Record the radio</string>
     <string name="sr_len_title">How long should it record?</string>

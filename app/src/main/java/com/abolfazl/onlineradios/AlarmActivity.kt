@@ -143,42 +143,53 @@ class AlarmActivity : AppCompatActivity() {
     }
 
     private var editRecord = false
+    private var editPlay = true
 
-    /** Play the radio, or record it. */
+    /** Two boxes: play the radio, record the radio. One or both, never none. */
     private fun pickKind(existing: Alarm?, hour: Int, minute: Int, mask: Int) {
         val labels = arrayOf(S.t(R.string.sr_kind_play), S.t(R.string.sr_kind_record))
-        var chosen = if (existing?.record == true) 1 else 0
+        val checked = booleanArrayOf(existing?.play ?: true, existing?.record ?: false)
         AlertDialog.Builder(this)
             .setTitle(S.t(R.string.sr_kind_title))
-            .setSingleChoiceItems(labels, chosen) { _, which -> chosen = which }
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
             .setPositiveButton(S.t(R.string.pl_next)) { _, _ ->
-                editRecord = chosen == 1
-                pickRadio(existing, hour, minute, mask)
+                if (!checked[0] && !checked[1]) {
+                    android.widget.Toast.makeText(this, S.t(R.string.sr_kind_none), android.widget.Toast.LENGTH_LONG).show()
+                    pickKind(existing, hour, minute, mask)
+                } else {
+                    editPlay = checked[0]
+                    editRecord = checked[1]
+                    pickRadio(existing, hour, minute, mask)
+                }
             }
             .setNegativeButton(S.t(R.string.pl_cancel), null)
             .show()
     }
 
-    private fun pickLength(existing: Alarm?, hour: Int, minute: Int, mask: Int, channel: Channel) {
+    private fun saveAlarm(existing: Alarm?, hour: Int, minute: Int, mask: Int, channel: Channel, stopAfter: Int, recordMinutes: Int) {
+        val alarms = AlarmStore.load(this)
+        val alarm = Alarm(
+            existing?.id ?: AlarmStore.newId(alarms), hour, minute, mask,
+            channel.name, channel.url, true, stopAfter, editRecord, recordMinutes, editPlay
+        )
+        AlarmStore.upsert(this, alarm)
+        build()
+        val next = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(alarm.nextTime()))
+        android.widget.Toast.makeText(this, S.t(R.string.pl_alarm_saved, next), android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    private fun pickLength(existing: Alarm?, hour: Int, minute: Int, mask: Int, channel: Channel, stopAfter: Int) {
         val minutes = intArrayOf(15, 30, 60, 120, 180)
         val labels = arrayOf(
             S.t(R.string.sr_len_15), S.t(R.string.sr_len_30), S.t(R.string.sr_len_60),
             S.t(R.string.sr_len_120), S.t(R.string.sr_len_180)
         )
-        var chosen = if (existing?.record == true) minutes.indexOf(existing.stopAfter).coerceAtLeast(0) else 1
+        var chosen = minutes.indexOf(existing?.recordMinutes ?: 30).let { if (it < 0) 1 else it }
         AlertDialog.Builder(this)
             .setTitle(S.t(R.string.sr_len_title))
             .setSingleChoiceItems(labels, chosen) { _, which -> chosen = which }
             .setPositiveButton(S.t(R.string.pl_save)) { _, _ ->
-                val alarms = AlarmStore.load(this)
-                val alarm = Alarm(
-                    existing?.id ?: AlarmStore.newId(alarms), hour, minute, mask,
-                    channel.name, channel.url, true, minutes[chosen], true
-                )
-                AlarmStore.upsert(this, alarm)
-                build()
-                val next = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(alarm.nextTime()))
-                android.widget.Toast.makeText(this, S.t(R.string.pl_alarm_saved, next), android.widget.Toast.LENGTH_LONG).show()
+                saveAlarm(existing, hour, minute, mask, channel, stopAfter, minutes[chosen])
             }
             .setNegativeButton(S.t(R.string.pl_cancel), null)
             .show()
@@ -198,7 +209,7 @@ class AlarmActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(S.t(R.string.pl_radio_to_play))
             .setSingleChoiceItems(labels, current) { _, which -> chosen = which }
-            .setPositiveButton(S.t(R.string.pl_next)) { _, _ -> if (editRecord) pickLength(existing, hour, minute, mask, channels[chosen]) else pickStop(existing, hour, minute, mask, channels[chosen]) }
+            .setPositiveButton(S.t(R.string.pl_next)) { _, _ -> if (editPlay) pickStop(existing, hour, minute, mask, channels[chosen]) else pickLength(existing, hour, minute, mask, channels[chosen], 0) }
             .setNegativeButton(S.t(R.string.pl_cancel), null)
             .show()
     }
@@ -214,15 +225,8 @@ class AlarmActivity : AppCompatActivity() {
             .setTitle(S.t(R.string.pl_stop_title))
             .setSingleChoiceItems(labels, chosen) { _, which -> chosen = which }
             .setPositiveButton(S.t(R.string.pl_save)) { _, _ ->
-                val alarms = AlarmStore.load(this)
-                val alarm = Alarm(
-                    existing?.id ?: AlarmStore.newId(alarms), hour, minute, mask,
-                    channel.name, channel.url, true, minutes[chosen]
-                )
-                AlarmStore.upsert(this, alarm)
-                build()
-                val next = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(alarm.nextTime()))
-                android.widget.Toast.makeText(this, S.t(R.string.pl_alarm_saved, next), android.widget.Toast.LENGTH_LONG).show()
+                if (editRecord) pickLength(existing, hour, minute, mask, channel, minutes[chosen])
+                else saveAlarm(existing, hour, minute, mask, channel, minutes[chosen], existing?.recordMinutes ?: 30)
             }
             .setNegativeButton(S.t(R.string.pl_cancel), null)
             .show()
