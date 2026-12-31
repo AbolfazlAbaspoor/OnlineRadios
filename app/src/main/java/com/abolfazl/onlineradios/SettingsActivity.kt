@@ -164,6 +164,7 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
             click("update_now") { UpdateManager.check(host, manual = true) }
             click("update_install") { UpdateManager.install(host) }
         }
+        click("share_latest") { ShareLinks.shareLatest(requireContext()) }
         click("changes_open") { startActivity(Intent(requireContext(), ChangesActivity::class.java)) }
         click("rec_open") { startActivity(Intent(requireContext(), RecordingsActivity::class.java)) }
         findPreference<androidx.preference.SwitchPreferenceCompat>("bt_autoplay")?.setOnPreferenceChangeListener { _, newValue ->
@@ -204,9 +205,28 @@ class SettingsPageFragment : DescribedPrefsFragment(), SharedPreferences.OnShare
         activity?.title = pageTitle
         preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
         updateLastSync()
+        refresher.post(refreshTick)
+    }
+
+    // Things that change while this page is open (a finished download, a running one) appear without leaving the page.
+    private val refresher = android.os.Handler(android.os.Looper.getMainLooper())
+    private val refreshTick = object : Runnable {
+        override fun run() {
+            refreshDynamic()
+            refresher.postDelayed(this, 1500)
+        }
+    }
+
+    private fun refreshDynamic() {
+        val host = activity as? androidx.appcompat.app.AppCompatActivity ?: return
+        if (!isAdded) return
+        findPreference<Preference>("update_install")?.isVisible = UpdateManager.readyFile(host) != null
+        findPreference<Preference>("update_progress")?.isVisible = UpdateManager.isDownloading(host)
+        updateLastSync()
     }
 
     override fun onPause() {
+        refresher.removeCallbacks(refreshTick)
         preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
         super.onPause()
     }

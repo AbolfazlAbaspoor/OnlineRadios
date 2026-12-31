@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_share_title">Share with</string>
+    <string name="sh_invite_latest">Online Radios: a radio app that works well with TalkBack. Always the latest version: %1$s</string>
+    <string name="sh_invite_version">Online Radios %1$s: %2$s</string>
+    <string name="sh_more_share">Share the app link</string>
+    <string name="sh_share_version">Share the link of version %1$s</string>
+    <string name="p_share_latest_t">Share the app link (always the latest version)</string>
+    <string name="p_share_latest_d">Send an invitation with a link that always leads to the newest version.</string>
+    <string name="p_autoplay_only_if_playing_t">Play it only if it was playing when I left</string>
+    <string name="p_autoplay_only_if_playing_d">If you stopped the radio before leaving, it stays stopped when the app opens. Works with the option above.</string>
+</resources>

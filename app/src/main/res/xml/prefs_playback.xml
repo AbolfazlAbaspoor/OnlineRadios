@@ -2,6 +2,7 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
     <ListPreference app:defaultValue="background" app:entries="@array/back_action_entries" app:entryValues="@array/back_action_values" app:iconSpaceReserved="false" app:key="back_action" app:title="@string/p_back_action_t" app:useSimpleSummaryProvider="true" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="autoplay_last" app:title="@string/p_autoplay_last_t" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="autoplay_only_if_playing" app:title="@string/p_autoplay_only_if_playing_t" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="auto_reconnect" app:title="@string/p_auto_reconnect_t" />
     <ListPreference app:defaultValue="1" app:entries="@array/retry_first_delay_entries" app:entryValues="@array/retry_first_delay_values" app:iconSpaceReserved="false" app:key="retry_first_delay" app:title="@string/p_retry_first_delay_t" app:useSimpleSummaryProvider="true" />
     <ListPreference app:defaultValue="30" app:entries="@array/retry_max_delay_entries" app:entryValues="@array/retry_max_delay_values" app:iconSpaceReserved="false" app:key="retry_max_delay" app:title="@string/p_retry_max_delay_t" app:useSimpleSummaryProvider="true" />

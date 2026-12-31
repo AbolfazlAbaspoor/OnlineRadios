@@ -113,6 +113,29 @@ object UpdateManager {
      * Runs on a background thread. Returns null when the check failed (no connection, no release).
      * The notes hold what changed in every version newer than the installed one.
      */
+    /**
+     * A release text holds English, then the marker, then Persian. The part in the app language is shown.
+     * An old release with English only shows the Persian list this app already has, when it has one.
+     */
+    fun pickNotes(version: String, body: String): String {
+        val marker = "<!--fa-->"
+        val i = body.indexOf(marker)
+        if (i < 0) {
+            if (S.isPersian()) {
+                val local = try {
+                    Changes.all(RadioApp.instance).firstOrNull { it.version == version }?.items?.joinToString("\n") { "- " + it.text }
+                } catch (e: Exception) {
+                    null
+                }
+                if (!local.isNullOrEmpty()) return local
+            }
+            return body.trim()
+        }
+        val english = body.substring(0, i).trim().removeSuffix("---").trim()
+        val persian = body.substring(i + marker.length).trim()
+        return if (S.isPersian() && persian.isNotEmpty()) persian else english
+    }
+
     private fun fetchLatest(current: String): Info? {
         return try {
             val request = Request.Builder().url(RELEASES_URL)
@@ -137,7 +160,7 @@ object UpdateManager {
                         latest = Info(version, apk.getString("browser_download_url"), apk.optLong("size"), "")
                     }
                     if (isNewer(version, current)) {
-                        val body = o.optString("body").trim()
+                        val body = pickNotes(version, o.optString("body"))
                         if (body.isNotEmpty()) notes.append(S.t(R.string.up_version_heading, version)).append("\n").append(body).append("\n\n")
                     }
                 }

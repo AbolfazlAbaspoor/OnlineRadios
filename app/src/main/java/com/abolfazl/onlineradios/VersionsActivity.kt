@@ -133,6 +133,7 @@ class VersionsActivity : AppCompatActivity() {
         val current = UpdateManager.currentVersion(this)
         container.addView(heading(S.t(R.string.v_version, version)))
         if (version == current) container.addView(line(S.t(R.string.v_this)), params())
+        container.addView(button(S.t(R.string.sh_share_version, version)) { ShareLinks.shareVersion(this, version) }, params())
 
         container.addView(heading(S.t(R.string.v_changes)), params())
         val items = Changes.all(this).firstOrNull { it.version == version }?.items ?: emptyList()

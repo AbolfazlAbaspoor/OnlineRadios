@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 object Prefs {
     // Playback
     const val AUTOPLAY_LAST = "autoplay_last"
+    const val AUTOPLAY_ONLY_IF_PLAYING = "autoplay_only_if_playing"
     const val AUTO_RECONNECT = "auto_reconnect"
     const val RETRY_FIRST_DELAY = "retry_first_delay"
     const val RETRY_MAX_DELAY = "retry_max_delay"

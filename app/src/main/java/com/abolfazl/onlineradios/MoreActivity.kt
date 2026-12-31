@@ -107,6 +107,7 @@ class MoreActivity : AppCompatActivity() {
                 MoreItem.HISTORY -> activity.startActivity(Intent(activity, HistoryActivity::class.java))
                 MoreItem.HOME_LAYOUT -> activity.startActivity(Intent(activity, HomeLayoutActivity::class.java))
                 MoreItem.SUGGEST -> SuggestDialog.show(activity)
+                MoreItem.SHARE_APP -> ShareLinks.shareLatest(activity)
                 MoreItem.JOIN -> try {
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
                 } catch (e: Exception) {

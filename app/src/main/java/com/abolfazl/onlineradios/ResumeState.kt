@@ -21,6 +21,21 @@ object ResumeState {
         edit.apply()
     }
 
+    /** Written when the person quits the app: was the radio playing at that moment? */
+    fun setExit(context: Context, playing: Boolean) {
+        file(context).edit().putBoolean("exit_playing", playing).apply()
+    }
+
+    /** Was the radio playing when the app was left? After a quit this is what the person left; otherwise the last known state. */
+    fun wasPlayingOnExit(context: Context): Boolean {
+        val st = file(context)
+        return if (st.contains("exit_playing")) st.getBoolean("exit_playing", false) else st.getBoolean("playing", false)
+    }
+
+    fun clearExit(context: Context) {
+        file(context).edit().remove("exit_playing").apply()
+    }
+
     /** The last radio that was played: name and link, or null when there is none. */
     fun last(context: Context): Pair<String, String>? {
         val st = file(context)

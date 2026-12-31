@@ -44,7 +44,26 @@ class RecordingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         build()
+        watcher.postDelayed(watch, 3000)
     }
+
+    override fun onPause() {
+        watcher.removeCallbacks(watch)
+        super.onPause()
+    }
+
+    // The list is built again when a recording starts or ends, or a file appears. Not on every second,
+    // so a screen reader is not interrupted.
+    private var shownSignature = ""
+    private val watcher = android.os.Handler(android.os.Looper.getMainLooper())
+    private val watch = object : Runnable {
+        override fun run() {
+            if (signature() != shownSignature) build()
+            watcher.postDelayed(this, 3000)
+        }
+    }
+
+    private fun signature(): String = files().joinToString("|") { it.name } + Recorder.isRecording()
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
@@ -78,6 +97,7 @@ class RecordingsActivity : AppCompatActivity() {
     private fun mb(bytes: Long) = String.format("%.1f", bytes / 1048576.0)
 
     private fun build() {
+        shownSignature = signature()
         container.removeAllViews()
         val list = files()
         val heading = TextView(this).apply {

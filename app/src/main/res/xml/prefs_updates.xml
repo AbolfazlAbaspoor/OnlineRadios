@@ -7,5 +7,6 @@
     <Preference app:iconSpaceReserved="false" app:key="update_progress" app:title="@string/p_update_progress_t" />
     <Preference app:iconSpaceReserved="false" app:key="update_now" app:title="@string/p_update_now_t" />
     <Preference app:iconSpaceReserved="false" app:key="update_install" app:title="@string/p_update_install_t" />
+    <Preference app:iconSpaceReserved="false" app:key="share_latest" app:title="@string/p_share_latest_t" />
     <Preference app:iconSpaceReserved="false" app:key="changes_open" app:title="@string/p_changes_open_t" />
 </PreferenceScreen>

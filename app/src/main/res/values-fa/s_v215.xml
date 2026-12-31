@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sh_share_title">ارسال با</string>
+    <string name="sh_invite_latest">Online Radios: برنامهٔ رادیو که با TalkBack خوب کار می‌کند. همیشه آخرین نسخه: %1$s</string>
+    <string name="sh_invite_version">Online Radios %1$s: %2$s</string>
+    <string name="sh_more_share">ارسال لینک برنامه</string>
+    <string name="sh_share_version">ارسال لینک نسخهٔ %1$s</string>
+    <string name="p_share_latest_t">ارسال لینک برنامه (همیشه آخرین نسخه)</string>
+    <string name="p_share_latest_d">دعوت‌نامه‌ای با لینکی می‌فرستد که همیشه به تازه‌ترین نسخه می‌رسد.</string>
+    <string name="p_autoplay_only_if_playing_t">فقط اگر موقع خروج پخش می‌شد، پخش کن</string>
+    <string name="p_autoplay_only_if_playing_d">اگر قبل از خروج رادیو را متوقف کرده باشی، با باز شدن برنامه هم متوقف می‌ماند. با گزینهٔ بالا کار می‌کند.</string>
+</resources>

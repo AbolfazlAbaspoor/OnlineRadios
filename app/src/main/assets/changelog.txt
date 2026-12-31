@@ -1,3 +1,8 @@
+## 2.15
+- Update texts now show in Persian too, for every version.
+- The last radio starts when the app opens only if it was playing when you left. Settings, Playback.
+- Screens now refresh by themselves: sleep timer minutes, a finished update download, and the recordings list. {changes}
+- Share the app link, always the latest version, or the link of one version. More options, Settings, Updates, All versions.
 ## 2.14
 - Backup file is now a .zip. Settings, Backup: tick what to save (settings, favorites, links, alarms, history, songs, recordings). When you load it, tick what to restore.
 - Alarms have two boxes: play the radio and record the radio. Tick one or both.

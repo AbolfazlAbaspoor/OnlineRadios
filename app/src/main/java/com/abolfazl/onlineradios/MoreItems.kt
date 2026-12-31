@@ -25,6 +25,7 @@ enum class MoreItem(
     HOME_LAYOUT("home_layout", R.string.m_more_home_layout, true, true),
     SUGGEST("suggest", R.string.m_more_suggest, true, true),
     REVIEW("review", R.string.m_more_review, true, true),
+    SHARE_APP("share_app", R.string.sh_more_share, true, true),
     JOIN("join", R.string.m_more_join, true, true)
 }
 

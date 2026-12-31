@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             updateFileControls()
             updateRecordButton()
+            updateSleepButton()
             ticker.postDelayed(this, 1000)
         }
     }
@@ -197,7 +198,10 @@ class MainActivity : AppCompatActivity() {
                 pendingPlay = null
                 playUrl(pending.first, pending.second)
             } else if (c.mediaItemCount == 0) {
-                if (prefs.getBoolean(Prefs.AUTOPLAY_LAST, true)) playLastChannel()
+                val wanted = prefs.getBoolean(Prefs.AUTOPLAY_LAST, true) &&
+                    (!prefs.getBoolean(Prefs.AUTOPLAY_ONLY_IF_PLAYING, true) || ResumeState.wasPlayingOnExit(this))
+                ResumeState.clearExit(this)
+                if (wanted) playLastChannel()
             } else {
                 currentName = c.currentMediaItem?.mediaMetadata?.title?.toString() ?: ""
                 currentUrl = c.currentMediaItem?.mediaId ?: ""
@@ -1031,6 +1035,7 @@ class MainActivity : AppCompatActivity() {
 
     // Stops the radio and closes the app. (Back only hides it; the radio keeps playing.)
     private fun quit() {
+        ResumeState.setExit(this, controller?.let { it.mediaItemCount > 0 && it.playWhenReady } == true)
         Recorder.stop()
         controller?.let {
             it.pause()
