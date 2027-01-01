@@ -3,10 +3,10 @@
     <string name="bk_export_title">پشتیبان شامل چه چیزهایی باشد؟</string>
     <string name="bk_settings">تنظیمات و چیدمان</string>
     <string name="bk_favorites">علاقه‌مندی‌ها و ترتیبشان</string>
-    <string name="bk_my_links">لینک‌های من</string>
+    <string name="bk_my_links">لینک‌های من و پادکست‌ها</string>
     <string name="bk_alarms">زنگ‌ها و ضبط‌های زمان‌بندی‌شده</string>
     <string name="bk_history">تاریخچهٔ شنیدن</string>
-    <string name="bk_songs">دفترچهٔ آهنگ‌ها</string>
+    <string name="bk_songs">دفترچهٔ آهنگ‌ها و آهنگ‌های شنیده‌شده</string>
     <string name="bk_recordings">ضبط‌ها (%1$d فایل، %2$s)</string>
     <string name="bk_recordings_in">ضبط‌ها (%1$d فایل)</string>
     <string name="bk_choose_one">حداقل یک مورد را تیک بزن.</string>

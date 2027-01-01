@@ -3,5 +3,6 @@
     <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="keep_screen_on" app:title="@string/p_keep_screen_on_t" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="announce_status" app:title="@string/p_announce_status_t" />
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="song_voice" app:title="@string/p_song_voice_t" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="song_log" app:title="@string/p_song_log_t" />
     <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="announce_song" app:title="@string/p_announce_song_t" />
 </PreferenceScreen>

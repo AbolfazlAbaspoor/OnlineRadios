@@ -161,6 +161,37 @@
             </intent-filter>
         </receiver>
 
+        <activity
+            android:name=".PodcastsActivity"
+            android:exported="false"
+            android:parentActivityName=".MoreActivity" />
+
+        <activity
+            android:name=".EpisodesActivity"
+            android:exported="false"
+            android:parentActivityName=".PodcastsActivity" />
+
+        <activity
+            android:name=".RadioSearchActivity"
+            android:exported="false"
+            android:parentActivityName=".MoreActivity" />
+
+        <activity
+            android:name=".SongLogActivity"
+            android:exported="false"
+            android:parentActivityName=".MoreActivity" />
+
+        <service
+            android:name=".RadioTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_radio"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".BluetoothReceiver"
             android:exported="true">

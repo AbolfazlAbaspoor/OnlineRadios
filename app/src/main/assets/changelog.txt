@@ -1,3 +1,11 @@
+## 3.0
+- Podcasts: follow podcasts with an RSS link and play their episodes. An episode continues where you stopped. Back, forward and speed work. More options. {podcasts}
+- Find radios online: search by name, country, language or kind of music, then play, save or suggest a radio. More options.
+- Songs heard: a list of every song title with the time, also when the screen is off. More options, Settings, Accessibility.
+- Each radio remembers its own volume. Settings, Playback.
+- My links: save them as a playlist file, or add links from one.
+- Long recordings can be split into parts, or each song can be recorded in its own file. Settings, Recording.
+- Quick Settings tile: play or stop the radio from the pull-down panel.
 ## 2.15
 - Update texts now show in Persian too, for every version.
 - The last radio starts when the app opens only if it was playing when you left. Settings, Playback.

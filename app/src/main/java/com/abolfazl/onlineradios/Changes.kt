@@ -122,6 +122,7 @@ object Changes {
             "fav_order" -> activity.startActivity(Intent(activity, FavoritesOrderActivity::class.java))
             "my_links" -> activity.startActivity(Intent(activity, MyLinksActivity::class.java))
             "changes" -> activity.startActivity(Intent(activity, ChangesActivity::class.java))
+            "podcasts" -> activity.startActivity(Intent(activity, PodcastsActivity::class.java))
         }
     }
 }

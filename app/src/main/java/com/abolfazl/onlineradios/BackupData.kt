@@ -45,10 +45,10 @@ object BackupData {
     /** Which backup box a saved value belongs to. Anything that is not in a box of its own is a setting. */
     fun groupOf(key: String): String = when (key) {
         Prefs.FAVORITES, Prefs.FAV_ORDER -> G_FAVORITES
-        Prefs.MY_LINKS -> G_LINKS
+        Prefs.MY_LINKS, Prefs.PODCASTS -> G_LINKS
         Prefs.ALARMS -> G_ALARMS
         Prefs.HISTORY -> G_HISTORY
-        Prefs.SONGS -> G_SONGS
+        Prefs.SONGS, Prefs.SONG_LOG_JSON -> G_SONGS
         else -> G_SETTINGS
     }
 

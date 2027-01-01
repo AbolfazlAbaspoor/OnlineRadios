@@ -3,10 +3,10 @@
     <string name="bk_export_title">What should the backup contain?</string>
     <string name="bk_settings">Settings and layout</string>
     <string name="bk_favorites">Favorites and their order</string>
-    <string name="bk_my_links">My links</string>
+    <string name="bk_my_links">My links and podcasts</string>
     <string name="bk_alarms">Alarms and scheduled recordings</string>
     <string name="bk_history">Listening history</string>
-    <string name="bk_songs">Song notebook</string>
+    <string name="bk_songs">Song notebook and songs heard</string>
     <string name="bk_recordings">Recordings (%1$d files, %2$s)</string>
     <string name="bk_recordings_in">Recordings (%1$d files)</string>
     <string name="bk_choose_one">Tick at least one thing.</string>

@@ -185,7 +185,36 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
             }
 
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                logSong(mediaMetadata.title?.toString())
                 speakSong(mediaMetadata.title?.toString())
+            }
+        })
+
+        // An audio file (a podcast episode, say) continues where it stopped the last time.
+        player.addListener(object : Player.Listener {
+            private var restoredFor = ""
+
+            private fun isFile(): Boolean = player.duration > 0 && !player.isCurrentMediaItemLive
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                val url = player.currentMediaItem?.mediaId ?: return
+                if (isPlaying || !url.startsWith("http") || !isFile()) return
+                val pos = player.currentPosition
+                // Near the end the episode counts as finished.
+                RadioMemory.rememberPosition(this@PlaybackService, url, if (pos >= player.duration - 10_000) 0 else pos)
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState != Player.STATE_READY) return
+                val url = player.currentMediaItem?.mediaId ?: return
+                if (url == restoredFor || !isFile() || !player.isCurrentMediaItemSeekable) return
+                restoredFor = url
+                val saved = RadioMemory.position(this@PlaybackService, url)
+                if (saved > 5000 && saved < player.duration - 10_000) player.seekTo(saved)
+            }
+
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                restoredFor = ""
             }
         })
 
@@ -213,6 +242,13 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
     private var ttsReady = false
     private var ttsPending: String? = null
     private var lastSpokenSong = ""
+
+    /** Writes every new song title in the list of songs heard, also when the screen is off. */
+    private fun logSong(song: String?) {
+        val channel = player.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
+        if (song.isNullOrBlank() || song == channel) return
+        SongLogStore.record(this, song, channel.ifEmpty { S.t(R.string.m_default_radio_name) })
+    }
 
     @Suppress("DEPRECATION")
     private fun speakSong(song: String?) {
@@ -550,6 +586,10 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         }
         val name = player.currentMediaItem?.mediaMetadata?.title?.toString()
         RadioWidget.save(this, name, state)
+        try {
+            android.service.quicksettings.TileService.requestListeningState(this, android.content.ComponentName(this, RadioTileService::class.java))
+        } catch (e: Exception) {
+        }
     }
 
     /** The channels in the order of the home screen list (the chosen languages). */
@@ -611,6 +651,7 @@ class PlaybackService : MediaLibraryService(), SharedPreferences.OnSharedPrefere
         } catch (e: Exception) {
             // The notification could not be shown; the radio is still started below.
         }
+        RadioMemory.applyVolume(this, url)
         val item = MediaItem.Builder()
             .setUri(url)
             .setMediaId(url)

@@ -108,6 +108,9 @@ class MoreActivity : AppCompatActivity() {
                 MoreItem.HOME_LAYOUT -> activity.startActivity(Intent(activity, HomeLayoutActivity::class.java))
                 MoreItem.SUGGEST -> SuggestDialog.show(activity)
                 MoreItem.SHARE_APP -> ShareLinks.shareLatest(activity)
+                MoreItem.PODCASTS -> activity.startActivity(Intent(activity, PodcastsActivity::class.java))
+                MoreItem.FIND -> activity.startActivity(Intent(activity, RadioSearchActivity::class.java))
+                MoreItem.SONG_LOG -> activity.startActivity(Intent(activity, SongLogActivity::class.java))
                 MoreItem.JOIN -> try {
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MainActivity.CHANNEL_URL)))
                 } catch (e: Exception) {

@@ -15,5 +15,6 @@
     <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="resume_after_update" app:title="@string/p_resume_after_update_t" />
     <SwitchPreferenceCompat app:defaultValue="false" app:iconSpaceReserved="false" app:key="bt_autoplay" app:title="@string/p_bt_autoplay_t" />
     <Preference app:iconSpaceReserved="false" app:key="bt_devices" app:title="@string/p_bt_devices_t" />
+    <SwitchPreferenceCompat app:defaultValue="true" app:iconSpaceReserved="false" app:key="per_radio_volume" app:title="@string/p_per_radio_volume_t" />
     <Preference app:iconSpaceReserved="false" app:key="alarm_open" app:title="@string/p_alarm_open_t" />
 </PreferenceScreen>

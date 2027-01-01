@@ -222,6 +222,18 @@
         <item>120</item>
         <item>240</item>
     </string-array>
+    <string-array name="rec_split_entries">
+        <item>Do not split</item>
+        <item>Every 15 minutes</item>
+        <item>Every 30 minutes</item>
+        <item>Every hour</item>
+    </string-array>
+    <string-array name="rec_split_values" translatable="false">
+        <item>0</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
     <string-array name="rec_keep_entries">
         <item>Never</item>
         <item>After 7 days</item>

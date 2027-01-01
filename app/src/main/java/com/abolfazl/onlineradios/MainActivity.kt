@@ -794,6 +794,7 @@ class MainActivity : AppCompatActivity() {
                 if (!fromUser) return
                 if (app) {
                     prefs.edit().putInt(Prefs.APP_VOLUME, progress).apply()
+                    RadioMemory.rememberVolume(this@MainActivity, currentUrl, progress)
                 } else {
                     audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0)
                 }
@@ -815,6 +816,7 @@ class MainActivity : AppCompatActivity() {
         Recorder.stop()
         currentName = name
         currentUrl = url
+        RadioMemory.applyVolume(this, url)?.let { if (::volumeBar.isInitialized && appVolumeMode()) volumeBar.progress = it }
         val item = MediaItem.Builder()
             .setUri(url)
             .setMediaId(url)
